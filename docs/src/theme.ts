@@ -1,7 +1,7 @@
 import type { ResolvedTheme } from "@sveltepress/vite";
 import { createHighlighter } from "shiki";
 
-const shikiTheme = "vitesse-dark";
+const shikiTheme = "gruvbox-dark-medium";
 const shiki = await createHighlighter({
   themes: [shikiTheme],
   langs: ["csharp", "powershell", "shellscript"],
