@@ -1,141 +1,76 @@
-/* A page's Markdown: running text in Google Sans, headings in the game's own font. */
 .prose {
-  font-family: "Google Sans", "Segoe UI", Arial, sans-serif;
-  line-height: 1.65;
+  max-width: 78ch;
+  margin-inline: auto;
+  line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4,
-.prose th {
-  font-family: "Friz Quadrata", Georgia, serif;
+.prose h1, .prose h2, .prose h3, .prose h4 {
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.25;
+  scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 .prose h1 {
-  margin: 0 0 1rem;
-  color: var(--gold);
-  font-size: 2rem;
-  font-weight: 400;
-  line-height: 1.2;
-  text-shadow: 1px 1px 0 #000;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 750;
+  letter-spacing: -.04em;
 }
 
 .prose h2 {
-  margin: 2.25rem 0 0.75rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid rgb(255 209 0 / 0.25);
-  color: var(--gold);
-  font-size: 1.4rem;
-  font-weight: 400;
-  scroll-margin-top: 1rem;
+  margin: 2rem 0 .8rem;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.55rem;
+  letter-spacing: -.02em;
 }
 
-.prose h3 {
-  margin: 1.75rem 0 0.5rem;
-  color: var(--gold);
-  font-size: 1.1rem;
-  font-weight: 400;
-  scroll-margin-top: 1rem;
-}
-
-.prose h4 {
-  margin: 1.25rem 0 0.5rem;
-  color: #fff;
-  font-weight: 400;
-}
-
-.prose p,
-.prose ul,
-.prose ol,
-.prose table,
-.prose pre {
-  margin: 0 0 1rem;
-}
-
-.prose ul,
-.prose ol {
-  padding-left: 1.5rem;
-}
-
-.prose ul {
-  list-style: disc;
-}
-
-.prose ol {
-  list-style: decimal;
-}
-
-.prose li {
-  margin-bottom: 0.25rem;
-}
-
-.prose a {
-  color: var(--gold);
-}
-
-.prose a:hover {
-  color: #fff;
-}
-
-.prose strong {
-  color: #fff;
-  font-weight: 400;
-}
+.prose h3 { margin: 1.6rem 0 .6rem; font-size: 1.2rem; }
+.prose h4 { margin: 1.25rem 0 .45rem; font-size: 1.05rem; }
+.prose p, .prose ul, .prose ol, .prose table, .prose pre { margin: 0 0 1rem; }
+.prose ul, .prose ol { padding-left: 1.5rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li { margin-bottom: .3rem; }
+.prose a { color: var(--gold); text-underline-offset: .18em; }
+.prose a:hover { color: #ffe4a8; }
 
 .prose code {
-  padding: 0.1em 0.3em;
-  background: rgb(255 255 255 / 0.08);
-  font-family: Consolas, "Cascadia Mono", Menlo, monospace;
-  font-size: 0.9em;
+  padding: .1em .3em;
+  background: #ffffff10;
+  border-radius: .2rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: .9em;
 }
 
-/* Code blocks sit in the game's tooltip edge. */
 .prose pre {
-  padding: 0.75rem 1rem;
+  padding: 1rem 1.15rem;
   overflow-x: auto;
-  border: 16px solid transparent;
-  border-image: url("/ui/frame-tooltip.png") 16 / 16px stretch;
-  background: rgb(0 0 0 / 0.55);
-  background-clip: padding-box;
-  line-height: 1.5;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--sunken);
+  line-height: 1.6;
   overflow-wrap: normal;
 }
-
-.prose pre code {
-  padding: 0;
-  background: none;
-}
+.prose pre code { padding: 0; background: none; }
 
 .prose table {
   display: block;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: .9rem;
   overflow-wrap: normal;
 }
 
-.prose th {
-  color: var(--gold);
-  font-weight: 400;
-  text-align: left;
-}
-
-.prose th,
-.prose td {
-  padding: 0.35rem 0.75rem;
-  border: 1px solid rgb(255 255 255 / 0.15);
-}
-
-.prose tbody tr:nth-child(even) {
-  background: rgb(255 255 255 / 0.04);
-}
-
+.prose th { text-align: left; background: var(--surface); }
+.prose th, .prose td { padding: .5rem .75rem; border: 1px solid var(--line); }
+.prose tbody tr:nth-child(even) { background: #ffffff04; }
+.prose .card { text-decoration: none; }
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .75rem;
   margin-bottom: 1rem;
 }

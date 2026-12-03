@@ -1,24 +1,15 @@
 <script lang="ts">
 import site from "virtual:sveltepress/site";
 import type { Snippet } from "svelte";
-import Button from "#lib/ui/Button.svelte";
 import { page } from "$app/state";
-import logo from "./moonwell/moonwell.png";
 import { projects } from "./nav";
-import QuestScrollbar from "./QuestScrollbar.svelte";
 import Search from "./Search.svelte";
 import "virtual:uno.css";
-import "../../../src/app.css";
+import "./docs.css";
 import "./prose.css";
-import "./moonwell.css";
 
 let {
-  fm,
-  children,
-  title,
-  home,
-  sections = [],
-  notes = false,
+  fm, children, title, home, sections = [], notes = false,
 }: {
   fm: {
     title?: string;
@@ -31,8 +22,10 @@ let {
   sections?: { title: string; pages: { title: string; href: string }[] }[];
   notes?: boolean;
 } = $props();
+
 const docs = $derived(notes ? "https://docs.wc3.dev" : "");
 let menuOpen = $state(false);
+let outlineOpen = $state(false);
 </script>
 
 <svelte:head>
@@ -40,57 +33,54 @@ let menuOpen = $state(false);
   {#if fm.description}<meta name="description" content={fm.description} />{/if}
 </svelte:head>
 
-<div class="moonwell">
+<div class="docs">
   <a class="skip" href="#article">Skip to content</a>
-  <header class="titlebar">
-    <a class="home" href={home}><img src={logo} alt={title + " home"} width="58" height="58" /></a>
-    <span>{title}</span>
-    <div class="header-tools">
-      <Search />
+  <header class="docs-header">
+    <div class="header-inner">
+      <a class="brand" href="https://wc3.dev/">WC3<span>.DEV</span></a>
       <nav class="project-links" aria-label="Documentation sites">
         {#each projects as project}
-          <Button href={docs + project.href} aria-current={project.href === home ? "location" : undefined}>{project.title}</Button>
+          <a href={docs + project.href} aria-current={project.href === home ? "true" : undefined}>{project.title}</a>
         {/each}
-        <Button href={notes ? "/" : "https://notes.wc3.dev/"} aria-current={notes ? "location" : undefined}>Patch Notes</Button>
+        <a href={notes ? "/" : "https://notes.wc3.dev/"} aria-current={notes ? "true" : undefined}>Patch Notes</a>
       </nav>
+      <Search />
     </div>
   </header>
-  <div class="panes">
-    <aside class="directory">
-      <div class="directory-scroll" id="directory-scroll">
-        <button class="menu-toggle" aria-expanded={menuOpen} aria-controls="guide-menu" onclick={() => (menuOpen = !menuOpen)}>Contents</button>
-        <nav id="guide-menu" class:open={menuOpen} aria-label="Documentation contents">
-          {#each sections as section}
-            <h2>{section.title}</h2>
-            {#each section.pages as link}
-              <a href={link.href} aria-current={page.url.pathname === link.href ? "page" : undefined}>{link.title}</a>
-            {/each}
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar">
+      <button class="nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="guide-menu" onclick={() => (menuOpen = !menuOpen)}>Browse documentation <span aria-hidden="true">⌄</span></button>
+      <nav id="guide-menu" class:expanded={menuOpen} aria-label="Documentation contents">
+        <a class="project-home" href={home} aria-current={page.url.pathname === home ? "page" : undefined}>{title}</a>
+        {#each sections as section}
+          <h2>{section.title}</h2>
+          {#each section.pages as link}
+            <a href={link.href} aria-current={page.url.pathname === link.href ? "page" : undefined}>{link.title}</a>
           {/each}
-          {#if fm.anchors?.length}
-            <h2>In this guide</h2>
-            {#each fm.anchors as anchor}
-              <a class:deep={anchor.depth === 3} href={'#' + anchor.id} onclick={() => (menuOpen = false)}>{anchor.title}</a>
-            {/each}
-          {/if}
-          <h2>Documentation</h2>
-          {#each projects as project}<a href={docs + project.href}>{project.title}</a>{/each}
-          <a href={docs + "/projects/"}>All projects</a>
-          <a href="https://notes.wc3.dev/">Patch notes</a>
-          <a href="https://wc3.dev/">Back to wc3.dev</a>
-        </nav>
-      </div>
-      <QuestScrollbar target="directory-scroll" label="documentation contents" />
+        {/each}
+        <a class="all-projects" href={docs + "/projects/"}>All projects <span aria-hidden="true">↗</span></a>
+      </nav>
     </aside>
-    <main class="reader">
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable article needs keyboard focus for paging.) -->
-      <article class="prose" id="article" tabindex="0" aria-label={fm.title}>
-        <div>
-          <h1>{fm.title}</h1>
-          {@render children()}
-        </div>
+
+    {#if fm.anchors?.length}
+      <aside class="docs-outline">
+        <button class="nav-toggle" type="button" aria-expanded={outlineOpen} aria-controls="page-outline" onclick={() => (outlineOpen = !outlineOpen)}>On this page <span aria-hidden="true">⌄</span></button>
+        <nav id="page-outline" class:expanded={outlineOpen} aria-label="On this page">
+          <h2>On this page</h2>
+          {#each fm.anchors as anchor}
+            <a class:deep={anchor.depth === 3} href={'#' + anchor.id} onclick={() => (outlineOpen = false)}>{anchor.title}</a>
+          {/each}
+        </nav>
+      </aside>
+    {/if}
+
+    <main class="doc-main" id="article" tabindex="-1">
+      <article class="prose" data-pagefind-body>
+        <header class="article-heading"><h1>{fm.title}</h1></header>
+        {@render children()}
       </article>
-      <QuestScrollbar target="article" label="article" />
     </main>
   </div>
-  <footer class="sill">Not affiliated with Blizzard Entertainment</footer>
+  <footer class="docs-footer">Not affiliated with Blizzard Entertainment</footer>
 </div>
