@@ -11,14 +11,14 @@ description: Install Moonwell, create a map from the template, and run it in War
 
 ## Installation
 
-```sh
+```text
 dotnet new install Moonwell.Templates
 dotnet tool install --global Moonwell.Cli
 ```
 
 ## Create and run the template
 
-```sh
+```text
 dotnet new moonwell -n MyMap
 cd MyMap
 moonwell run
