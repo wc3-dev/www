@@ -1,39 +1,23 @@
-<!-- A link to a page, in a tooltip frame. -->
 <script lang="ts">
-import Frame from "#lib/ui/Frame.svelte";
-
 let { title, description, href }: { title: string; description: string; href: string } = $props();
 </script>
 
 <a class="card" {href}>
-  <Frame variant="tooltip" class="h-full">
-    <strong>{title}</strong>
-    <span>{description}</span>
-  </Frame>
+  <strong>{title} <span aria-hidden="true">↗</span></strong>
+  <span>{description}</span>
 </a>
 
 <style>
   .card {
     display: block;
-    color: var(--text);
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: .5rem;
     text-decoration: none;
   }
 
-  strong {
-    display: block;
-    margin-bottom: 0.25rem;
-    color: var(--gold);
-    font-family: "Friz Quadrata", Georgia, serif;
-    font-weight: 400;
-  }
-
-  span {
-    display: block;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
-
-  .card:hover strong {
-    color: #fff;
-  }
+  .card:hover { border-color: var(--gold); }
+  strong { display: flex; justify-content: space-between; gap: .75rem; margin-bottom: .35rem; }
+  .card > span { display: block; color: var(--muted); font-size: .9rem; }
 </style>
