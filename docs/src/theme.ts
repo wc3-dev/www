@@ -1,7 +1,32 @@
 import type { ResolvedTheme } from "@sveltepress/vite";
-import { createHighlighter } from "shiki";
+import { bundledThemes, createHighlighter } from "shiki";
 
-const shikiTheme = "github-dark";
+const { default: githubDark } = await bundledThemes["github-dark"]();
+// Keep GitHub Dark's token assignments and tint them to match the site.
+const syntaxColors: Record<string, string> = {
+  "#e1e4e8": "#eee8df", // Plain text
+  "#6a737d": "#a89b8b", // Comments
+  "#f97583": "#e18b76", // Keywords
+  "#b392f0": "#e4bd76", // Named symbols
+  "#79b8ff": "#8fbaac", // Constants
+  "#9ecbff": "#c0c581", // Strings
+  "#85e89d": "#a8bf89", // Tags
+  "#ffab70": "#db9d72", // Variables
+};
+const shikiTheme = {
+  ...githubDark,
+  name: "wc3-github-dark",
+  colors: { ...githubDark.colors, "editor.foreground": syntaxColors["#e1e4e8"] },
+  tokenColors: githubDark.tokenColors.map(({ settings, ...rule }) => ({
+    ...rule,
+    settings: {
+      ...settings,
+      foreground: settings.foreground
+        ? syntaxColors[settings.foreground.toLowerCase()] ?? settings.foreground
+        : undefined,
+    },
+  })),
+};
 const shiki = await createHighlighter({
   themes: [shikiTheme],
   langs: ["csharp", "powershell", "shellscript"],
@@ -11,7 +36,7 @@ const shiki = await createHighlighter({
 function highlight(code: string, lang: string) {
   const known = shiki.getLoadedLanguages().includes(lang);
   return shiki
-    .codeToHtml(code, { lang: known ? lang : "text", theme: shikiTheme })
+    .codeToHtml(code, { lang: known ? lang : "text", theme: shikiTheme.name })
     .replace(/background-color:[^;"]*;?/, "")
     .replaceAll("{", "&#123;")
     .replaceAll("}", "&#125;");
