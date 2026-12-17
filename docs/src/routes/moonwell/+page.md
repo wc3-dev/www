@@ -7,61 +7,43 @@ description: "All-in-one modding framework for Warcraft III: Reforged."
 import LinkCard from "#docs/LinkCard.svelte";
 </script>
 
-Moonwell is a C# modding framework and build toolchain for [Warcraft III: Reforged](https://warcraft3.blizzard.com/).
+Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.26.0.
 
-With **Moonwell**, a map is a C# project (`MyMap.csproj`) and a Warcraft III map saved as a folder (`map/`).
+A project has a C# project file and a World Editor map saved as the `map.w3x/` folder. Keep terrain and placements in World Editor. Declare object data and gameplay in C#.
 
-```text
-MyMap/
-├── MyMap.csproj
-├── Map.cs
-├── Start.cs
-├── Champion/
-│   ├── Champion.cs
-│   ├── Fury.cs
-│   └── Smite.cs
-└── map/
+```powershell
+dotnet tool install --global Moonwell.Cli
+moonwell new MyMap
+cd MyMap
+moonwell run
 ```
 
-You declare the map's settings, its units, heroes, items, abilities, buffs, destructables, doodads, and upgrades, all in code.
+The build validates the project's object declarations, compiles its gameplay code to Lua, and packs `build\MyMap.w3x`. The starter map creates a Champion with a custom Smite ability and a kill counter.
 
-```csharp
-public sealed class Settings : Map
-{
-    public Settings()
-    {
-        Name = "MyMap";
-        Description = "A map made with Moonwell.";
-        RecommendedPlayers = "1";
-        Components.Add(new Start());
-    }
-}
+## Packages
 
-public sealed class Champion : Paladin
-{
-    public Champion()
-    {
-        Name = "Champion";
-        HitPoints = HitPoints + 200;
-        HeroAbilities.Remove<HolyLight>();
-        HeroAbilities.Add<Smite>();
-        Components.Add(new Fury());
-    }
-}
-```
+`Moonwell.Objects` gives the template the core runtime and generated Warcraft III objects. Enable optional packages in the project when you need them, keeping the versions aligned with the CLI.
 
-You use the World Editor for terrain and placing things like regions, cameras, units, items, and trees.
+| For | Packages |
+| --- | --- |
+| Damage, stats, and spell templates | `Moonwell.Damage`, `Moonwell.Stats`, `Moonwell.Spells` |
+| Terrain, pathing, and physics | `Moonwell.Terrain`, `Moonwell.Pathing`, `Moonwell.Procgen`, `Moonwell.Physics` |
+| User interfaces and input | `Moonwell.Frames`, `Moonwell.Kit`, `Moonwell.Input` |
+| AI and automated simulation | `Moonwell.AI`, `Moonwell.AI.Combat`, `Moonwell.Simulation` |
 
-```sh
-moonwell build # writes declared object data into a staged copy of the map, compiles your C# into Lua, and packs the .w3x archive.
-```
+Explore the optional packages, build-time code, saves, and advanced examples in the [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide.md).
 
 ## Guides
 
 <div class="cards">
   <LinkCard
+    title="Features"
+    description="Explore Moonwell's build tools, gameplay systems, UI, AI, and testing."
+    href="/moonwell/features/"
+  />
+  <LinkCard
     title="Getting Started"
-    description="Install the template and CLI, make a map, and run it in Warcraft III."
+    description="Install the CLI, create a map, and try the Champion template."
     href="/moonwell/getting-started/"
   />
   <LinkCard
@@ -81,7 +63,7 @@ moonwell build # writes declared object data into a staged copy of the map, comp
   />
   <LinkCard
     title="Abilities, Buffs & Timers"
-    description="React to casts, apply timed and ticking buffs, schedule timers, and manage ownership."
+    description="React to casts, apply timed and ticking buffs, schedule timers, and manage lifetimes with scopes."
     href="/moonwell/abilities-buffs-and-timers/"
   />
   <LinkCard
@@ -101,17 +83,17 @@ moonwell build # writes declared object data into a staged copy of the map, comp
   />
   <LinkCard
     title="Runtime API"
-    description="All public types, properties, methods, and reaction hooks in the Moonwell runtime."
+    description="Core runtime types, component reactions, and lifetime scopes."
     href="/moonwell/reference/runtime-api/"
   />
   <LinkCard
     title="Objects & Natives API"
-    description="Moonwell.Objects base classes, attributes, race namespaces, hand-picked fields, and Moonwell.Natives."
+    description="Generated object classes, object IDs, typed fields, and native bindings."
     href="/moonwell/reference/objects-and-natives/"
   />
   <LinkCard
     title="Diagnostics & Errors"
-    description="Multiplayer analyzer rules MW0001–MW0006, sync attributes, string literal checks, and build errors."
+    description="Analyzer rules, build validations, runtime logs, and debug diagnostics."
     href="/moonwell/reference/diagnostics/"
   />
 </div>

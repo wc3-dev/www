@@ -1,115 +1,59 @@
 ---
 title: Project & World Editor
-description: Project layout, map settings, custom assets, and working with World Editor.
+description: How Moonwell projects are laid out and how to edit terrain, placed objects, and assets.
 ---
 
 ## Project layout
 
-One C# project builds one map. The project folder holds:
+A Moonwell project contains a C# project and a Warcraft III map saved as a folder. The `moonwell new` command creates both.
 
-| Path | What it is |
-|---|---|
-| `MyMap.csproj` | The C# project; the staged map folder (`build\MyMap\`) and built archive (`build\MyMap.w3x`) take its name. |
-| `Map.cs` | The map's settings, balance selection, and starting `GameComponent`s. |
-| `Champion/`, `Start.cs`, ... | Your C# source files in any folder layout. |
-| `map/` | The World Editor map, saved as a folder (must contain `map\war3map.w3i`). |
-| `assets/` | Custom files (models, icons, textures, sounds) copied into the map at the same relative paths. Create it when needed. |
-| `ids.json` | Object ids assigned by the build, keyed by full C# class name. Commit this file. |
-| `build/` | Output written by `moonwell build`: `build\MyMap\`, `build\MyMap.w3x`, and `build\generated\`. Do not commit it. |
+| Path | Purpose |
+| --- | --- |
+| `MyMap.csproj` | C# project. Its filename determines the name of the built map archive. |
+| `Map.cs` | The single concrete `Map` subclass and its settings and starting components. |
+| `Start.cs`, `Heroes/` | Example runtime code. Organize your own source by feature. |
+| `map.w3x/` | Editable map source. It must contain `war3map.w3i`. |
+| `assets/` | Models, textures, icons, sounds, and other custom files. Create it as needed. |
+| `data/` | CSV and JSON files the build exposes to C# as typed data. |
+| `buildtime/` | Optional code that runs during the build. |
+| `build/` | Generated output, including the staged map directory and `build\MyMap.w3x`. Keep it out of version control. |
 
-Code can sit in any folder. The build finds the `Map` class and all declared object classes by what they inherit, regardless of file or folder name. Organizing code with one folder per feature keeps a unit, its spells, its buffs, and its components together.
+## Map settings
 
-## Map settings (`Map`)
+Derive one class from `Map` and configure it in its constructor. Use a game component's `OnGameStart` for work that needs the running game.
 
-Every map project has exactly one non-abstract class that inherits `Moonwell.Map`. Its constructor sets the map's metadata, balance data set, and starting game components:
+| Setting | What it controls |
+| --- | --- |
+| `Name`, `Author`, `Description`, `RecommendedPlayers` | Metadata written to `war3map.w3i`. An empty value keeps the value in the source map. |
+| `DataSet`, `DataVersion` | The balance settings. Defaults are `DataSet.Default` and `DataVersion.ForsakenKingdom`. |
+| `Components` | The starting game components. Use `Components.Add(new Start())`. |
+| `PlayerComponents` | Factories for starting player components. Use `PlayerComponents.Add(() => new PlayerRules())` to create a fresh instance per player. |
+| `Slots` | Player slots, teams, races, and starts. If you leave this list empty, Moonwell keeps the source map's setup. |
+| `SaveFolder`, `SaveKey` | Settings for player files and saves. |
+| `LoadingScreen`, `CameraBounds`, `LightEnvironment`, `SoundEnvironment`, `AmbientSounds` | Optional overrides for the source map's presentation. |
 
-```csharp
-using Moonwell;
+`DataSet` offers `Default`, `Custom`, and `Melee`. `DataVersion` offers `ReignOfChaos`, `FrozenThrone`, and `ForsakenKingdom`. These settings select object data within the supported Reforged game.
 
-namespace MyMap
-{
-    public sealed class Settings : Map
-    {
-        public Settings()
-        {
-            Name = "Crucible Arena";
-            Author = "Moonwell";
-            Description = "Fight for the crucible.";
-            RecommendedPlayers = "2-6";
-            DataSet = DataSet.Custom;
-            DataVersion = DataVersion.ForsakenKingdom;
-            Components.Add(new Start());
-            Components.Add(new Scoring());
-        }
-    }
-}
-```
+The build registers object classes after it constructs the map. Read `ObjectTypes.IdOf<T>()` in `OnGameStart` or later. Calling it from the map's constructor or an initializer reached from that constructor is MW0067.
 
-### Properties on `Map`
+## Custom assets
 
-| Property | Type | Default | Description |
-|---|---|---|---|
-| `Name` | `string` | `""` | Map name written to `war3map.w3i`. When left `""`, World Editor's value in `map\war3map.w3i` is kept. |
-| `Author` | `string` | `""` | Map author written to `war3map.w3i`. When left `""`, World Editor's value is kept. |
-| `Description` | `string` | `""` | Map description written to `war3map.w3i`. When left `""`, World Editor's value is kept. |
-| `RecommendedPlayers` | `string` | `""` | Recommended players text (such as `"1"` or `"2-4"`). When left `""`, World Editor's value is kept. |
-| `DataSet` | `DataSet` | `DataSet.Default` | Game data set: `DataSet.Default`, `DataSet.Custom`, or `DataSet.Melee`. |
-| `DataVersion` | `DataVersion` | `DataVersion.ForsakenKingdom` | Game data version: `DataVersion.ReignOfChaos`, `DataVersion.FrozenThrone`, or `DataVersion.ForsakenKingdom`. |
-| `Components` | `List<GameComponent>` | Empty | Starting components added to `Game.Instance` in list order when the game starts. |
+Place files in `assets/` at the path Warcraft III should use. For example, `assets\Textures\Champion.blp` becomes `Textures\Champion.blp` inside the map. The build stages the assets and takes them over any files with the same path in the source map.
 
-### Balance sets (`DataSet` and `DataVersion`)
-
-`DataSet` and `DataVersion` match the **Game Data Set** and **Game Data Version** options in World Editor's Map Options dialog. Both the build and the standard classes in `Moonwell.Objects` read the game's balance tables for the pair you choose:
-
-- Any `DataSet` with `DataVersion.ForsakenKingdom` (the default) uses the current base balance tables from Warcraft III 3.0.1 (`3.0.1.24370`).
-- `DataSet.Default` or `DataSet.Custom` with `DataVersion.FrozenThrone` uses the Frozen Throne custom balance tables (`custom_v1`).
-- `DataSet.Default` or `DataSet.Custom` with `DataVersion.ReignOfChaos` uses the Reign of Chaos custom balance tables (`custom_v0`).
-- `DataSet.Melee` with `DataVersion.ReignOfChaos` uses the Reign of Chaos melee balance tables (`melee_v0`); `DataSet.Melee` with `DataVersion.FrozenThrone` reads field values from the base tables and object existence from `custom_v1`.
-
-The build writes your `DataSet` and `DataVersion` choices into the staged `war3map.w3i` so the game loads the same tables your C# declarations read at build time.
-
-## Custom assets (`assets/`)
-
-When your map uses custom models, icons, textures, sounds, or other files, place them under `assets/` at the path Warcraft III expects inside the map archive:
-
-```text
-assets/
-├── ReplaceableTextures/
-│   └── CommandButtons/
-│       └── BTNCustomIcon.blp
-└── Units/
-    └── HeroBanner.mdx
-```
-
-During `moonwell build`, every file in `assets/` is copied into the staged map (`build\<Name>\`) and packed into `build\<Name>.w3x` under its relative path (`ReplaceableTextures\CommandButtons\BTNCustomIcon.blp`).
-
-If `assets/` contains a file with the same relative path as a file in `map/`, the file from `assets/` wins and the build prints a note:
-
-```text
-note: assets\war3mapMap.blp replaces the map's file
-```
+Use `moonwell mdx` to inspect a model's dependencies, and `moonwell game find` to check paths in the game installation. See [CLI & Build](/moonwell/reference/cli-and-build/).
 
 ## Working with World Editor
 
-World Editor is used for terrain, cliffs, water, doodad placement, regions, cameras, sounds, and preplaced units, items, and destructables.
+Open the project's `map.w3x/` folder in World Editor. Edit the terrain, regions, cameras, and placements there and save. The next Moonwell build uses that source folder and writes its playable output under `build/`.
 
-- Open the `map/` folder in World Editor (**File → Open Map...** and select `map\war3map.w3i`).
-- Edit terrain and placed objects, then save the map in place as a folder.
-- Never open the Trigger Editor or Object Editor for ordinary work: triggers, map settings, and object declarations live in C#.
-- `moonwell build` never modifies `map/` or `assets/`. It always writes to `build\<Name>\` and `build\<Name>.w3x`, and ignores any `war3map.lua` or `war3map.j` saved in `map/`. If the source map was saved with JASS as its script language, the build switches the staged `war3map.w3i` to Lua automatically.
+Older projects with a folder called `map/` still build. Rename it to `map.w3x/` before saving in World Editor so the editor saves back into the same folder. If both folders contain a map, Moonwell uses `map.w3x/`.
 
 ### Placing code-declared objects in World Editor
 
-Because `moonwell build` never writes to `map/`, a new unit, item, or destructable class you declare in C# is written to `build\<Name>\` and `build\<Name>.w3x`, not to `map/`.
+1. Close World Editor.
+2. Run `moonwell objects --to-map` in the project.
+3. Reopen `map.w3x/`, place the objects, and save.
 
-When you want to preplace a code-declared object on the terrain in World Editor:
+This command builds and writes the generated object files, assets, and import list back to the source map. Repeat it when you add a code-declared object you want to place or update an asset that the editor needs. The next build keeps the placements and takes object fields from the C# declaration when it shares an ID with a source object.
 
-1. Run `moonwell build` so the object is written into `build\<Name>.w3x` (or `build\<Name>\`).
-2. Open `build\<Name>.w3x` (or `build\<Name>\war3map.w3i`) in World Editor. Your declared objects appear in the Object Editor and placement palettes.
-3. Place the units, items, or destructables on the terrain, and use **File → Save Map As...** (choosing a folder) to overwrite `map/`.
-
-On the next `moonwell build`:
-
-- **Code wins on matching object ids:** any object declared in C# overwrites the copy saved in `map/` with that id.
-- **Unmatched objects in `map/` are kept with a warning:** if `map/` contains a custom or modified object in its object files that has no C# declaration, the build keeps it in the staged map and prints a warning naming the object id.
-- **The saved script is ignored:** the script World Editor saved into `map\war3map.lua` is discarded and regenerated from your C# project.
+Use `moonwell import <map> <name>` to start a project from an existing map. The command keeps imported map data and converts supported object definitions to C#. A terrain-only import previews its changes until you pass `--write`. [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/old-maps.md#old-maps)

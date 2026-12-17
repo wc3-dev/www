@@ -1,260 +1,86 @@
 ---
 title: Objects
-description: Declare units, heroes, items, abilities, buffs, destructables, doodads, and upgrades as C# classes.
+description: Declare Warcraft III objects in C# with explicit IDs, typed fields, and build-time validation.
 ---
 
 ## Declaring an object
 
-In Moonwell, every custom or modified game object is a C# class that inherits from a generated standard class in `Moonwell.Objects` — or from another class in your map that does. All seven Warcraft III object-data kinds are covered:
+Reference `Moonwell.Objects` and import its namespace with `using Moonwell.Objects;`. Standard object classes are grouped by race and kind. For example, `Human.Units.Paladin`, `Human.Abilities.HolyLight`, and `Human.Upgrades.Defend` refer to the Human groups. Items, destructables, and doodads are under `Items`, `Destructables`, and `Doodads`.
 
-| Kind | Standard namespaces | Runtime base |
-|---|---|---|
-| Units & Heroes | `Moonwell.Objects.Units.<Race>` (`Human`, `Orc`, `Undead`, `NightElf`, `Naga`, `Demon`, `Creeps`, `Critters`, `Campaign`, `Other`) | `Unit` / `Hero` |
-| Abilities | `Moonwell.Objects.Abilities.<Race>` (`Human`, `Orc`, `Undead`, `NightElf`, `Naga`, `Creeps`, `Other`) | `Ability` |
-| Buffs | `Moonwell.Objects.Buffs.<Race>` (`Human`, `Orc`, `Undead`, `NightElf`, `Other`) | `Buff` |
-| Upgrades | `Moonwell.Objects.Upgrades.<Race>` (`Human`, `Orc`, `Undead`, `NightElf`, `Naga`, `Demon`, `Other`) | `Upgrade` |
-| Items | `Moonwell.Objects.Items` | `Item` |
-| Destructables | `Moonwell.Objects.Destructables` | `Destructable` |
-| Doodads | `Moonwell.Objects.Doodads` | `Doodad` |
-
-A declaration sets its fields and starting components in its parameterless constructor:
+Derive from the closest standard object and set the fields you want to change in the constructor. An unset field keeps the base object's value for the map's balance settings.
 
 ```csharp
-using Moonwell.Objects.Abilities.Human;
-using Moonwell.Objects.Units.Human;
+using Moonwell;
+using Moonwell.Objects;
 
-namespace MyMap
+[ObjectId("h001")]
+public sealed class Guard : Human.Units.Footman
 {
-    public sealed class Champion : Paladin
+    public Guard()
     {
-        public Champion()
-        {
-            Name = "Champion";
-            HitPoints = HitPoints + 200;
-            Armor = Armor + 3;
-            HeroAbilities.Remove<HolyLight>();
-            HeroAbilities.Add<Smite>();
-            Components.Add(new Fury());
-        }
+        Name = "Guard";
+        MaxLife += 100;
     }
 }
 ```
 
-Every standard class carries the game's values for the map's selected balance set (`DataSet` and `DataVersion` on `Map`). Any field you do not set keeps its base class's value, and reading a field in the constructor before setting it returns the base value — so `HitPoints = HitPoints + 200` adds 200 to the Paladin's standard hit points.
+Create an instance during gameplay with `Unit.Create<Guard>(player, x, y, Game.Instance)`. A declaration's constructor defines object data. Moonwell calls it while building and when it creates the corresponding runtime instance.
 
 ## Setting fields
 
-Moonwell provides three ways to set object fields in a constructor:
+An editor that shows the package's XML documentation can display the World Editor label, field ID, and permitted values for a property. A field without a generated property name can be set with `Set` and its raw field ID. Match the field's exact type, such as `int`, `float`, or a particular choice enum.
 
-1. **Hand-picked property names** for the 98 most common fields across the seven kinds (`Name`, `HitPoints`, `Mana`, `Armor`, `Speed`, `Damage`, `Cooldown`, `ManaCost`, `Range`, `Area`, `Duration`, `Tooltip`, `Icon`, `Model`, and so on — see [Objects & Natives API](/moonwell/reference/objects-and-natives/#hand-picked-property-names-98-fields)).
-2. **Generated property names** from World Editor's English field labels for every other field in the game's metadata (such as `AnimationWalkSpeed` or `Attack1ProjectileArt`).
-3. **Raw four-character field ids** via `Set(fieldId, value)` or `Set(fieldId, level, value)`:
+### Per-level fields
+
+For a field with one value per level, use `Levels(...)` with exactly the number of levels the object has, or `PerLevel(level => ...)` to calculate the values. A single value is also accepted where the field supports one value across all levels.
 
 ```csharp
-public sealed class HeavyFootman : Footman
+[ObjectId("A001")]
+public sealed class Smite : Human.Abilities.StormBolt
 {
-    public HeavyFootman()
+    public Smite()
     {
-        Set("uhpm", 650);
+        Name = "Smite";
+        Damage = Levels(75f, 150f, 225f);
+        Describe("Smite", tip => $"Deals {tip[Damage]} damage and stuns the target.");
     }
 }
 ```
 
-`Set` checks at build time that the field id belongs to that object kind and that the value's type matches the field (`int`, `float`, `bool`, or `string`). For an ability-specific data field (such as Storm Bolt's `Htb1`), `Set` also checks that the field applies to your ability's standard root ability; setting a field from a different ability fails the build naming the class, field, and C# line.
+Call `Describe` after assigning the fields it reads. Moonwell formats the per-level and learn tooltips from those values.
 
-### Per-level fields (`Levels` and `PerLevel`)
+### Object lists and references
 
-Fields on abilities and upgrades that vary by level have type `Levels<T>`. Set them either by listing each level's value from level 1 with `Levels(...)`, or by giving a formula of the 1-based level number with `PerLevel(level => ...)`:
+Use typed operations on object lists. For example, `HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>()` swaps Holy Light for Smite. `Trains.Add<Guard>()` adds a trainable unit. Single-object reference fields use `Set<T>()`, such as `Requires.Set<MyStronghold>()`.
 
-```csharp
-using Moonwell.Objects.Abilities.Human;
+### Rules for object constructors
 
-namespace MyMap
-{
-    public sealed class Smite : StormBolt
-    {
-        public Smite()
-        {
-            Name = "Smite";
-            LevelCount = 3;
-            ManaCost = Levels(60, 70, 80);
-            Cooldown = PerLevel(level => 10f - level);
-            Damage = Levels(75f, 150f, 225f);
-            Tooltip = PerLevel(level => $"Smite - [|cffffcc00Level {level}|r]");
-            ExtendedTooltip = PerLevel(level =>
-                $"Hurls a magical hammer that deals {Damage[level]} damage and stuns for {Duration[level]} seconds.");
-        }
-    }
-}
-```
+- Set object fields and assemble starting components in the constructor.
+- Put game actions in a reaction such as `OnCreated`, `OnLearned`, `OnAdded`, or `OnGameStart`. The build evaluates constructors before a game exists.
+- Use `[BeyondLimits(nameof(MaxLife))]` when intentionally exceeding a supported editor limit. The attribute lifts limits on ranges, lengths, and counts. Choice values and other constraints still apply.
 
-- `Levels<T>` is indexed **from 1** (`Damage[1]`, `Damage[2]`, `Damage[3]`). Accessing level `0` or a level above `Count` throws `ArgumentOutOfRangeException`.
-- When you use `PerLevel(level => ...)`, the build resolves the formula for each level from `1` to the ability's or upgrade's `LevelCount`.
-- To change a single level of a per-level field by raw field id without touching the other levels, call `Set("Htb1", 2, 250f)`.
+## Object IDs and replacements
 
-### Object lists (`ObjectList<T>`)
+Every new concrete object declaration needs an explicit `[ObjectId("...")]`. Use four ASCII characters, without a comma. A hero ID starts with an uppercase letter and another unit's ID with a lowercase letter. IDs are case-sensitive. Keep the ID when renaming a class so existing map placements and object references still refer to the same type.
 
-Fields that hold a list of other object types — such as `Abilities`, `HeroAbilities`, `Requires`, `Trains`, `Builds`, `Sells`, and `SellsUnits` on a unit, `Abilities` and `Requires` on an item, `Buffs` and `Requires` on an ability, or `Requires` on an upgrade — have type `ObjectList<T>`.
+A standard buff that Moonwell displays through a carrier also declares that ability's ID, for example `[ObjectId("B001", Carrier = "A002")]`. Keep carrier IDs free of other declarations. See [Buffs](/moonwell/abilities-buffs-and-timers/#buffs) for the difference between scripted buffs and buffs applied by the game.
 
-An `ObjectList<T>` starts with the standard base object's entries and is modified by type parameter rather than raw id strings:
+### Replacing a standard object
 
-```csharp
-public sealed class TownKeep : Keep
-{
-    public TownKeep()
-    {
-        Trains.Remove<Footman>();
-        Trains.Add<Champion>();
-        Abilities.Add<TownBell>();
-    }
-}
-```
+Add `[Replaces]` to use the standard object's ID and change that type everywhere the map uses it. You can subclass `Human.Units.Footman` with `[Replaces]` to change the stock Footman. A buff replacement that needs a carrier uses `[ObjectId(Carrier = "A002")]` to supply just the carrier ID.
 
-- `Add<TObject>()` appends `TObject` to the list if it is not already present.
-- `Remove<TObject>()` removes `TObject` from the list if present.
-- `Contains<TObject>()` returns `true` when `TObject` is in the list.
-- `Count` returns the number of entries in the list.
-
-### Single-object references (`ObjectRef<T>`)
-
-Fields that point to a single object type — such as a unit's `DefaultActiveAbility` (`udaa`) — have type `ObjectRef<T>`:
-
-- `Set<TObject>()` points the field to `TObject` (a standard or declared class).
-- `Is<TObject>()` returns `true` when the field points to `TObject`.
-
-## Rules for object constructors
-
-At build time, `moonwell build` constructs every non-abstract declared object class on .NET to read the fields its constructor changed. At run time in Warcraft III, the constructor runs when an instance of that unit, item, destructable, ability, or buff is created.
-
-- **Constructors may compute:** you can use arithmetic, string interpolation, constants, loops, and helper methods inside a constructor.
-- **Constructors must never call the game:** calling `Natives.*` or any runtime method that touches the game world during declaration fails the build and reports the exact C# file and line:
-
-```text
-Map.cs:9: MyMap.BadUnit calls the game while it is declared; game work starts from a reaction or the game's start
-```
-
-## Object ids, `ids.json`, and `[ObjectId]`
-
-Every declared object class is a new custom object in the map by default, even if its constructor changes no fields.
-
-On the first build that sees a class, `moonwell build` assigns it a four-character id following World Editor's prefix rules and records it in `ids.json` in your project root:
-
-| Kind | Id prefix and sequence |
-|---|---|
-| Heroes | `H001`, `H002`, ..., `H009`, `H00A`, ..., `H00Z`, `H010`, ... |
-| Units (non-hero) | `h001`, `h002`, ... |
-| Items | `I001`, `I002`, ... |
-| Abilities | `A001`, `A002`, ... |
-| Buffs | `B001`, `B002`, ... (plus `<ClassName>#carrier` with an `A` id for its hidden carrier ability) |
-| Destructables | `B001`, `B002`, ... (separate `B` id space from buffs) |
-| Doodads | `D001`, `D002`, ... |
-| Upgrades | `R001`, `R002`, ... |
-
-Any id that clashes with a standard Warcraft III object id, an id already in `ids.json`, or an id in `map/`'s object files is skipped automatically.
-
-Commit `ids.json` to version control so every build keeps the same object ids.
-
-### Pinning an id with `[ObjectId]`
-
-To give a declared class a specific four-character id, mark the class with `[ObjectId("...")]` from `Moonwell.Objects`:
-
-```csharp
-using Moonwell.Objects;
-using Moonwell.Objects.Units.Human;
-
-namespace MyMap
-{
-    [ObjectId("H001")]
-    public sealed class Champion : Paladin
-    {
-    }
-}
-```
-
-The id must be four ASCII characters and must not be a standard object id or shared with another declared class.
-
-### Renaming a declared class
-
-Because `ids.json` is keyed by full C# class name (`Namespace.ClassName`), renaming or moving a class to a new namespace makes the old key disappear and a new key appear. When a build sees an old class disappear while a new class of the same kind has no id yet:
-
-- If nothing in `map/` (`war3mapUnits.doo` or `war3map.doo`) places the old id on the terrain, the build prints a warning showing the `[ObjectId("...")]` attribute to add if it was a rename, and assigns a new id.
-- If the source map places the old id on the terrain, the build stops with an error so preplaced objects on the map never silently break:
-
-```text
-MyMap.OldHero was H001, which is placed in the map, and no class declares it now; if it was renamed to MyMap.Champion, add [ObjectId("H001")] to MyMap.Champion
-```
-
-## Replacing a standard object (`[Replaces]`)
-
-By default, `class CustomFootman : Footman` creates a new unit type (`h001`) copied from `Footman` (`hfoo`).
-
-Marking the class with `[Replaces]` modifies the standard object `hfoo` itself instead of creating a new object id:
-
-```csharp
-using Moonwell.Objects;
-using Moonwell.Objects.Units.Human;
-
-namespace MyMap
-{
-    [Replaces]
-    public sealed class ToughFootman : Footman
-    {
-        public ToughFootman()
-        {
-            HitPoints = 550;
-            Components.Add(new ShieldWall());
-        }
-    }
-}
-```
-
-With `[Replaces]`:
-
-- The changed fields are written onto the standard object's own id (`hfoo`).
-- Every instance of that standard object in the game — whether preplaced in World Editor, trained at a Barracks, or spawned by a native — is created in the runtime as an instance of `ToughFootman` with its starting components and reactions.
-- Declaring two `[Replaces]` classes for the same standard base object, or combining `[Replaces]` with `[ObjectId]`, is a build error.
+Run `moonwell objects` to list your declared IDs, classes, and base types. Run `moonwell objects --to-map` with World Editor closed when you want to place those objects in the editor.
 
 ## Reading declared fields in the game
 
-Declared fields are **class defaults**. You can read any declared field in your game code (in reactions, components, or helpers) without repeating constants in two places:
+Use `Unit.Default<Guard>()`, `Item.Default<T>()`, or the live unit's or item's `Default` to read its declared object data. For example, `guard.Default.MaxLife` reads the configured value and `guard.Life` reads its current life. Treat the default object as read-only. Make a change for the type in its constructor or change the live instance through its runtime API.
 
-```csharp
-public override void OnCast(Cast cast)
-{
-    var damage = Damage[cast.Level];
-    // ...
-}
-```
+Read an ability's declared fields through `unit.AbilityOf<T>()`. `Default<T>()` is for units, heroes, and items. A destructable's fields can be read on a live instance.
 
-- The build scans your compiled assembly for which field getters your map code actually calls, and embeds only those values in the map's Lua script.
-- Declared fields are **read-only after declaration**. Calling a declared field's setter, `ObjectList<T>.Add` / `Remove`, `ObjectRef<T>.Set`, or `Set(...)` from any method outside a constructor is rejected at build time:
+### Doodads and upgrades
 
-```text
-MyMap.Smite.OnCast sets Name; declared fields are set only in the constructor
-```
+Doodads and upgrades represent object types. Doodads can be placed in World Editor and animated in an area with `Doodad.PlayAnimation<T>(x, y, radius, name)`.
 
-## Doodads and upgrades
+Use `player.LevelOf<T>()`, `player.SetLevel<T>(level)`, or `player.AddLevel<T>()` with an upgrade class. An upgrade can override `OnResearched(Player player, int level)` to react when a player gains a level. The same upgrade instance receives the reaction for each player, so keep player-specific state on the player or a player component.
 
-Warcraft III gives no runtime handle for doodads or upgrades, so `Doodad` and `Upgrade` are data-only classes rather than actors (they do not take components or reactions).
-
-Declare an upgrade by inheriting from a standard upgrade in `Moonwell.Objects.Upgrades.*`, and read a player's researched level of that upgrade in the game with `player.LevelOf<T>()`:
-
-```csharp
-using Moonwell.Objects.Upgrades.Human;
-
-namespace MyMap
-{
-    public sealed class TemperedBlades : IronForgedSwords
-    {
-        public TemperedBlades()
-        {
-            Name = PerLevel(level => $"Tempered Blades (Rank {level})");
-        }
-    }
-}
-```
-
-```csharp
-var rank = player.LevelOf<TemperedBlades>();
-var id = ObjectTypes.IdOf<TemperedBlades>();
-```
+See [Objects & Natives API](/moonwell/reference/objects-and-natives/) for more about generated classes and raw IDs.

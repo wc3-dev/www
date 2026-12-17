@@ -1,106 +1,68 @@
 ---
 title: CLI & Build
-description: Reference for the moonwell CLI commands, exit codes, build pipeline stages, and development vs. release builds.
+description: Moonwell CLI commands, build inputs and outputs, launch options, and runtime logs.
 ---
 
-The `moonwell` command-line tool (`Moonwell.Cli`) compiles your C# map project, generates Warcraft III object data and Lua script, stages the map folder, and packs the playable `.w3x` archive.
-
-## Synopsis
-
-```powershell
-moonwell build [folder] [--release]
-moonwell run [folder] [--release] [--game <exe>]
-moonwell --version
-```
+`Moonwell.Cli` is installed as the `moonwell` .NET tool. On a terminal, running `moonwell` on its own opens the command picker. `moonwell --version` prints the installed version.
 
 ## Commands and options
 
-### `moonwell build [folder] [--release]`
+| Command | What it does |
+| --- | --- |
+| `moonwell new <name>` | Creates a map project, including its C# and World Editor source. |
+| `moonwell build [folder] [--release] [--verbose]` | Builds the staged map and playable archive. |
+| `moonwell run [folder] [--release] [--verbose] [--game <exe>]` | Builds and launches Warcraft III with the resulting archive. |
+| `moonwell watch [folder] [--release] [--verbose] [--run] [--game <exe>]` | Builds initially and rebuilds on project changes until Ctrl+C. With `--run`, closes the game process it previously started before each rebuild and launches again after success. |
+| `moonwell import <map> <name>` | Creates a new project from an existing map. |
+| `moonwell import <map> --terrain [folder] [--doodads] [--write]` | Previews importing another map's terrain. `--doodads` includes doodads. `--write` applies the import. |
+| `moonwell objects [folder] [--to-map]` | Lists declared object classes and their IDs. `--to-map` builds and writes object files and assets back into the World Editor source folder. |
+| `moonwell clean [folder]` | Deletes the project's generated `build/` folder. |
+| `moonwell mdx <model> [--mode sd\|hd\|de] [--game <folder>]` | Inspects a model and its dependencies. The default lookup mode is `hd`. |
+| `moonwell game find <path> [--mode sd\|hd\|de] [--game <folder>]` | Looks up a game file, folder, or wildcard pattern. Default lookup mode is `sd`. |
+| `moonwell game extract <path> [--out <path>] [--mode sd\|hd\|de] [--game <folder>]` | Extracts game files, to the current directory by default. Default lookup mode is `sd`. |
 
-Builds the map project and writes both the staged map directory (`build\<Name>\`) and the packed map archive (`build\<Name>.w3x`).
+A project `[folder]` defaults to the current directory. You can also give the `.csproj` path directly. `--verbose` shows the full build log.
 
-| Argument / Option | Default | Description |
-| --- | --- | --- |
-| `[folder]` | `.` (current directory) | Path to the map project folder or directly to its `.csproj` file. |
-| `--release` | `false` | Builds with the `Release` configuration instead of `Debug` (omits `DEBUG`, runtime argument checks, on-screen exception messages, and Lua comments). |
+Set `MOONWELL_WAR3` to your Warcraft III **install folder** if the game is outside its usual location. The meaning of `--game` depends on the command. For `run` and `watch --run` it names the **executable** to launch. For `mdx` and `game` commands it names the **install folder** to search.
 
-### `moonwell run [folder] [--release] [--game <exe>]`
-
-Runs a full `moonwell build` and, if the build succeeds, launches Warcraft III directly into the built `.w3x` archive.
-
-| Argument / Option | Default | Description |
-| --- | --- | --- |
-| `[folder]` | `.` (current directory) | Path to the map project folder or directly to its `.csproj` file. |
-| `--release` | `false` | Builds in `Release` mode before launching the game. |
-| `--game <exe>` | `C:\Program Files (x86)\Warcraft III\_retail_\x86_64\Warcraft III.exe` | Path to the Warcraft III executable. |
-
-When launching Warcraft III, `moonwell run` passes:
+When launching the built map, the CLI passes:
 
 ```text
--launch -windowmode windowed -loadfile "<full-path-to-build\Name.w3x>"
+-launch -nowfpause -windowmode windowedfullscreen -loadfile "<full-path-to-build\Name.w3x>"
 ```
 
-### `moonwell --version`
-
-Prints the installed `Moonwell.Cli` version (for example, `0.1.2`) and exits.
+The CLI rejects an archive path longer than 173 characters for a launch. Build from a shorter path if you hit this check.
 
 ## Exit codes
 
-| Exit code | Meaning |
+| Code | Meaning |
 | --- | --- |
-| `0` | Build done, `run` launched Warcraft III, or `--version` printed. |
-| `1` | Build error, analyzer error (`MW0001`–`MW0006`), object declaration failure, or missing game executable. |
-| `2` | Anything not understood on the command line (prints the usage and exits `2`). |
+| `0` | The command succeeded. |
+| `1` | The operation failed, such as a build error, a missing game executable, or a game file that could not be found. |
+| `2` | The command or arguments were invalid. The CLI prints usage. |
 
 ## Build pipeline
 
-When you run `moonwell build` or `moonwell run`, `Moonwell.Build` executes the following steps in order:
+1. **Find the project and source map.** The CLI expects one project file in the supplied directory and `map.w3x/war3map.w3i` or `map/war3map.w3i` beside it. Builds of the same project run one at a time.
+2. **Generate inputs and compile C#.** The build reads `data/` and runs optional build-time code. The C# build runs the Moonwell analyzer.
+3. **Read the map and object classes.** The build evaluates the map settings and object constructors, resolves explicit IDs and replacements, and validates fields and referenced assets.
+4. **Compile to Lua.** Moonwell produces the entry point, runtime registrations, and source-location information, then uses CSharp.lua to compile the map and its Moonwell packages. The build checks that Lua can load the generated script.
+5. **Pack the map.** The build stages the map under `build\<Name>\` with its script, object files, and assets. It writes the playable `build\<Name>.w3x`.
 
-1. **Locate project and base map:**
-   - Finds the single `.csproj` in the target folder and verifies that `map\war3map.w3i` exists.
-2. **Compile C# (`dotnet build`):**
-   - Runs `dotnet build -c Debug` (or `-c Release` with `--release`), which also runs `Moonwell.Analyzers` (`MW0001`–`MW0006`).
-3. **Verify NuGet package sources (`PackageSources.Check`):**
-   - Verifies that every referenced `Moonwell*` package exists in `~/.nuget/packages` alongside its bundled `contentFiles/cs/any/` source files (which CSharp.lua compiles into the map script).
-4. **Evaluate `Map` and declared objects (`MapLoadContext`):**
-   - Scans the compiled assembly (`SetterScan`) to ensure no declared object properties or mutating collection methods (`Add`, `Remove`, `Set`) are called outside a constructor.
-   - Loads the assembly in an isolated `AssemblyLoadContext`, instantiates the single `Map` subclass, and runs each non-abstract object class constructor against the standard object tables for the map's `DataSet` and `DataVersion`.
-   - Rejects any constructor that calls a `Moonwell.Natives` function, naming the exact C# file and line.
-5. **Assign and validate object ids (`ids.json`):**
-   - Reads and updates `ids.json` in the project root.
-   - Assigns deterministic four-character ids (`H001`, `h001`, `I001`, `A001`, `B001`, `D001`, `R001`...) to newly declared classes, validates `[ObjectId("...")]` attributes, and checks for duplicate `[Replaces]` declarations. If a class appears to have been renamed, stops the build when the old id is placed in the map (`war3mapUnits.doo` or `war3map.doo`), or prints a warning suggesting `[ObjectId("...")]` and gives a new id otherwise.
-   - For each declared `StandardBuff`, generates a carrier ability (`Aasl` Slow Aura base with `abuf:1`, `atar:1 = "self"`, and `aare:1 = 1f`, hidden at run time with `BlzUnitHideAbility`) so the buff's icon and art appear in-game.
-6. **Generate C# glue (`build\generated\`):**
-   - Writes `build\generated\MapMain.g.cs` (`Moonwell.Generated.MapMain.Main()`), which calls `Runtime.Start(new <MapClass>(), ObjectRegistry.Register)`.
-   - Writes `build\generated\ObjectRegistry.g.cs` (`ObjectRegistry.Register()`), which registers every declared unit, item, destructable, ability, buff carrier, upgrade, and doodad with `ObjectTypes` (or deletes `ObjectRegistry.g.cs` and `ObjectStubs.g.cs` when the map does not reference `Moonwell.Objects`).
-   - Writes `build\generated\ObjectStubs.g.cs` holding stubs of the `Moonwell.Objects` classes the map uses, with only the members the map's assembly names. CSharp.lua compiles these instead of the library's generated classes, which it skips (they sit inside `#if !MOONWELL_LUA`).
-7. **Check string literals and mark C# lines:**
-   - Scans user `.cs` files (`LiteralCheck`) for C# string escapes or literal forms that CSharp.lua miscompiles.
-   - Copies user source files into a temporary shadow project and inserts a comment marker `/*[[--@mw <file>:<line>]]*/` before each statement. The build turns these markers into the `MoonwellLines` table so runtime error reports point to the exact C# file and line.
-8. **Compile C# to Lua and write the map (`build\<Name>\` and `build\<Name>.w3x`):**
-   - Compiles the shadow project to `war3map.lua` via War3Net / CSharp.lua using `common.j` and `Blizzard.j` from `Documents\Warcraft III\JassHelper`.
-   - Links the Lua class definitions for only the `Moonwell.Objects` standard classes referenced by the map, and appends the `MoonwellObjectValues` and `MoonwellLines` tables.
-   - Copies `map\` (including `war3map.wts` unchanged), writes the updated `war3map.w3i` and the generated object files (`war3map.w3u`, `.w3t`, `.w3b`, `.w3d`, `.w3a`, `.w3h`, `.w3q` and their `war3mapSkin.*` counterparts), and copies `assets\` into `build\<Name>\`, then packs `build\<Name>.w3x`.
+A regular build writes to `build/`. Use `moonwell objects --to-map` when you intend to write the generated objects and assets back into the source map.
 
 ## Development vs. release builds
 
-| Feature | Development (`moonwell build`) | Release (`moonwell build --release`) |
+| Feature | Development | Release with `--release` |
 | --- | --- | --- |
-| MSBuild configuration | `Debug` (`DEBUG` symbol defined) | `Release` |
-| Runtime argument checks (`Dev.Check`) | Enabled (checks for: a component already on an actor or not on this one; an owned object adopted twice; a buff `Duration`/`Tick` below 0; `Timer.After` seconds below 0 or `Timer.Every` seconds not above 0) | Stripped |
-| Lua comments in `war3map.lua` | Preserved | Stripped |
-| On-screen error message | `\|cffff4040Moonwell: <Class>.<Hook> failed:\|r <message> (<file>:<line>)` | `\|cffff4040Moonwell: <Class>.<Hook> failed\|r (<file>:<line>)` |
-| Log file (`CustomMapData\Moonwell\log.txt`) | Written | Written |
+| C# configuration | `Debug` | `Release` |
+| Lua output | Keeps comments | Strips comments |
+| Debug-only checks and loop guard | Enabled | Disabled |
+| On-screen runtime errors | Message and C# source location | Source location |
+| Runtime log | Full details | Full details |
 
 ### Runtime error reporting and log file
 
-When a reaction method or timer callback throws an exception at run time:
+Moonwell reports exceptions from reactions and timer callbacks with their C# file and line. Other callbacks can continue. The full error is written to `Documents\Warcraft III\CustomMapData\Moonwell\log.txt` in both configurations. The log retains its last 200 lines. Repeated errors from the same site are reported on the first, tenth, hundredth, and subsequent powers-of-ten occurrences.
 
-1. Moonwell catches the exception so other reactions and timers continue to run.
-2. In development builds, Moonwell displays the failing class, hook name, C# source file and line, and exception message on screen for 30 seconds; in release builds, the exception message is omitted from the on-screen notice.
-3. Moonwell appends a detailed entry (including the caller C# file and line where a failing timer was scheduled) to:
-   ```text
-   Documents\Warcraft III\CustomMapData\Moonwell\log.txt
-   ```
-   The log file keeps up to 200 lines per session and is written through `PreloadGenEnd`.
-4. If the same reaction site throws repeatedly (for example, inside a fast periodic timer), Moonwell reports occurrences `1`, `10`, `100`, `1000`, and so on (powers of ten) to avoid flooding the screen and log.
+Development builds write log lines immediately by default. Release builds write at most once per second by default. A map can set `Game.LogAtOnce` to change this. See [Diagnostics & Errors](/moonwell/reference/diagnostics/).

@@ -1,236 +1,85 @@
 ---
 title: Actors, Components & Reactions
-description: Compose game behaviour with actors, reusable components, and deterministic reaction hooks.
+description: Wrap game objects, attach reusable state, and respond to events in Moonwell.
 ---
-
-Things in a Moonwell map are **actors** (`Actor`). An actor holds **components** (`Component`) and reacts to game events through `virtual` reaction methods on its class and on its attached components.
 
 ## Actors
 
-Moonwell provides five actor kinds across two levels:
-
-- **`Game`** — the map-wide singleton (`Game.Instance`), which is also the root `Owner`.
-- **`Player`** — one of the 28 player slots (`0` to `Player.MaxSlots - 1`), retrieved with `Player.Get(slot)` or `Player.Of(handle)`.
-- **Widgets (`Widget : Actor`):**
-  - **`Unit`** (and **`Hero : Unit`**) — a unit or hero on the map.
-  - **`Item`** — an item on the ground or in an inventory.
-  - **`Destructable`** — a tree, gate, barrel, or other destructable on the map.
-
-Every widget has `IsGone`, which turns `true` once the widget is removed from the game (`Unit.Remove()`, `Item.Remove()`, `Destructable.Remove()`, or when the game removes it after decay).
+`Game`, `Player`, `Unit`, `Item`, and `Destructable` are actors. `Hero` is a unit. You can attach components to each actor and use it as a lifetime scope.
 
 ### Declared classes are runtime instances
 
-When you declare a unit, hero, item, or destructable class in C#, every instance of that object type in the game is an instance of your class — whether created in code, trained at a building, dropped as loot, or placed in World Editor. Instance fields on the class belong to that individual object:
-
-```csharp
-using Moonwell;
-using Moonwell.Objects.Units.Human;
-
-namespace MyMap;
-
-public class Champion : Paladin
-{
-    public int Kills { get; private set; }
-
-    public Champion()
-    {
-        Name = "Champion";
-        HitPoints = 950;
-    }
-
-    public override void OnKill(Unit victim)
-    {
-        Kills++;
-        Natives.DisplayTextToPlayer(Player.Handle, 0, 0, $"Champion kills: {Kills}");
-    }
-}
-```
-
-Unregistered standard objects (such as a standard `Footman` you haven't replaced or subclassed) are wrapped on sight as plain `Unit`, `Hero`, `Item`, or `Destructable` instances.
+When Moonwell creates or wraps a unit of a registered type, it uses that type's C# class. For example, `Unit.Create<Champion>(...)` returns a `Champion`, and its overrides run for that unit in the game. If the game later transforms the unit, `TypeId` reflects its current type. The original C# instance and its components still handle its reactions.
 
 ### Creating and wrapping actors
 
-Create units in game code with `Unit.Create<T>` or `Unit.Create`:
+Create game objects with `Unit.Create<T>(player, x, y, scope)`, `Item.Create<T>(x, y, scope)`, or `Destructable.Create<T>(x, y, scope)`. You can use `Game.Instance` for a game-long lifetime or a shorter scope for a temporary object. A unit's `Owner` property is the Warcraft III player. Its `Parent` is the scope that controls its lifetime.
 
-```csharp
-Champion hero = Unit.Create<Champion>(Player.Get(0), 0, 0, 270);
-Unit guard = Unit.Create(ObjectTypes.IdOf<Footman>(), Player.Get(0), 200, 0, 270);
-```
-
-Create items with `Item.Create` and `ObjectTypes.IdOf<T>()`:
-
-```csharp
-Item potion = Item.Create(ObjectTypes.IdOf<PotionOfGreaterHealing>(), 128, 0);
-```
-
-When a native returns a raw `unit`, `item`, or `destructable` handle, wrap (or look up) its Moonwell actor with `Of`:
-
-```csharp
-Unit? unit = Unit.Of(Natives.GetTriggerUnit());
-Item? item = Item.Of(Natives.GetManipulatedItem());
-Destructable? tree = Destructable.Of(Natives.GetEnumDestructable());
-Player? owner = Player.Of(Natives.GetOwningPlayer(Natives.GetTriggerUnit()));
-```
-
-Calling `Unit.Of`, `Item.Of`, `Destructable.Of`, or `Player.Of` with the same live handle always returns the same Moonwell instance.
+Given an existing game handle, use `Unit.Of(handle)`, `Item.Of(handle)`, or `Destructable.Of(handle)`. Moonwell can create and initialize the wrapper on first use, so do this in synchronized code.
 
 ## Components
 
-A component is a reusable piece of state and behaviour attached to an actor. Each actor kind has its own component base class:
-
-| Component base class | Attached to | Actor property |
-| --- | --- | --- |
-| `GameComponent : MapComponent` | `Game.Instance` | `Game` |
-| `PlayerComponent : MapComponent` | `Player` | `Player` |
-| `UnitComponent : Component` | `Unit` / `Hero` | `Unit` |
-| `ItemComponent : Component` | `Item` | `Item` |
-| `DestructableComponent : Component` | `Destructable` | `Destructable` |
+| Base class | Attach to |
+| --- | --- |
+| `GameComponent` | `Game.Instance` |
+| `PlayerComponent` | A `Player` |
+| `UnitComponent` | A `Unit` or `Hero` |
+| `ItemComponent` | An `Item` |
+| `DestructableComponent` | A `Destructable` |
 
 ### Attaching components
 
-Add starting components in a `Map`, `Unit`, `Hero`, `Item`, or `Destructable` constructor via `Components.Add(...)`. For units, items, and destructables, the generated factory re-runs those `Components.Add(...)` calls whenever an instance enters the game:
+Create a fresh component for each actor. Add starting components in the object's constructor with `Components.Add(new KillCounter())`, or add one while the game runs with `unit.Add(new KillCounter())`.
 
 ```csharp
-public class Champion : Paladin
+using Moonwell;
+
+public sealed class KillCounter : UnitComponent
 {
-    public Champion()
+    private int kills;
+
+    public override void OnKill(Unit killedUnit)
     {
-        Components.Add(new Fury());
+        kills++;
+        Unit.Owner.Print("Kills: " + kills);
     }
 }
 ```
 
-You can also attach components at run time with `Add`:
-
-```csharp
-Game.Instance.Add(new WaveSpawner());
-Player.Get(0).Add(new BountyTracker());
-hero.Add(new Thorns());
-potion.Add(new ExpireOnDrop());
-```
-
-Multiple instances of the same component class can be attached to the same actor.
+Map settings also accept `PlayerComponents.Add(() => new PlayerRules())`. Each factory creates a new component for its player.
 
 ### Querying and removing components
 
-Every `Actor` supports querying and removing its attached components by type (`where T : Component`, including base classes):
-
-```csharp
-bool hasFury = hero.Has<Fury>();
-Fury? first = hero.Get<Fury>();
-List<Fury> all = hero.GetAll<Fury>();
-int total = hero.ComponentCount;
-
-hero.Remove(first!);       // removes a specific component instance
-int removed = hero.RemoveAll<Fury>(); // removes all matching components
-```
-
-A component is also an `Owner` (and `Owned`), so calling `component.End()` removes it from its actor and ends any timers or other objects it owns.
+Use `actor.Get<T>()` for the first attached match, `GetAll<T>()` for a list in attachment order, or `Has<T>()` for a check. `Remove<T>()` ends the first matching component. `RemoveAll<T>()` ends all matching components and returns their count. When you need to remove a particular instance, use `actor.Remove(component)` or `component.End()`.
 
 ### Component lifecycle hooks
 
-Override `OnAdded()` and `OnRemoved()` on any `Component` to run setup and cleanup when the component is attached to or detached from its actor:
+`OnAdded` can read `Actor` or the typed property such as `Unit`. Use `OnRemoved` to clean up. `HasEnded` becomes true after the end finishes. A component ends with its actor and can also be held by a shorter-lived scope with `heldBy:`.
 
-```csharp
-public class RegenerationAura : UnitComponent
-{
-    protected override void OnAdded()
-    {
-        Timer.Every(1f, () =>
-        {
-            Natives.SetWidgetLife(Unit.Handle, Natives.GetWidgetLife(Unit.Handle) + 10f);
-        });
-    }
-
-    protected override void OnRemoved()
-    {
-        // Timers started in OnAdded already belong to this component and end automatically.
-    }
-}
-```
+For an item that grants a component while carried, use `carrierUnit.Add(new Haste(), heldBy: Carry)` inside that item's `OnPickedUp`. The carried item's scope handles cleanup. Removing by type during `OnDropped` can remove the gift of a different item and triggers MW0055.
 
 ## Reactions
 
-Rather than creating and wiring `trigger` handles manually, override `virtual` reaction methods on your object classes or components.
+Override the hook on the object or component. Moonwell calls it when the event occurs. Share logic through an ordinary method the hook calls.
 
-### Reaction methods by class
-
-| Reaction method | Actor / Ability | Component |
-| --- | --- | --- |
-| `OnGameStart()` | — | `MapComponent` (`GameComponent`, `PlayerComponent`) |
-| `OnEnter()` | `Unit`, `Hero`, `Item`, `Destructable` (`protected`) | — |
-| `OnLeave()` | `Unit`, `Hero`, `Item`, `Destructable` (`protected`) | — |
-| `OnUnitEnter(Unit unit)` | — | `MapComponent` (`GameComponent`, `PlayerComponent`) |
-| `OnDamaged(Damage damage)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnDealtDamage(Damage damage)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnUnitDamaged(Damage damage)` | — | `MapComponent` (`GameComponent`, `PlayerComponent`) |
-| `OnDeath(Unit? killer)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnKill(Unit victim)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnUnitDied(Unit dying, Unit? killer)` | — | `MapComponent` (`GameComponent`, `PlayerComponent`) |
-| `OnDeath()` | `Destructable` | `DestructableComponent` |
-| `OnCast(Cast cast)` | `Ability`, `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnUnitCast(Cast cast)` | — | `MapComponent` (`GameComponent`, `PlayerComponent`) |
-| `OnItemPickedUp(Item item)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnItemDropped(Item item)` | `Unit`, `Hero` | `UnitComponent`, `Buff` |
-| `OnPickedUp(Unit by)` | `Item` | `ItemComponent` |
-| `OnDropped(Unit by)` | `Item` | `ItemComponent` |
-
-### Modifying damage
-
-`OnDealtDamage`, `OnDamaged`, and `OnUnitDamaged` receive a `Damage` object:
-
-- `damage.Target` (`Unit`) — the unit taking damage.
-- `damage.Source` (`Unit?`) — the unit dealing damage, if any.
-- `damage.Amount` (`float`, read/write) — the damage amount. Setting `damage.Amount` updates the game's event damage via `BlzSetEventDamage`.
-- `damage.IsAttack` (`bool`) — `true` when the damage came from a basic attack.
-
-```csharp
-public class ManaShield : UnitComponent
-{
-    public override void OnDamaged(Damage damage)
-    {
-        damage.Amount *= 0.5f;
-    }
-}
-```
+| Reaction | Where to override it |
+| --- | --- |
+| `OnGameStart()` | Game or player component. |
+| `OnCreated()` | Unit, hero, item, or destructable. This hook is protected. |
+| `OnUnitCreated(Unit createdUnit)` | Game or player component. |
+| `OnDamaged(Damage damage)`, `OnDealtDamage(Damage damage)` | Unit, hero, or unit component. Buffs are unit components. |
+| `OnDeath(Unit? killerUnit)`, `OnKill(Unit killedUnit)` | Unit, hero, or unit component. |
+| `OnUnitDamaged(Damage damage)`, `OnUnitDied(Unit dyingUnit, Unit? killerUnit)` | Game or player component. |
+| `OnDeath()` | Destructable or destructable component. |
+| `OnCast(Cast cast)` | Ability, unit, hero, or unit component. |
+| `OnUnitCast(Cast cast)` | Game or player component. |
+| `OnPickedUp(Unit carrierUnit)`, `OnDropped(Unit carrierUnit)` | Item or item component. |
+| `OnItemPickedUp(Unit pickingUnit, Item pickedItem)`, `OnItemDropped(Unit droppingUnit, Item droppedItem)` | Game or player component. |
 
 ### Dispatch order
 
-Every event dispatches in a fixed, deterministic order. Within an actor, its own class method runs first, followed by its components in the order they were added (operating on a snapshot so adding or removing components mid-reaction is safe):
+For events delivered to all these layers, the affected object's hook runs first, followed by its attached components in order, then game components, then components of the players the event concerns. A game component can react to events for the whole map. For damage and death, player components can hear the victim's side and then the source or killer's side. Cast events go to the caster's player. See the [complete reactions guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/components.md#components-and-reactions) for event-specific details.
 
-1. **Game start (`OnGameStart`):**
-   - `Game.Instance` components (`OnGameStart()`)
-   - `Player` components across slots `0`..`27` (`OnGameStart()`)
-2. **Unit enters map:**
-   - The unit's starting components are added (`OnAdded()`), and then `unit.OnEnter()`
-   - `Game.Instance` components (`OnUnitEnter(unit)`)
-   - `unit.Player` components (`OnUnitEnter(unit)`)
-3. **Unit damaged (`Damage`):**
-   - Source unit: `source.OnDealtDamage(damage)` → `source` components (`OnDealtDamage(damage)`)
-   - Target unit: `target.OnDamaged(damage)` → `target` components (`OnDamaged(damage)`)
-   - `Game.Instance` components (`OnUnitDamaged(damage)`)
-   - `target.Player` components (`OnUnitDamaged(damage)`)
-   - `source.Player` components (`OnUnitDamaged(damage)`), if `source` exists and belongs to a different player than `target`
-   - If `damage.Amount` was changed by any reaction, `BlzSetEventDamage(damage.Amount)` is applied after all reactions complete.
-4. **Unit dies:**
-   - Dying unit: `dying.OnDeath(killer)` → `dying` components (`OnDeath(killer)`)
-   - Killer unit (if any): `killer.OnKill(dying)` → `killer` components (`OnKill(dying)`)
-   - `Game.Instance` components (`OnUnitDied(dying, killer)`)
-   - `dying.Player` components (`OnUnitDied(dying, killer)`)
-   - `killer.Player` components (`OnUnitDied(dying, killer)`), if `killer` exists and belongs to a different player than `dying`
-   - Buffs on `dying` with `EndsOnDeath == true` end after all death reactions have run.
-5. **Spell cast (`Cast`):**
-   - `ability.OnCast(cast)` (with `Owner.Current` set to `cast`)
-   - Caster unit: `caster.OnCast(cast)` → `caster` components (`OnCast(cast)`)
-   - `Game.Instance` components (`OnUnitCast(cast)`)
-   - `caster.Player` components (`OnUnitCast(cast)`)
-6. **Item picked up or dropped:**
-   - Item: `item.OnPickedUp(unit)` / `item.OnDropped(unit)` → `item` components
-   - Unit: `unit.OnItemPickedUp(item)` / `unit.OnItemDropped(item)` → `unit` components
-7. **Destructable dies:**
-   - `destructable.OnDeath()` → `destructable` components (`OnDeath()`)
+The core damage hooks expose `Damage.Amount`. For reactions at distinct damage stages, use the optional `Moonwell.Damage` package. Reactions can trigger other reactions synchronously. An exception in one is reported with its source location and Moonwell continues dispatching.
 
-### Lazy triggers and error isolation
-
-- **Lazy trigger registration:** Moonwell only registers Warcraft III event triggers for events that at least one active class or attached component actually overrides.
-- **Error isolation:** Each reaction invocation is wrapped in an error handler. If one reaction throws an exception, Moonwell reports the C# file and line on screen and in `Documents\Warcraft III\CustomMapData\Moonwell\log.txt`, and the remaining reactions for that event still run.
+A unit's death and the end of its lifetime are separate. A corpse can still exist after death, and its removal ends the unit's scope. Put a respawn timer on a longer-lived scope, such as `Game.Instance`.

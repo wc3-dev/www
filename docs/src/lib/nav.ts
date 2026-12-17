@@ -8,6 +8,7 @@ export const moonwellSections = [
   {
     title: "Guides",
     pages: [
+      { title: "Features", href: "/moonwell/features/" },
       { title: "Getting Started", href: "/moonwell/getting-started/" },
       { title: "Project & World Editor", href: "/moonwell/project-and-editor/" },
       { title: "Objects", href: "/moonwell/objects/" },

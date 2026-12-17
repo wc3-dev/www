@@ -1,164 +1,56 @@
 ---
 title: Multiplayer
-description: Write desync-free multiplayer maps with Local.For, deterministic collections, and Moonwell's compile-time Roslyn analyzer.
+description: Keep Moonwell's game state synchronized and use Local.For for machine-local work.
 ---
 
-Warcraft III runs your map script on every player's machine in lockstep. If one machine creates a handle, changes game state, iterates a table in a different order, or branches on a machine-local value that other machines did not see, that player's game diverges and drops with a **desync**.
+Moonwell runs the map script on every participating machine. Keep gameplay decisions, spawned objects, timers, and gameplay state in synchronized code.
 
-Moonwell catches the common causes of desyncs at compile time with `Moonwell.Analyzers` (`MW0001`–`MW0006`).
+## Machine-local code with Local.For
 
-## Machine-local code with `Local.For`
-
-Sometimes you want to pan the camera, play a sound, show a floating message, or update a custom UI frame for only one player. Wrap that work in `Local.For(player, () => ...)`:
+Use `Local.For(player, action)` for work unique to one player's machine. For example, localized names may differ between players, so read and display a unit's localized name inside the same block.
 
 ```csharp
-using Moonwell;
-
-public class QuestAlert : GameComponent
-{
-    public void Notify(Player player, float x, float y, string message)
-    {
-        Local.For(player, () =>
-        {
-            Natives.PanCameraToTimed(x, y, 0.5f);
-            Natives.ClearTextMessages();
-            Natives.DisplayTimedTextToPlayer(player.Handle, 0, 0, 5f, message);
-        });
-    }
-}
+Local.For(unit.Owner, () => unit.Owner.Print("Selected: " + unit.Name));
 ```
 
-At run time, `Local.For(player, action)` checks `GetLocalPlayer() == player.Handle` and runs `action` only on that player's machine.
+Typical local work includes local UI presentation, camera reads, and immediate reads of player files. Create game objects and change shared state outside this block. Moonwell and its packages mark which members may be called inside it.
 
-### What is allowed inside `Local.For`
+### Local attributes
 
-Inside a `Local.For` callback (or a `[MachineLocal]` helper method), every call is checked by `Moonwell.Analyzers`:
+- `[MachineLocal]` marks a method whose body runs on one machine. Call it inside `Local.For` or from another machine-local method. Fields and auto-properties can also carry the attribute for machine-local data.
+- `[LocalSafe]` marks an API that can be used from a local block. Library code uses it to describe a callable method, constructor, property accessor, or class to the analyzer.
+- `[SyncUnchecked]` suppresses synchronization diagnostics in the marked body, with the analyzer's documented exceptions. `Local.For` still analyzes calls it can follow. An intentional local exception belongs on the local lambda itself. Review `build\silenced.txt` for suppressions found in a build.
 
-1. **Untagged natives** — read-only queries (`GetUnitX`, `GetUnitY`, `GetWidgetLife`) and local visual, camera, sound, or UI frame natives (`PanCameraToTimed`, `StartSound`, `BlzFrameSetVisible`, `BlzGetLocalClientWidth`) are allowed.
-2. **`[LocalSafe]` Moonwell members** — read-only properties and lookups such as `unit.Handle`, `unit.Player`, `player.Slot`, `actor.Get<T>()`, `actor.Has<T>()`, `cast.Caster`, `damage.Amount` (getter), `OrderedSet<T>`, and `OrderedMap<TKey, TValue>` are marked `[LocalSafe]` and allowed.
-3. **Map helper methods** — the analyzer walks the call graph of your own methods, local functions, and lambdas. A helper method is allowed inside `Local.For` if everything it calls is also allowed inside `Local.For`.
+## Compile-time rules
 
-### `[MachineLocal]` helper methods
+| Rule | What Moonwell checks |
+| --- | --- |
+| `MW0001` | Game changes or APIs without a local-safe contract inside `Local.For`. |
+| `MW0002` | Machine-local reads outside local code, including localized names and the local clock. |
+| `MW0003` | `Natives.GetHandleId`. Use the object or handle itself as a key where appropriate. |
+| `MW0004` | Iterating a dictionary or set whose iteration order may differ between machines. Use `OrderedMap` or `OrderedSet`. |
+| `MW0005` | Numeric types the map cannot carry in game code. Prefer `int` and `float`. |
+| `MW0006` | Blizzard helpers that change game state within their own local-player blocks. |
+| `MW0038` | An unseeded `new Random()`. Use `Game.Random` or a `Dice` with a shared seed. |
+| `MW0039` | Work whose safety cannot be checked inside `Local.For`, such as a delegate the analyzer cannot follow or a library API without a local contract. |
+| `MW0040` | A machine-local body used where Moonwell executes it on every machine. |
+| `MW0048` | A local block changing shared map state. This includes many writes to captured variables or collections. |
 
-If a helper method calls machine-local read natives (such as `BlzGetLocalClientWidth()` or `GetCameraTargetPositionX()`) that are only valid inside `Local.For`, mark the method with `[MachineLocal]`:
+Development builds can also report some local game changes at runtime. A report does not undo the operation. See [Diagnostics & Errors](/moonwell/reference/diagnostics/) for the full rule list.
 
-```csharp
-using Moonwell;
+### Deterministic iteration
 
-public static class HudLayout
-{
-    [MachineLocal]
-    public static float AspectRatio()
-    {
-        return (float)Natives.BlzGetLocalClientWidth() / Natives.BlzGetLocalClientHeight();
-    }
-}
-```
+`OrderedMap` and `OrderedSet` iterate in insertion order. If you need to change a set during a loop, iterate its `Snapshot()`. For maps, `KeyAt` and `ValueAt` let you traverse by index.
 
-A `[MachineLocal]` method is checked by the same rules as `Local.For` and can only be called from inside `Local.For` or another `[MachineLocal]` method.
+## Sharing a machine-local value
 
-## Compile-time rules (`MW0001`–`MW0006`)
-
-### 1. No state changes or handle creation inside `Local.For` (`MW0001`)
-
-Creating a handle (`CreateUnit`, `AddSpecialEffect`, `CreateTimer`, `Location`, `Unit.Create`, `Timer.After`) or changing game state (`SetUnitX`, `KillUnit`, `UnitAddAbility`, `unit.Add`, `unit.Apply`, `Owned.End`) on only one machine desyncs the handle table or simulation immediately.
+Use a scope's `Share(player, read, arrived)` to move an allowed value from one machine to all clients. The read function runs only on the chosen player's machine. The arrival function runs in synchronized code. A scope's `ReadFile` similarly reads a player's file and supplies the result to all clients.
 
 ```csharp
-// Error MW0001: 'AddSpecialEffect' creates a handle; inside Local.For it runs on one machine only, which desyncs the game
-Local.For(player, () =>
+Game.Instance.Share(player, () => RealTime.LocalNow.Hour, hour =>
 {
-    Natives.AddSpecialEffect(@"Abilities\Spells\Human\Thunderclap\ThunderClapCaster.mdl", x, y);
+    Game.Print("Player's local hour: " + hour);
 });
 ```
 
-### 2. No machine-local reads outside `Local.For` (`MW0002`)
-
-Natives marked `[MachineLocal]` return values that differ from one machine to another — such as `GetLocalPlayer`, `BlzGetLocalClientWidth`, `BlzGetLocalClientHeight`, `BlzGetLocale`, `GetCameraTargetPositionX`, `GetCameraEyePositionX`, and `BlzGetTriggerPlayerMouseX`. Calling them in shared code risks branching or mutating game state on a value that other machines don't share.
-
-```csharp
-// Error MW0002: 'BlzGetLocalClientWidth' gives a different answer on each machine; use it only inside Local.For or a [MachineLocal] method
-int width = Natives.BlzGetLocalClientWidth();
-```
-
-Call them inside `Local.For` or a `[MachineLocal]` method where game state cannot be modified.
-
-### 3. No `GetHandleId` (`MW0003`)
-
-Handle ids can differ between machines (the usual explanation is that each machine frees ids on its own). Calling `GetHandleId` or `GetHandleIdBJ` is rejected with `MW0003`.
-
-In C#, handle objects (`unit`, `item`, `player`, `timer`, etc.) and Moonwell actors (`Unit`, `Item`, `Player`, etc.) can be used directly as keys in `OrderedMap<TKey, TValue>` or `Dictionary<TKey, TValue>`, and `Unit.Of(handle)` / `Item.Of(handle)` / `Destructable.Of(handle)` wrap handles directly without `GetHandleId`.
-
-### 4. Deterministic iteration with `OrderedMap` and `OrderedSet` (`MW0004`)
-
-In Lua, `pairs()` over a table visits entries in no fixed order, which can differ between machines. Because `Dictionary<TKey, TValue>` and `HashSet<T>` compile to Lua tables, `Dictionary` and `HashSet` point lookups (`dict[key]`, `dict.TryGetValue`, `set.Contains`, `Count`) are safe, **but looping over them (`foreach`), calling `.GetEnumerator()`, or passing them to `IEnumerable<T>` / LINQ is rejected with `MW0004`**.
-
-Use `OrderedMap<TKey, TValue>` and `OrderedSet<T>` whenever you need to iterate over a collection in deterministic insertion order:
-
-```csharp
-using Moonwell;
-
-public class WaveTracker : GameComponent
-{
-    private readonly OrderedSet<Unit> _alive = new();
-    private readonly OrderedMap<Player, int> _scores = new();
-
-    public void RegisterWaveUnit(Unit unit)
-    {
-        _alive.Add(unit);
-    }
-
-    public void AwardKill(Player killer)
-    {
-        _scores.TryGetValue(killer, out int current);
-        _scores[killer] = current + 1;
-
-        for (int i = 0; i < _scores.Count; i++)
-        {
-            Player player = _scores.KeyAt(i);
-            int score = _scores.ValueAt(i);
-            // Visits entries in exact insertion order on every machine
-        }
-    }
-}
-```
-
-When looping over an `OrderedSet<T>` while reactions inside the loop might add or remove elements, iterate by index or over `_alive.Snapshot()`.
-
-### 5. 32-bit `int` and `float` numbers (`MW0005`)
-
-Warcraft III's Lua runtime uses 32-bit signed integers and 32-bit single-precision IEEE 754 floats. Using `long`, `ulong`, `uint`, or `double` in map code silently truncates precision or overflows differently from .NET, so `MW0005` rejects them.
-
-Use `int` and `float` instead. Calling a .NET math helper that returns `double` is allowed when you cast its return value immediately to `float` or `int`:
-
-```csharp
-float distance = (float)Math.Sqrt(dx * dx + dy * dy);
-float angle = (float)Math.Atan2(dy, dx);
-```
-
-### 6. No desyncing `Blizzard.j` helpers (`MW0006`)
-
-Some `Blizzard.j` functions desync on their own because they mutate state or call `ClearSelection()` inside an internal `GetLocalPlayer()` check (for example, `SelectGroupForPlayerBJ`). Calling a `[Desyncs]` function is rejected with `MW0006`. Select or clear units inside `Local.For(player, () => ...)` using the local-safe selection natives instead.
-
-## Opting out with `[SyncUnchecked]`
-
-If you have verified by hand that a method, constructor, property, lambda, or local function is safe across all machines, apply `[SyncUnchecked]` to silence `MW0001`–`MW0006` within that scope:
-
-```csharp
-using Moonwell;
-
-public static class LocalEffects
-{
-    [SyncUnchecked]
-    public static void SpawnLocalModel(Player toPlayer, string modelPath, float x, float y)
-    {
-        string path = "";
-        if (Natives.GetLocalPlayer() == toPlayer.Handle)
-        {
-            path = modelPath;
-        }
-        Natives.DestroyEffect(Natives.AddSpecialEffect(path, x, y));
-    }
-}
-```
-
-See [Diagnostics & Errors](/moonwell/reference/diagnostics/) for the full reference of `MW0001`–`MW0006` and all six sync attributes.
+See the [Moonwell guide to files and sharing](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/multiplayer.md#files-and-sharing) for file paths, replay behavior, and save data.

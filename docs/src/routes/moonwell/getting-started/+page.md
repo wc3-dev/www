@@ -1,48 +1,60 @@
 ---
 title: Getting Started
-description: Install Moonwell, create a map from the template, and run it in Warcraft III.
+description: Install Moonwell 0.26, create a map with the CLI, and try the Champion template.
 ---
 
 ## Prerequisites
 
-- [The .NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Warcraft III: Reforged 3.0.1](https://warcraft3.blizzard.com/)
-- `common.j` and `Blizzard.j` in `Documents\Warcraft III\JassHelper`
+- Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+- Warcraft III: Reforged. Moonwell targets the current Reforged game and its map data.
+- A C# editor and, for editing the terrain or placing objects, World Editor.
+
+The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.26.0.
 
 ## Installation
 
-```text
-dotnet new install Moonwell.Templates
+```powershell
 dotnet tool install --global Moonwell.Cli
+moonwell --version
+```
+
+If Moonwell is already installed, update it with `dotnet tool update --global Moonwell.Cli`. Match the Moonwell package references in your existing map's `.csproj` to the CLI version you use to build.
+
+If Warcraft III is installed outside its default location, point `MOONWELL_WAR3` at the install folder:
+
+```powershell
+$env:MOONWELL_WAR3 = 'D:\Games\Warcraft III'
 ```
 
 ## Create and run the template
 
-```text
-dotnet new moonwell -n MyMap
+```powershell
+moonwell new MyMap
 cd MyMap
 moonwell run
 ```
 
-## What's in the template?
+`moonwell run` builds `build\MyMap.w3x` and launches the game with that map. Use `moonwell build` if you only want the archive. Open the source folder `map.w3x/` in World Editor when you want to edit the map.
 
-A new project has five C# files and a World Editor map folder (`map/`):
+## What's in the template?
 
 ```text
 MyMap/
 ├── MyMap.csproj
 ├── Map.cs
 ├── Start.cs
-├── Champion/
+├── Heroes/
 │   ├── Champion.cs
-│   ├── Fury.cs
+│   ├── KillCounter.cs
 │   └── Smite.cs
-└── map/
+└── map.w3x/
 ```
+
+`MyMap.csproj` references `Moonwell.Objects`. Optional package references are provided as comments in the project file.
 
 ### `Map.cs`
 
-`Map.cs` declares the single class in the project that inherits `Map`. Its constructor sets the map settings and adds the `GameComponent`s the game starts with:
+The one concrete `Map` subclass sets the map's metadata and registers `Start` as a starting game component.
 
 ```csharp
 using Moonwell;
@@ -64,114 +76,117 @@ namespace MyMap
 }
 ```
 
-There is no `Main` to write. The build writes one (`MapMain.g.cs`, see [CLI & Build](/moonwell/reference/cli-and-build/#build-pipeline)) that starts the runtime with your `Map` class. The components in `Map.Components` are added to the game, and their `OnGameStart` is where your code starts.
-
 ### `Start.cs`
 
-`Start` is a `GameComponent` added by `Settings`. Its `OnGameStart` reaction runs when the game starts, spawning a `Champion` for Player 1 (`Player.Get(0)`) and three standard `Footman` units for Neutral Hostile:
+`OnGameStart` prints the Moonwell version, creates a Champion at Player 1's start location, and adds three Footmen owned by Neutral Aggressive. `Unit.Create<T>` takes the owning player and lifetime scope separately.
 
 ```csharp
 using Moonwell;
-using Moonwell.Objects.Units.Human;
+using Moonwell.Objects;
+using MyMap.Heroes;
 
 namespace MyMap
 {
-    /// <summary>Gives the first player a champion at their start location, and puts three footmen nearby to fight.</summary>
+    /// <summary>Shows everyone the Moonwell version, gives the first player a champion at their start location, and puts three footmen nearby to fight.</summary>
     public sealed class Start : GameComponent
     {
         public override void OnGameStart()
         {
-            var player = Player.Get(0);
-            var x = Natives.GetPlayerStartLocationX(player.Handle);
-            var y = Natives.GetPlayerStartLocationY(player.Handle);
-            Unit.Create<Champion>(player, x, y, 270f);
+            Game.Print("Moonwell " + Package.Version);
 
-            var enemy = Player.Get(Natives.PLAYER_NEUTRAL_AGGRESSIVE);
+            var player = Player.One;
+            var x = player.StartX;
+            var y = player.StartY;
+            Unit.Create<Champion>(player, x, y, Game.Instance);
+
+            var enemy = Player.NeutralAggressive;
             for (var i = 0; i < 3; i++)
             {
-                Unit.Create<Footman>(enemy, x - 200f + i * 200f, y + 600f, 270f);
+                Unit.Create<Human.Units.Footman>(enemy, x - 200f + i * 200f, y + 600f, Game.Instance);
             }
         }
     }
 }
 ```
 
-### `Champion/Champion.cs`
+### `Heroes/Champion.cs`
 
-`Champion` inherits the standard Human `Paladin` from `Moonwell.Objects.Units.Human`. Its constructor changes its name, adds 200 hit points to the Paladin's base value, replaces `HolyLight` with `Smite` in its hero abilities, and gives every `Champion` unit a `Fury` component when it enters the game:
+The Champion inherits the Paladin's object data. Its constructor gives it 200 extra maximum life, replaces Holy Light with Smite, and attaches a kill counter to each Champion.
 
 ```csharp
-using Moonwell.Objects.Abilities.Human;
-using Moonwell.Objects.Units.Human;
+using Moonwell;
+using Moonwell.Objects;
 
-namespace MyMap
+namespace MyMap.Heroes
 {
-    /// <summary>A Paladin of the map's own: Smite in place of Holy Light, and Fury from the start.</summary>
-    public sealed class Champion : Paladin
+    /// <summary>A Paladin of the map's own: Smite in place of Holy Light, and a kill counter from the start.</summary>
+    [ObjectId("H001")]
+    public sealed class Champion : Human.Units.Paladin
     {
         public Champion()
         {
             Name = "Champion";
-            HitPoints = HitPoints + 200;
-            HeroAbilities.Remove<HolyLight>();
-            HeroAbilities.Add<Smite>();
-            Components.Add(new Fury());
+            MaxLife = MaxLife + 200;
+            HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>();
+            Components.Add(new KillCounter());
         }
     }
 }
 ```
 
-### `Champion/Smite.cs`
+### `Heroes/Smite.cs`
 
-`Smite` inherits the standard Human `StormBolt` ability from `Moonwell.Objects.Abilities.Human`. Its constructor sets per-level damage with `Levels` and computes each level's tooltip from that damage with `PerLevel`. Its `OnCast` reaction runs when a unit casts `Smite`, reading the target's localized name inside `Local.For` on the caster's machine only:
+Smite inherits Storm Bolt. `Levels` sets its damage by level and `Describe` uses those values in the tooltip. The cast reaction reads the target's localized name on the caster's owner's machine.
 
 ```csharp
 using Moonwell;
-using Moonwell.Objects.Abilities.Human;
+using Moonwell.Objects;
 
-namespace MyMap
+namespace MyMap.Heroes
 {
     /// <summary>A Storm Bolt with damage of its own, which tells the caster's owner whom it was thrown at.</summary>
-    public sealed class Smite : StormBolt
+    [ObjectId("A001")]
+    public sealed class Smite : Human.Abilities.StormBolt
     {
         public Smite()
         {
             Name = "Smite";
             Damage = Levels(75f, 150f, 225f);
-            Tooltip = PerLevel(level => $"Deals {Damage[level]} damage and stuns the target.");
+            Describe("Smite", tip => $"Deals {tip[Damage]} damage and stuns the target.");
         }
 
         public override void OnCast(Cast cast)
         {
             // A unit's name is in each player's own language, so it is read on the owner's machine only.
-            Local.For(cast.Caster.Player, () =>
+            Local.For(cast.Caster.Owner, () =>
             {
-                var target = cast.Target == null ? "nothing" : Natives.GetUnitName(cast.Target.Handle);
-                Natives.DisplayTextToPlayer(cast.Caster.Player.Handle, 0f, 0f, "Smite, level " + cast.Level + ", at " + target);
+                var target = cast.Target == null ? "nothing" : cast.Target.Name;
+                cast.Caster.Owner.Print("Smite, level " + cast.Level + ", at " + target);
             });
         }
     }
 }
 ```
 
-### `Champion/Fury.cs`
+### `Heroes/KillCounter.cs`
 
-`Fury` is a `UnitComponent` attached to each `Champion`. Its `kills` field belongs to that unit's component instance, and `OnKill` runs each time the unit kills another unit:
+The component keeps a kill count for its unit, prints the total to its owner, and heals the unit when it gets a kill.
 
 ```csharp
 using Moonwell;
 
-namespace MyMap
+namespace MyMap.Heroes
 {
-    /// <summary>Counts the unit's kills and tells its owner each time.</summary>
-    public sealed class Fury : UnitComponent
+    /// <summary>Counts the unit's kills, tells its owner each time, and heals the unit a tenth of its life.</summary>
+    public sealed class KillCounter : UnitComponent
     {
         private int kills;
 
-        public override void OnKill(Unit victim)
+        public override void OnKill(Unit killedUnit)
         {
             kills++;
-            Natives.DisplayTextToPlayer(Unit.Player.Handle, 0f, 0f, "Kills: " + kills);
+            Unit.Owner.Print("Kills: " + kills);
+            Unit.Life += Unit.MaxLife * 0.1f;
         }
     }
 }
@@ -179,7 +194,7 @@ namespace MyMap
 
 ## Next steps
 
-- [Project & World Editor](/moonwell/project-and-editor/) — how `Map.cs`, `map/`, `assets/`, `ids.json`, and `build/` fit together, and how to place code-declared objects in World Editor.
-- [Objects](/moonwell/objects/) — declaring units, heroes, items, abilities, buffs, destructables, doodads, and upgrades in C#.
-- [Actors, Components & Reactions](/moonwell/components-and-reactions/) — writing components and reaction methods across units, items, destructables, players, and the game.
-- [Timers](/moonwell/abilities-buffs-and-timers/#timers) — `Timer.After` and `Timer.Every`, to run code later or every few seconds.
+- [Project & World Editor](/moonwell/project-and-editor/) for the source map, custom assets, and object placement.
+- [Objects](/moonwell/objects/) for fields, explicit IDs, and replacing standard objects.
+- [Actors, Components & Reactions](/moonwell/components-and-reactions/) for runtime behavior and lifetime scopes.
+- [CLI & Build](/moonwell/reference/cli-and-build/) for watching, importing, and building a release.
