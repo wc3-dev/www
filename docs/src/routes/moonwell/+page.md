@@ -55,11 +55,6 @@ The [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/main/docs/
 
 <div class="cards">
   <LinkCard
-    title="Features"
-    description="Explore Moonwell's build tools, gameplay systems, UI, AI, and testing."
-    href="/moonwell/features/"
-  />
-  <LinkCard
     title="Getting Started"
     description="Install the CLI, create a map, and try the Champion template."
     href="/moonwell/getting-started/"
