@@ -4,6 +4,8 @@ type Result = {
   data: () => Promise<{ url: string; excerpt: string; meta: { title: string } }>;
 };
 
+let { label }: { label: string } = $props();
+
 let query = $state("");
 let hits = $state<Hit[]>([]);
 let status = $state("");
@@ -47,8 +49,8 @@ async function search() {
 <div class="search" role="search">
   <input
     type="search"
-    placeholder="Search documentation"
-    aria-label="Search documentation"
+    placeholder={label}
+    aria-label={label}
     bind:value={query}
     oninput={search}
     onkeydown={(event) => { if (event.key === "Escape") clear(); }}

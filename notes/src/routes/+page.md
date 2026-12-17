@@ -1,14 +1,25 @@
 ---
 title: Patch Notes
-description: Browse the archived Warcraft III Reforged patch notes by version.
+description: Browse Warcraft III patch notes for Reforged, The Frozen Throne, and Reign of Chaos.
 ---
 
 <script>
-import { patches } from "./patches";
+import { patchSections } from "./patches";
 </script>
 
-<ul>
-  {#each patches as patch}
-    <li><a href={patch.href}>{patch.title}</a></li>
+Browse patch notes by edition. Each page links to its sources.
+
+<div class="patch-index">
+
+  {#each patchSections as section}
+    <section>
+      <h2>{section.title}</h2>
+      <ul>
+        {#each section.pages as patch}
+          <li><a href={patch.href}>{patch.title}</a></li>
+        {/each}
+      </ul>
+    </section>
   {/each}
-</ul>
+
+</div>

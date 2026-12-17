@@ -1,12 +1,12 @@
 ---
-title: "WarCraft III: Reforged - Patch 3.0.0"
+title: "3.0.0"
+description: "Warcraft III Reforged patch notes for 3.0.0, released September 12, 2026."
 ---
 
+## General
 
-## **General**
-
-- Added new UI Theme \- Forsaken Kingdom
-- Added new Music \- Forsaken Kingdom
+- Added new UI Theme - Forsaken Kingdom
+- Added new Music - Forsaken Kingdom
 - Added new first time launch cinematic
 - Max selection group increased from 12 to 24
 - Added unit occlusion
@@ -30,15 +30,15 @@ title: "WarCraft III: Reforged - Patch 3.0.0"
 - Unlimited lights in HD
 - Culling fixes for doodads and terrain images
 
-  ## **Neutral Hero**
+## Neutral Hero
 
-- New [Tavern](https://liquipedia.net/warcraft/Tavern) Hero Added \- [Forsaken Paladin](https://liquipedia.net/warcraft/Forsaken_Paladin) for SD, DE, and HD
+- New [Tavern](<https://liquipedia.net/warcraft/Tavern>) Hero Added - [Forsaken Paladin](<https://liquipedia.net/warcraft/Forsaken_Paladin>) for SD, DE, and HD
 
-  ## **Custom Lobbies**
+## Custom Lobbies
 
 - Custom Game Lobbies can now be password protected
 
-  ## **Networking**
+## Networking
 
 - Added new game servers in the following locations:
   - Jurong West, Singapore
@@ -51,16 +51,16 @@ title: "WarCraft III: Reforged - Patch 3.0.0"
   - The Dalles, Oregon, USA
   - Hamina, Finland
 - Lan mode has been removed (players can still play LAN via the Classic Client)
-- Reforged client now requires players to be\< online at all times (offline mode still available via the Classic Client)
+- Reforged client now requires players to be&lt; online at all times (offline mode still available via the Classic Client)
 
-  ## **Options**
+## Options
 
 - Added new options for Point Light Shadows, Water and Supersampling
 - Removed Ambient Occlusion, Bloom, Portrait Bloom, Particles, and Spells.
 - Renamed Shadows to Environment Shadows
 - Added new campaign tab in hotkeys menu for campaign units
 
-  ## **World Editor**
+## World Editor
 
 - Added new lighting editor
 - Doodads are now able to be rotated with pitch and roll
@@ -101,7 +101,7 @@ title: "WarCraft III: Reforged - Patch 3.0.0"
 - Refactored GUI interface of some natives, as well as their built-in documentation
 - Increased default undo stack size, user configurable to near infinite
 
-  ## **Bugfixes**
+## Bugfixes
 
 - Fixed various Save/Load issues regarding LUA serialization
 - Fixed an issue where mini-map icons would not scale with HUD scale
@@ -116,3 +116,9 @@ title: "WarCraft III: Reforged - Patch 3.0.0"
 - Fixed an issue that would cause custom campaign and AI editor to open up with the wrong dataset
 - Terrain images now follow walkables
 - Fixed several editor UI rendering bugs with regions and selections
+
+## External links
+
+- [Patch Notes](<https://us.forums.blizzard.com/en/warcraft3/t/warcraft-iii-reforged-forsaken-kingdom-patch-notes/38400>).
+
+Adapted from [Liquipedia Warcraft](<https://liquipedia.net/warcraft/index.php?title=Patch_3.0.0&oldid=1069180>) ([contributors](<https://liquipedia.net/warcraft/index.php?title=Patch_3.0.0&action=history>)) under [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0/>).

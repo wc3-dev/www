@@ -1,15 +1,15 @@
 ---
-title: "WarCraft III: Reforged - Patch 3.0.1"
+title: "3.0.1"
+description: "Warcraft III Reforged patch notes for 3.0.1, released October 19, 2026."
 ---
-
 
 The patch was initially released on October 8th and later reverted.
 
-## **General**
+## General
 
 Added the Silverpine Sprint and the Forgotten Hollow as standalone maps in the Maps\\ForsakenKingdom\\Scenarios folder.
 
-## **Art**
+## Art
 
 - Ambient Occlusion added to options menu for better shadows.
   - Enabling Ambient Occlusion may result in reduced performance.
@@ -37,18 +37,18 @@ Added the Silverpine Sprint and the Forgotten Hollow as standalone maps in the M
   - Orc Demolisher
   - Chimaera Acid Missile
   - Avatar of Light
-  - Breath of Fire & Frost
+  - Breath of Fire &amp; Frost
   - War Cry
-  - Life & Mana Drain
-  - Awaken & racial revives
+  - Life &amp; Mana Drain
+  - Awaken &amp; racial revives
   - Banish
   - Death Coil
   - Grim Conviction
   - Item Attribute (DE)
   - Orb of Lightning
-  - Orb of Slow, Missile, & Target
+  - Orb of Slow, Missile, &amp; Target
   - Roar Target
-  - Rune Glow & Toon Boom (HD & DE)
+  - Rune Glow &amp; Toon Boom (HD &amp; DE)
   - Shadow Strike Target
   - Slow Target
   - Spirit Link Target
@@ -71,7 +71,7 @@ Added the Silverpine Sprint and the Forgotten Hollow as standalone maps in the M
 - Cinematics: Fixed several FaceFX lipsync issues.
 - Cinematics: Fixed several loc subtitle issues.
 - Cinematics: Fixed several issues where map music would play over cinematics.
-- Cinematics: Homecoming \- Hid set dress crown in Uther Cinematic.
+- Cinematics: Homecoming - Hid set dress crown in Uther Cinematic.
 - Cinematics: Fixes for duplicated units in certain cinematics.
 - Dynamic Portrait animation has been added and enabled on majority of units in DE graphics mode.
   - Portrait animations will now cut off to better match voiceline.
@@ -84,13 +84,13 @@ Added the Silverpine Sprint and the Forgotten Hollow as standalone maps in the M
 - Human Barrack’s selection box adjusted to proper scale.
 - Reduced brightness and changed color of main menu transition to TFT theme.
 
-## **Audio**
+## Audio
 
 DE graphics will now use classic sounds.
 
-## **Campaign**
+## Campaign
 
-### **The Last Days of Lordaeron**
+### The Last Days of Lordaeron
 
 - Increased the health and damage of most bosses in this campaign.
 - Garek’s Sweeping Strike damage decreased from 100/175/250 to 100/150/200
@@ -100,19 +100,19 @@ DE graphics will now use classic sounds.
 - Ilastar’s Mind Control no longer allows building from Acolytes.
 - Units can no longer run out map bounds on some maps.
 
-### **Forsaken Kingdom**
+### Forsaken Kingdom
 
 - Overall campaign difficulty has been increased
   - In general, enemies deal increased damage and are more durable.
 - Forsaken Kingdom campaign Heroes have had their base and per level attributes adjusted.
 - Rebalanced several consumable items across the campaign.
-- Fixed an issue where consumable items were not properly stacking in Act 2\.
+- Fixed an issue where consumable items were not properly stacking in Act 2.
 - Rebalanced many Equipment items.
 - Added a Tome of Retraining to several vendors.
   - Tomes of Retraining will also reset talent points.
-- Act 1: Silverpine Sprint \- Added more fences and wider run-off areas. Collisions are now less likely to flip over the car.
-- Act 1: Silverpine Sprint \- Miko Screwmaker and the other drivers all had to remove their illegal engine modifications and are now several seconds slower.
-- Act 1: Silverpine Sprint \- Spacebar has been added as a brake key.
+- Act 1: Silverpine Sprint - Added more fences and wider run-off areas. Collisions are now less likely to flip over the car.
+- Act 1: Silverpine Sprint - Miko Screwmaker and the other drivers all had to remove their illegal engine modifications and are now several seconds slower.
+- Act 1: Silverpine Sprint - Spacebar has been added as a brake key.
 - Garek’s Relentless Cleave damage decreased from 100/175/250/325/400 to 100/150/200/250/300.
 - Garek’s Undying Defiance movement penalty reduced from 40%/40%/40%/40%/40% to 40%/35%/30%/25%/20%.
 - Deathseeker Arrows now stack with other attack effects, including:
@@ -122,7 +122,7 @@ DE graphics will now use classic sounds.
 - Anya’s Umbral Rupture talent no longer damages allies
 - Items Mark of the Phoenix, Deepsea Bag, Heart of the Firebender, Bindings of Helya and Essencium will now spawn projectiles as intended
 
-## **Neutral**
+## Neutral
 
 - Forsaken Paladin hotkey changed from F to Y to prevent conflicts from heroes of other races.
 - Forsaken Paladin Righteous Fury attack rate slow increased from 30%/40%/50% to 40%/40%/40%.
@@ -130,15 +130,15 @@ DE graphics will now use classic sounds.
 - Forsaken Paladin Righteous Fury mana cost reduced from 100/100/100 to 90/90/90
 - Forsaken Paladin Righteous Fury damage reduced from 100/150/200 to 90/135/180
 - Forsaken Paladin Consecration no longer affects air and mechanical units.
-- Forsaken Paladin Consecration duration increased from 5 to 10\.
-- Forsaken Paladin Consecration cooldown increased from 8 to 10\.
+- Forsaken Paladin Consecration duration increased from 5 to 10.
+- Forsaken Paladin Consecration cooldown increased from 8 to 10.
 - Forsaken Paladin Consecration healing reduced from 25/35/50 to 15/25/35.
 - Forsaken Paladin Consecration damage reduced from 20/30/40 15/20/25.
 - Forsaken Paladin Sacred Aura Magic Resistance reduced from 15%/25%/35% to 15%/20%/25%.
 - Forsaken Paladin Cleansing Fire no longer dispells nondispellable spells such as Windwalk and Doom.
 - Forsaken Paladin Cleansing Fire damage buff now properly stacks with other damage buffs.
 
-## **World Editor**
+## World Editor
 
 - Natives added in 3.0 now have the Blz- prefix.
 - \[Aret\] Tome of Retraining now has a boolean to reset talent points.
@@ -177,7 +177,7 @@ Non Blz natives will be removed in a future patch
 - Native BlzRemoveEffect takes effect whichEffect returns nothing
 - Native SetThematicMusicAbsoluteVolume takes integer volume returns nothing
 
-## **Bug Fixes**
+## Bug Fixes
 
 - User set hotkeys are now shown correctly on inventory buttons
 - Fixed an issue where items that casted spells would make their owners respond slowly to unit commands
@@ -199,7 +199,7 @@ Non Blz natives will be removed in a future patch
 - Ability data beyond the 4th level now properly retain their default values.
 - Negative healing numbers set in the World Editor will now drain unit hp.
 - Fixed a crash when loading a save file on a map with long strings in JASS.
-- Wind Walk, Ethereal form, Stone Form no longer cancel preset cooldown durations if cooldown is set to 0\.
+- Wind Walk, Ethereal form, Stone Form no longer cancel preset cooldown durations if cooldown is set to 0.
 - Fixed an issue causing occasional slow performance on game start.
 - Engineering upgrade will now properly switch abilities even if the are from a different base ability.
 - Fixed crash when loading saved game that had unit with vamp item buff active selected.
@@ -227,17 +227,23 @@ Non Blz natives will be removed in a future patch
 - Fixed a bug where Leonid’s Hand of Justice talent was not properly reducing movement speed.
 - Fixed a bug where Leonid’s Provoke did not have a mana cost.
 - Fixed a bug where Anya’s Guiding Light had incorrect mana cost values.
-- Fixed a bug where Garek’s Parry had incorrect mana cost value for level 5\.
+- Fixed a bug where Garek’s Parry had incorrect mana cost value for level 5.
 - Fixed several music bugs throughout the campaign.
 - Fixed several infinite gold farming exploits.
 - Fixed numerous graphical and pathing bugs throughout the campaign.
 - Fixed several bugs regarding proper quest tracking.
 - Fixed several bugs regarding boss fights and resets.
-- Act 1: Undercity \- Fixed a bug with permanent HP regen reduction for player heroes in Death Knight boss fight.
-- Act 3: Naxxramas \- Boss fights no longer crash when certain items are equipped on a hero.
+- Act 1: Undercity - Fixed a bug with permanent HP regen reduction for player heroes in Death Knight boss fight.
+- Act 3: Naxxramas - Boss fights no longer crash when certain items are equipped on a hero.
 - Consecration healing debuff now applies to periodic healing effects
 - Casting two or more Consecration spells no longer infinitely stacks bonuses
 - Cleansing Fire now applies the correct damage calculation
 - Fixed an issue where illusions weren’t being given the right stats from Forsaken Paladin abilities
 - Gargoyles no longer have a cooldown on returning to gargoyle form.
 - Spirit Walkers no longer have a cooldown on entering ethereal form.
+
+## External links
+
+- [Patch Notes](<https://us.forums.blizzard.com/en/warcraft3/t/warcraft-iii-reforged-forsaken-kingdom-patch-notes/38400/4>).
+
+Adapted from [Liquipedia Warcraft](<https://liquipedia.net/warcraft/index.php?title=Patch_3.0.1&oldid=1071920>) ([contributors](<https://liquipedia.net/warcraft/index.php?title=Patch_3.0.1&action=history>)) under [CC BY-SA 3.0](<https://creativecommons.org/licenses/by-sa/3.0/>).
