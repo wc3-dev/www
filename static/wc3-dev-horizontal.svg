@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="160" viewBox="0 0 170 40" role="img">
+  <title>WC3.DEV</title>
+  <defs>
+    <linearGradient id="lettering" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="1000" y2="-210">
+      <stop stop-color="#fff36b"/>
+      <stop offset=".55" stop-color="#f5b800"/>
+      <stop offset="1" stop-color="#c76d00"/>
+    </linearGradient>
+    <filter id="carved" x="-20%" y="-40%" width="140%" height="190%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.9" numOctaves="2" seed="3" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="0.5" intercept="0.62" />
+        <feFuncG type="linear" slope="0.5" intercept="0.62" />
+        <feFuncB type="linear" slope="0.5" intercept="0.62" />
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="multiply" />
+      <feComposite in2="SourceAlpha" operator="in" result="textured" />
+
+      <feOffset in="SourceAlpha" dx="1.2" dy="1.2" />
+      <feComposite in="SourceAlpha" operator="out" />
+      <feGaussianBlur stdDeviation="0.5" />
+      <feComposite in2="SourceAlpha" operator="in" result="lightEdge" />
+      <feFlood flood-color="#fff" flood-opacity="0.68" />
+      <feComposite in2="lightEdge" operator="in" result="light" />
+      <feOffset in="SourceAlpha" dx="-1.2" dy="-1.2" />
+      <feComposite in="SourceAlpha" operator="out" result="shadowEdge" />
+      <feFlood flood-color="#9b0e0e" flood-opacity="0.83" />
+      <feComposite in2="shadowEdge" operator="in" result="shade" />
+
+      <feMerge>
+        <feMergeNode in="textured" />
+        <feMergeNode in="shade" />
+        <feMergeNode in="light" />
+      </feMerge>
+    </filter>
+    <filter id="shadow" x="-15%" y="-40%" width="130%" height="180%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="1" dy="1.4" stdDeviation="1.45" flood-opacity=".75"/>
+    </filter>
+    <g id="letters" transform="translate(44 30.75) scale(.0256 -.0256)">
+      <path transform="translate(0 0)" d="M180 16L159 0L393 0L377 21C361 42 362 70 372 102L457 390L543 102C553 70 554 42 538 21L522 0L756 0L735 16C715 31 701 56 707 85L832 722C844 783 865 842 915 870L609 870C664 832 688 803 678 742L609 339L457 780L306 339L237 742C227 803 251 832 306 870L0 870C50 842 71 783 83 722L208 85C214 56 200 31 180 16Z"/>
+      <path transform="translate(922 0)" d="M430 211L315 141L218 199L218 669L315 729L392 681C407 671 425 655 439 637L473 593L558 817L476 823L324 920L30 744L42 670C51 613 53 573 53 517L53 414C53 320 50 204 45 121L324 -45L560 96L470 258Z"/>
+      <path transform="translate(1562 0)" d="M554 557L553 691L575 755L298 920L25 746L117 580L183 668L300 744L403 683L403 640L173 455L403 271L403 187L300 125L193 195L117 296L25 129L298 -45L553 108L553 272L575 336L430 456Z"/>
+      <path transform="translate(2200 0)" d="M159 -30C200 17 245 62 291 104C245 145 200 190 159 236C117 190 72 145 25 104C72 62 117 17 159 -30Z"/>
+      <path transform="translate(2526 0)" d="M53 31L15 0L425 0L635 181C630 247 627 323 627 386L627 644L650 704L375 930L16 741L47 728C76 716 84 695 87 658C90 624 90 596 90 565L90 341C90 258 89 168 86 105C84 73 77 51 53 31ZM255 130L255 697L343 743L452 653L452 228L339 130Z"/>
+      <path transform="translate(3268 0)" d="M408 135L244 135L244 374L383 374C403 374 419 365 434 343L447 324L518 514L244 514L244 681L328 725L405 725C435 725 460 715 479 695L567 599L539 888L490 870L281 870L15 731L46 718C75 706 83 685 86 648C89 614 89 586 89 555L89 341C89 258 88 168 86 105C85 73 75 51 53 31L18 0L493 0L542 -8L570 266L487 178C465 155 438 135 408 135Z"/>
+      <path transform="translate(3920 0)" d="M458 742L356 264L344 163L330 264L237 742C225 803 251 832 306 870L0 870C50 842 70 783 83 722L219 85C225 56 211 31 191 16L170 0L517 0L496 16C476 31 461 56 468 85L612 722C626 783 645 842 695 870L389 870C444 832 470 799 458 742Z"/>
+    </g>
+  </defs>
+  <svg width="40" height="40" viewBox="0 0 1536 1536">
+    <defs>
+      <linearGradient id="gold" x2="0" y2="1">
+        <stop stop-color="#fff36b"/>
+        <stop offset=".55" stop-color="#f5b800"/>
+        <stop offset="1" stop-color="#c76d00"/>
+      </linearGradient>
+      <linearGradient id="stone" x2="1" y2=".35">
+        <stop stop-color="#aaa79f"/>
+        <stop offset=".55" stop-color="#807d77"/>
+        <stop offset="1" stop-color="#56534e"/>
+      </linearGradient>
+      <linearGradient id="red" x2="1" y2=".35">
+        <stop stop-color="#c93234"/>
+        <stop offset=".55" stop-color="#a5161a"/>
+        <stop offset="1" stop-color="#80090c"/>
+      </linearGradient>
+      <path id="tile" d="M4 0L64 -30 124 0V12L64 42 4 12Z"
+        fill="#0b0807" stroke="#0b0807" stroke-width="4" stroke-linejoin="round"/>
+    </defs>
+    <g transform="translate(64 1002) scale(11)">
+      <use href="#tile"/>
+      <path fill="#71080b" d="M4 0H124V12L64 42 4 12Z"/>
+      <path fill="#510406" d="M64 0H124V12L64 42Z"/>
+      <path fill="#941114" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+      <path fill="#73070b" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+      <path fill="url(#red)" d="M64 -30L124 0L64 30L4 0Z"/>
+      <path fill="#e35752" d="M122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+    </g>
+    <g transform="translate(64 702) scale(11)">
+      <use href="#tile"/>
+      <path fill="#4a4641" d="M4 0H124V12L64 42 4 12Z"/>
+      <path fill="#312e2b" d="M64 0H124V12L64 42Z"/>
+      <path fill="#65615b" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+      <path fill="#49453f" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+      <path fill="url(#stone)" d="M64 -30L124 0L64 30L4 0Z"/>
+      <path fill="#c7c3b9" d="M82 -21L84 -20L24 10L22 9ZM46 -21L106 9L104 10L44 -20ZM102 -11L104 -10L44 20L42 19ZM26 -11L86 19L84 20L24 -10ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+    </g>
+    <g transform="translate(64 402) scale(11)">
+      <use href="#tile"/>
+      <path fill="#96520c" d="M4 0H124V12L64 42 4 12Z"/>
+      <path fill="#653109" d="M64 0H124V12L64 42Z"/>
+      <path fill="#c76d00" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+      <path fill="#954a0a" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+      <path fill="url(#gold)" d="M64 -30L124 0L64 30L4 0Z"/>
+      <path fill="#fff397" d="M77 -23.5L79 -22.5L19 7.5L17 6.5ZM51 -23.5L111 6.5L109 7.5L49 -22.5ZM92 -16L94 -15L34 15L32 14ZM36 -16L96 14L94 15L34 -15ZM107 -8.5L109 -7.5L49 22.5L47 21.5ZM21 -8.5L81 21.5L79 22.5L19 -7.5ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+    </g>
+  </svg>
+  <g filter="url(#shadow)">
+    <use href="#letters" fill="#000" stroke="#000" stroke-width="68" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#carved)">
+    <use href="#letters" fill="url(#lettering)"/>
+  </g>
+</svg>
