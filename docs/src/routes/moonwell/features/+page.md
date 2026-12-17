@@ -36,7 +36,7 @@ The Champion gets the rule through `Components.Add(new KillCounter())` in `Champ
 Try the starter map on Windows with the .NET 10 SDK and a current Warcraft III: Reforged installation. Cast Smite, score a kill, and watch the Champion regain life.
 
 ```powershell
-dotnet tool install --global Moonwell.Cli --version 0.26.0
+dotnet tool install --global Moonwell.Cli
 moonwell new MyArena
 cd MyArena
 moonwell run
@@ -48,7 +48,7 @@ moonwell run
 
 The same `KillCounter` can run in a .NET test. Here a wounded Footman scores a kill and the test checks exactly how much life it gets back. The damage goes through Moonwell and fires the component’s `OnKill` reaction. Changing the heal in `KillCounter.cs` changes the behavior this test exercises.
 
-Put the test in an xUnit project that references the starter map project and `Moonwell.Simulation` 0.26.0. If the test project already has an assembly-level xUnit configuration, set `DisableTestParallelization` there. Each simulation start replaces the runtime world in its process.
+Put the test in an xUnit project that references the starter map project and `Moonwell.Simulation` 0.67.0. If the test project already has an assembly-level xUnit configuration, set `DisableTestParallelization` there. Each simulation start replaces the runtime world in its process.
 
 ```csharp
 using Moonwell;
@@ -81,7 +81,7 @@ public sealed class KillCounterTests
 
 Inside the runtime, a world interface supplies game operations. Warcraft III uses a native implementation, and `Moonwell.Simulation` installs a fake world for .NET tests. That lets your own C# components, reactions, timers, damage, stats, and AI execute in a test. Start with an empty world or with the map's settings and startup components, seat players, create units from their object data, and advance a fight. A repeatable seed and controlled inputs let you rerun the same scenario after changing a balance value or an AI rule.
 
-Tests can assert which orders a brain chose, which units survived, when a transition happened, what a player file contains, or what text a frame shows. The simulated world also supports testing frame visibility and clicks for a specific player, chat interactions, and supported area and combat behavior. `Simulation.Start<TMap>()` starts the map's declared components and slots. Create the units your test needs explicitly, including any that World Editor places in the playable map. The simulator models attack orders and damage, while Warcraft III supplies pathfinding, missile flight, native spell effects, and rendering. [Simulation guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#fast-simulation)
+Tests can assert which orders a brain chose, which units survived, when a transition happened, what a player file contains, or what text a frame shows. The simulated world also supports testing frame visibility and clicks for a specific player, chat interactions, and supported area and combat behavior. `Simulation.Start<TMap>()` starts the map's declared components and slots. Create the units your test needs explicitly, including any that World Editor places in the playable map. Simulated units walk, chase, and fight by their object data, missiles from `Moonwell.Physics` fly, and the map's own pathing applies once the map has been built. The simulator does not play what a stock ability does by itself, such as Storm Bolt's damage and stun, so check those and everything visual in Warcraft III. [Simulation guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#fast-simulation)
 
 ## Find features for your map
 
@@ -105,7 +105,7 @@ A component is a C# class with its own state and lifecycle. The base class deter
 
 Reactions give that behavior an entry point. A unit component can handle its unit's `OnKill`, while a game component can use `OnUnitDied` for a match-wide rule. Object classes can also override their own reactions. The analyzer catches hook signatures that would never run, and the runtime reports a failed reaction so it can continue dispatching.
 
-These examples target Moonwell 0.26.0. The framework is in active development and its APIs can change between versions. Map code targets the C# 13 features that translate to the game's Lua runtime. The examples use `Moonwell` and import `Moonwell.Objects` where they name standard game objects. [Getting Started](/moonwell/getting-started/)
+These examples target Moonwell 0.67.0. The [core packages](/moonwell/#core-packages) have a settled design. The others are ready to use and can still change between versions. Map code targets the C# 13 features that translate to the game's Lua runtime. The examples use `Moonwell` and import `Moonwell.Objects` where they name standard game objects. [Getting Started](/moonwell/getting-started/)
 
 ## Tie temporary work to the thing that should end it
 
@@ -231,10 +231,10 @@ public static class Shrine
 }
 ```
 
-Moonwell 0.26.0 reports `MW0001` when you build.
+Moonwell 0.67.0 reports `MW0001` when you build.
 
 ```text
-Shrine.cs(11,13): error MW0001: 'Unit.Life' may change game state (it is not marked [LocalSafe]); inside Local.For it runs on one machine only, which desyncs the game
+Shrine.cs(11,13): error MW0001: 'Unit.Life' is set, which may change game state ([LocalSafe] on a property covers its getter only); inside Local.For it runs on one machine only, which desyncs the game
 ```
 
 Move the heal outside `Local.For` so every client applies it. The message still uses the owner’s language.
@@ -255,7 +255,7 @@ public static class Shrine
 
 ### Make synchronized code easier to review
 
-The analyzer also checks the behavior of code run by all players. `OrderedMap` and `OrderedSet` give predictable insertion-order traversal. Checks cover unordered iteration, unseeded random generators, local-only handle identifiers, unsafe Blizzard helpers, and numeric or C# forms that the Lua runtime can't carry safely. A scope can share a supported value read on one player's machine before gameplay uses it on all clients. [Multiplayer](/moonwell/multiplayer/) · [Diagnostics & Errors](/moonwell/reference/diagnostics/)
+The analyzer also checks the behavior of code run by all players. A `Dictionary` keeps insertion order by default, and `OrderedMap` and `OrderedSet` always do. Checks cover unordered iteration, unseeded random generators, local-only handle identifiers, unsafe Blizzard helpers, and numeric or C# forms that the Lua runtime can't carry safely. A scope can share a supported value read on one player's machine before gameplay uses it on all clients. [Multiplayer](/moonwell/multiplayer/) · [Diagnostics & Errors](/moonwell/reference/diagnostics/)
 
 Keep player scores in insertion order. Use `Share` on a scope when the value you want to use comes from one player’s machine.
 
@@ -281,7 +281,7 @@ Game.Instance.Share(Player.One, () => RealTime.LocalNow.Hour, hour =>
 
 ### Inherit from the game objects you already know
 
-`Moonwell.Objects` exposes Warcraft III's standard units, abilities, buffs, heroes, items, upgrades, destructables, and doodads as C# classes. Derive a new type from one of them and set the fields you want to change in its constructor. The build evaluates those declarations against the map's selected balance settings and writes Warcraft III object data.
+`Moonwell.Objects` exposes Warcraft III's standard units, abilities, buffs, heroes, items, upgrades, destructables, and doodads as C# classes. Derive a new type from one of them and set the fields you want to change on `Default` in its constructor. The build evaluates those declarations against the map's selected balance settings and writes Warcraft III object data.
 
 The generated registrations associate object IDs with the runtime classes. When Moonwell creates or wraps a unit of a registered type, it can use the same class that declared the unit's fields. A hero's abilities, related components, and event overrides can therefore be followed through ordinary C# references. Fields have editor names and IDs, choices use enums or flags, and typed lists, `Levels`, and `PerLevel` capture relationships and level values in code.
 
@@ -296,9 +296,9 @@ public sealed class Champion : Human.Units.Paladin
 {
     public Champion()
     {
-        Name = "Champion";
-        MaxLife = MaxLife + 200;
-        HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>();
+        Default.Name = "Champion";
+        Default.MaxLife += 200;
+        Default.HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>();
         Components.Add(new KillCounter());
     }
 }
@@ -306,7 +306,7 @@ public sealed class Champion : Human.Units.Paladin
 
 ### Stable IDs, replacements, and declared defaults
 
-Object IDs connect the data in the map to the classes used at runtime. A new Object Editor declaration requires an explicit four-character `[ObjectId]`. Keeping it when you rename the C# class preserves the map's references to that object. `[Replaces]` associates your declaration with an existing standard ID, so uses of that type pick up its new definition. A buff declared as Object Editor data also requires a separate `Carrier` ability ID, including when it replaces a standard buff. A gameplay-only class derived directly from `Buff`, such as the `Burn` below, needs neither ID.
+Object IDs connect the data in the map to the classes used at runtime. A new Object Editor declaration requires an explicit four-character `[ObjectId]`. Keeping it when you rename the C# class preserves the map's references to that object. `[Replaces]` associates your declaration with an existing standard ID, so uses of that type pick up its new definition. A new buff declared as Object Editor data also requires a separate `Carrier` ability ID. A replaced standard buff needs one only when your own code applies it and should show its icon. A gameplay-only class derived directly from `Buff`, such as the `Burn` below, needs neither ID.
 
 Units, heroes, and items expose read-only declared defaults separately from live values. That gives tooltips and gameplay code a way to ask what a type starts with while runtime APIs report what the current unit or item actually has. Moonwell also exposes raw ID conversion and game lookups for names and icons where the engine supports them.
 
@@ -319,13 +319,13 @@ using Moonwell.Objects;
 [ObjectId("h009")]
 public sealed class Veteran : Human.Units.Footman
 {
-    public Veteran() => MaxLife += 125;
+    public Veteran() => Default.MaxLife += 125;
 }
 
 [Replaces]
 public sealed class StockFootman : Human.Units.Footman
 {
-    public StockFootman() => MaxLife += 25;
+    public StockFootman() => Default.MaxLife += 25;
 }
 ```
 
@@ -333,7 +333,7 @@ During play, read the configured maximum and the live unit’s current life sepa
 
 ```csharp
 var unit = Unit.Create<Veteran>(player, x, y, Game.Instance);
-float configuredLife = Unit.Default<Veteran>().MaxLife;
+float configuredLife = Unit.DefaultOf<Veteran>().MaxLife;
 float currentLife = unit.Life;
 ```
 
@@ -345,9 +345,9 @@ The template supplies `Moonwell.Objects`. These references add the damage and st
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Moonwell.Objects" Version="0.26.0" />
-  <PackageReference Include="Moonwell.Damage" Version="0.26.0" />
-  <PackageReference Include="Moonwell.Stats" Version="0.26.0" />
+  <PackageReference Include="Moonwell.Objects" Version="0.67.0" />
+  <PackageReference Include="Moonwell.Damage" Version="0.67.0" />
+  <PackageReference Include="Moonwell.Stats" Version="0.67.0" />
 </ItemGroup>
 ```
 
@@ -357,7 +357,7 @@ The template supplies `Moonwell.Objects`. These references add the damage and st
 
 `moonwell build` creates the archive. `moonwell run` builds and launches Warcraft III with it. `moonwell watch` rebuilds when project files change, and `watch --run` closes the game it launched before rebuilding and launches the new archive when the build succeeds. Builds of the same project wait for each other, which helps when a watch and an explicit build overlap.
 
-Choose a development build for readable Lua and debug tools, or `--release` for a release build. The CLI shows named build steps, timings, file and line diagnostics, and a full log with `--verbose`. It can list declared objects with `moonwell objects` and clear generated output with `moonwell clean`. [CLI & Build](/moonwell/reference/cli-and-build/)
+Choose a development build for readable Lua and debug tools, or `--release` for a release build. The CLI shows named build steps, timings, file and line diagnostics, and a full log with `--verbose`. It can list declared objects with `moonwell objects`, change the size of the ground with `moonwell resize`, and clear generated output with `moonwell clean`. [CLI & Build](/moonwell/reference/cli-and-build/)
 
 The [starter commands above](#reuse-behavior-across-objects) install the CLI and launch the generated map.
 
@@ -415,7 +415,7 @@ Map-level declarations set up the scenario, while generated placement members le
 
 ### Configure the scenario in source
 
-A `Map` declaration can set the name, author, description, recommended players, starting game and player components, and the game data set and version. It can also configure fixed slots, teams, alliances, shared vision or control, and start locations. Settings that you leave to the source map remain available to edit in World Editor.
+A `Map` declaration can set the name, author, description, recommended players, starting game and player components, and the game data set and version. It can also configure fixed slots, teams, alliances, shared vision or control, and start locations, or open the lobby with `Slots.Open(4)`. Settings that you leave to the source map remain available to edit in World Editor.
 
 The same declaration can set loading-screen images and text, camera bounds, lighting, sound environment, and ambient sounds. This makes changes to the presentation and setup reviewable alongside gameplay code.
 
@@ -477,10 +477,10 @@ public sealed class Smite : Human.Abilities.StormBolt
 {
     public Smite()
     {
-        Name = "Smite";
-        Damage = Levels(75f, 150f, 225f);
-        Describe("Smite",
-            tip => $"Deals {tip[Damage]} damage and stuns the target.",
+        Default.Name = "Smite";
+        Default.Damage = Levels(75f, 150f, 225f);
+        Default.Describe("Smite",
+            tip => $"Deals {tip[Default.Damage]} damage and stuns the target.",
             TipLines.Cooldown);
     }
 }
@@ -499,12 +499,12 @@ using Moonwell.Objects;
 [ObjectId("h010")]
 public sealed class Giant : Human.Units.Footman
 {
-    public Giant() => MaxLife = 600000;
+    public Giant() => Default.MaxLife = 600000;
 }
 ```
 
 ```text
-Heroes/Giant.cs:12: Giant.MaxLife is 600000; Hit Points Maximum (Base) (uhpm) allows 1 to 500000; [BeyondLimits] goes past it
+Heroes/Giant.cs(7,41): error MW0009: Giant.MaxLife is 600000; Hit Points Maximum (Base) (uhpm) allows 1 to 500000; [BeyondLimits] goes past it
 ```
 
 ## Units, players, and Warcraft III systems
@@ -515,7 +515,7 @@ The runtime wraps Warcraft III units, items, and players, so common game systems
 
 Use runtime APIs for movement, orders, health, mana, targeting, inventory, and hero progression. React to orders, hero level gains, skill learning, item pickup and drop, destructable death or repair, and transport loading and unloading. The runtime can keep a unit's original C# behavior when its game type changes through a morph or building upgrade.
 
-Use `[Pooled]` for units you remove alive and create again, such as guards dismissed between rounds. A unit killed in combat cannot return to the pool. Heroes, illusions, loaded units, and occupied transports are also ineligible. On reuse Moonwell sets the owner, position, facing, life, and mana. The previous inventory and buffs are cleared. Account for other live settings that your code changed, such as a unit's scale or color, when reusing one.
+Use `[Pooled]` for units you remove alive and create again, such as guards dismissed between rounds. A unit killed in combat cannot return to the pool. Heroes, illusions, summoned units, loaded units, and occupied transports are also ineligible. On reuse Moonwell puts back what your code changed through its members, such as life, scale, abilities, items, buffs, and stats. A unit with a change it cannot put back, such as a tint, is removed and not kept. Undo changes made with raw natives in `OnLeave`.
 
 Mark a wave unit for reuse. The runtime can return an eligible pooled instance when the next wave calls `Unit.Create<WaveGuard>()`.
 
@@ -527,7 +527,7 @@ using Moonwell.Objects;
 [ObjectId("h020")]
 public sealed class WaveGuard : Human.Units.Footman
 {
-    public WaveGuard() => MaxLife += 50f;
+    public WaveGuard() => Default.MaxLife += 50;
 }
 ```
 
@@ -588,7 +588,7 @@ var bag = hero.Bag;
 
 ### Work with game time, schedules, and commands
 
-`After` schedules one callback and `Every` schedules a repeating callback. Timers due in the same millisecond run in creation order. The runtime exposes game time, time-of-day settings, and dawn and dusk reactions for map systems that depend on the clock.
+`After` schedules one callback and `Every` schedules a repeating callback. `Run` plays a sequence of steps with waits between them. Timers due in the same millisecond run in creation order. The runtime exposes game time, time-of-day settings, and dawn and dusk reactions for map systems that depend on the clock.
 
 Moonwell also provides chat commands and listeners tied to scopes, synchronized game random helpers, and independently seeded `Dice` for repeatable generation or tests. `RealTime.Now` starts from one player's UTC clock and advances with game time, so pausing the game can leave it behind wall time. `RealTime.LocalNow` reads each machine's own clock inside local code. [Actors, Components & Reactions](/moonwell/components-and-reactions/) · [Abilities, Buffs & Timers](/moonwell/abilities-buffs-and-timers/)
 
@@ -667,7 +667,7 @@ public sealed class Firebolt : Bolt
 {
     public Firebolt()
     {
-        Name = "Firebolt";
+        Default.Name = "Firebolt";
         Speed = 900f;
         Model = @"Abilities\Weapons\RedDragonBreath\RedDragonMissile.mdl";
         Damage = new PerLevel(75f, 150f, 225f);
@@ -711,7 +711,7 @@ using Moonwell.Objects;
 [ObjectId("A021")]
 public sealed class FrostBolt : Human.Abilities.StormBolt
 {
-    public FrostBolt() => Buffs.Set<Frozen>();
+    public FrostBolt() => Default.Buffs.Set<Frozen>();
 }
 
 [ObjectId("B021", Carrier = "A022")]
@@ -744,7 +744,7 @@ The combat and stat layers turn separate spell, item, and talent effects into ru
 
 ### React to individual stages of damage and healing
 
-The core runtime exposes game damage and hooks for the unit dealing or receiving it. `Moonwell.Damage` adds hooks before armor, after armor, when a hit would be lethal, after the damage lands, and once for a burst of damage from a source. You can apply an offensive modifier before armor, implement a shield after armor, or trigger a reaction based on what actually landed. Code can deal tagged damage and carry context such as its source, attack or spell classification, and damage kind through the pipeline.
+The core runtime exposes game damage and hooks for the unit dealing or receiving it. `Moonwell.Damage` adds hooks before armor, after armor, when a hit would be lethal, after the damage lands, and once for a burst of damage from a source. You can apply an offensive modifier before armor, implement a shield after armor, or trigger a reaction based on what actually landed. Code can deal tagged damage and carry context such as its source, attack or spell classification, and damage kind through the pipeline. [Damage & Healing](/moonwell/damage/)
 
 The healing pipeline exposes the amount before it is applied and the effective healing and overheal afterward. Source, target, and observer reactions can support mechanics such as bonus healing, a heal-triggered effect, or a combat log with distinct damage and healing events.
 
@@ -816,7 +816,7 @@ Spatial queries let the map ask what is nearby or reachable. Terrain and generat
 
 `Moonwell.Maths` provides vectors, angles, easing, bounds, polygons, and raycasts. `Moonwell.Interactions` supplies queries for nearby units, items, and destructables, with filters for ranges, rects, polygons, and lines. Use these primitives for targeting, build placement, or checking what a sweep hits.
 
-Interactions can react when a pair of objects comes within range, stays there, or separates. Auras, hazards, or proximity triggers can use that lifecycle and hold charges or temporary effects on the pair. Gizmos let an interaction have a location and lifetime even when it needs no visible game unit. `Moonwell.Areas` adds regions that detect unit entry, stay, and exit for capture zones, checkpoints, and map objectives.
+Interactions can react when a pair of objects comes within range, stays there, or separates. Auras, hazards, or proximity triggers can use that lifecycle and hold charges or temporary effects on the pair. Gizmos let an interaction have a location and lifetime even when it needs no visible game unit. `Moonwell.Areas` adds regions that detect unit entry, stay, and exit for capture zones, checkpoints, and map objectives. [Interactions & Finding](/moonwell/interactions/) · [Areas](/moonwell/areas/) · [Maths](/moonwell/maths/)
 
 An aura can use the interaction’s proximity lifecycle. This one ticks against enemy units every half-second.
 
@@ -1212,7 +1212,7 @@ Smite,75;150;225
 ```
 
 ```csharp
-Damage = Levels(Data.Abilities.Smite.Damage);
+Default.Damage = Levels(Data.Abilities.Smite.Damage);
 ```
 
 At runtime, use `Moonwell.Json` to turn a settings object into a player file.
@@ -1356,16 +1356,16 @@ panel.Add(new ProgressBar
 
 ### Diagnose missing game and custom files
 
-The CLI can look up or extract installed game files in Classic, HD, or Definitive Edition modes. `moonwell mdx` traces a model's texture and effect dependencies and shows which files resolve to the game, to custom assets, or are missing. The build can warn about broken asset references in declarations, map data, and model dependencies, and can report assets it did not see referenced.
+The CLI can look up or extract installed game files for Classic, HD, or Reforged graphics. `moonwell mdx` traces a model's texture and effect dependencies and shows which files resolve to the game, to custom assets, or are missing. The build can warn about broken asset references in declarations, map data, and model dependencies, and can report assets it did not see referenced.
 
 `Moonwell.GameData` reads Warcraft III installation data and object tables. `Moonwell.MapFiles` reads and writes the map's object files. These libraries serve the framework's build pipeline and can also support tools working with the same game data. [Assets guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/build.md#assets) · [CLI & Build](/moonwell/reference/cli-and-build/)
 
 Look up a game texture, inspect the dependencies of a model, and extract the texture into the project’s assets folder.
 
 ```powershell
-moonwell game find "Textures\HeroFarseer.blp" --mode sd
-moonwell mdx "Units\Human\Footman\Footman.mdx" --mode sd
-moonwell game extract "Textures\HeroFarseer.blp" --out ".\assets\Textures\HeroFarseer.blp" --mode sd
+moonwell game find "Textures\HeroFarseer.blp" --graphics classic
+moonwell mdx "Units\Human\Footman\Footman.mdx" --graphics classic
+moonwell game extract "Textures\HeroFarseer.blp" --out ".\assets\Textures\HeroFarseer.blp" --graphics classic
 ```
 
 <div id="test-and-debug-a-map-at-the-speed-you-need"></div>

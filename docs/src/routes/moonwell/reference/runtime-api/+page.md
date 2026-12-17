@@ -3,7 +3,7 @@ title: Runtime API
 description: Reference for the core Moonwell map, actors, components, scopes, abilities, buffs, and timers.
 ---
 
-This reference covers the core APIs used by the guides. The Moonwell packages provide XML documentation for editor hover and navigation. [Moonwell source](https://github.com/wc3-dev/moonwell/tree/main/src/Moonwell)
+This reference covers the core `Moonwell` APIs used by the guides. The other core packages have their own pages: [Damage & Healing](/moonwell/damage/), [Interactions & Finding](/moonwell/interactions/), [Areas](/moonwell/areas/), and [Maths](/moonwell/maths/). The Moonwell packages provide XML documentation for editor hover and navigation. [Moonwell source](https://github.com/wc3-dev/moonwell/tree/main/src/Moonwell)
 
 ## Map configuration
 
@@ -12,12 +12,16 @@ This reference covers the core APIs used by the guides. The Moonwell packages pr
 | Member | Description |
 | --- | --- |
 | `Name`, `Author`, `Description`, `RecommendedPlayers` | Protected setters for the source map's metadata. Empty strings keep its saved values. |
-| `DataSet` | Protected setter for `Default`, `Custom`, or `Melee`. Defaults to `Default`. |
-| `DataVersion` | Protected setter for `ReignOfChaos`, `FrozenThrone`, or `ForsakenKingdom`. Defaults to `ForsakenKingdom`. |
+| `DataSet` | Protected setter for `Default`, `Custom`, or `Melee`. |
+| `DataVersion` | Protected setter for `ReignOfChaos`, `FrozenThrone`, or `ForsakenKingdom`. If you set neither this nor `DataSet`, the map keeps the ones World Editor saved. |
+| `Melee` | Protected setter for World Editor's melee flag. |
 | `Components` | Protected `List<GameComponent>` for starting game components. |
 | `PlayerComponents` | Protected `List<Func<PlayerComponent>>` for per-player starting components. |
-| `Slots` | Protected `List<Slot>` for fixed player and team configurations. |
+| `Slots` | Protected `List<Slot>` for fixed player and team configurations, or `Slots.Open(count)` for an open lobby. |
 | `SaveFolder`, `SaveKey` | Settings for player files and saves. |
+| `OrderedDictionaries` | Keeps a `Dictionary` in the order its entries were added. On by default. |
+
+The lists have no setter. Use `Add`, and `Clear` first to drop what a parent class listed.
 
 [Project & World Editor](/moonwell/project-and-editor/) covers the source folder and additional map settings.
 
@@ -31,7 +35,9 @@ This reference covers the core APIs used by the guides. The Moonwell packages pr
 | `Scope.ChildCount` | Number of active direct children. |
 | `Scope.After(float seconds, Action action)` | Schedules a single callback. |
 | `Scope.Every(float seconds, Action action)` | Schedules a repeated callback. |
-| `Scope.Share(...)`, `Scope.ReadFile(...)` | Scope-bound operations for sharing local values and reading player files. |
+| `Scope.Run(IEnumerable<Wait> steps)` | Plays a method step by step and returns its `Sequence`. |
+| `Scope.Share(...)`, `Scope.ReadFile(...)`, `Scope.Load<T>(...)` | Share local values, read player files, and load saves. |
+| `Scope.Command(name, heard)`, `Scope.Chat(heard)` | Listen for a chat command or for every chat line. |
 
 Game and player scopes last for the game. Use a game component to create a scope you can end, such as a round. A unit's `Owner` refers to its player, while `Parent` refers to its lifetime scope.
 
@@ -45,8 +51,10 @@ Game and player scopes last for the game. Use a game component to create a scope
 | --- | --- |
 | `Game.Instance` | The game actor and game-long scope. |
 | `Game.Time`, `Game.TimeOfDay` | Time on the game clock in seconds and the current game-day hour. |
+| `Game.IsDay`, `Game.DaySpeed`, `Game.DayStopped` | Read and control the day. |
 | `Game.Random` | The synchronized game random source. |
 | `Game.Print(text)`, `Game.Log(text)` | Display a message or write to the runtime log. |
+| `Game.Over(winners)`, `Game.Draw()` | End the game with a winning team or player, or a draw. |
 
 ### Player
 
@@ -55,6 +63,9 @@ Game and player scopes last for the game. Use a game component to create a scope
 | `Player.Get(int slot)`, `Player.One` | Get a player by zero-based slot or use the named first slot. |
 | `Player.Of(player? handle)` | Get the Moonwell player for a native handle. |
 | `player.Print(text)` | Display a message to this player. |
+| `player.StartX`, `player.StartY` | The player's start location. |
+| `player.Gold`, `player.Lumber` | Read and change the player's resources. |
+| `player.Units` | The player's units. |
 | `player.LevelOf<T>()`, `player.SetLevel<T>(level)`, `player.AddLevel<T>()` | Read and change a research level for an upgrade class. |
 
 ### Unit and Hero
@@ -64,9 +75,15 @@ Game and player scopes last for the game. Use a game component to create a scope
 | `Unit.Create<T>(Player owner, float x, float y, Scope scope, float facing = 270f)` | Create a unit or hero of type `T`. A raw type-ID overload is also available. |
 | `Unit.Of(unit? handle)` | Return the unit wrapper, initializing it on first use as needed. |
 | `unit.Owner`, `unit.TypeId` | Current owning player and current unit type ID. |
-| `unit.Life`, `unit.MaxLife`, `unit.Default` | Current life, maximum life, and declared object data. |
+| `unit.Life`, `unit.MaxLife`, `unit.Mana`, `unit.MaxMana` | Live values. |
+| `unit.Default`, `unit.TypeDefault` | Declared data of the unit's class, and of the type it has now. |
+| `unit.OrderAt(order, x, y)`, `unit.OrderOn(order, target)`, `unit.Stop()` | Give orders. `unit.Order<T>()`, `OrderAt<T>`, and `OrderOn<T>` cast the unit's own ability. |
+| `unit.Teleport(x, y)`, `unit.PlaceAt(x, y)` | Move at once, through pathing or without it. |
+| `unit.AddAbility<T>()`, `unit.RemoveAbility<T>()`, `unit.HasAbility<T>()` | Give, take, and check abilities. |
+| `unit.Stun(seconds)`, `unit.Root(seconds)` | Hold the unit for a time or a scope. |
+| `unit.Weapon(index)` | A live weapon's damage, dice, cooldown, and range. |
 | `unit.AbilityOf<T>()`, `unit.LiveAbilities` | Get a typed ability wrapper or list current abilities. |
-| `unit.Apply<T>(T buff, Unit? source = null, Scope? heldBy = null)` | Apply a scripted buff and return the active instance. |
+| `unit.Apply(buff, source, heldBy:, seconds:)` | Apply a scripted buff and return the active instance. |
 | `unit.Remove()`, `unit.IsGone` | Remove the unit and determine if the game object is gone. |
 | `hero.SetLevel(int level, bool showEffect = true)` | Change a live hero's level. |
 
@@ -74,7 +91,7 @@ Game and player scopes last for the game. Use a game component to create a scope
 
 Use `Item.Create<T>(x, y, scope)` to place an item on the ground, or `Item.Create<T>(unit, scope)` to give it to a unit. `item.Carry` is the scope that holds effects while the item is carried. Use `Destructable.Create<T>(x, y, scope, facing, scale, variation)` for a destructable.
 
-`Item.Of(item? handle)` and `Destructable.Of(destructable? handle)` wrap existing handles. Read `IsGone` to check whether the underlying widget has been removed.
+`Item.Of(item? handle)` and `Destructable.Of(destructable? handle)` wrap existing handles. Read `IsGone` to check whether the underlying widget has been removed. `item.PlaceAt(x, y)` moves an item, and `IsHidden` hides and shows a destructable.
 
 ## Components and reactions
 
@@ -86,9 +103,9 @@ See [Actors, Components & Reactions](/moonwell/components-and-reactions/#reactio
 
 | Type | Common members |
 | --- | --- |
-| `Ability` | `OnCasting`, `OnCast`, `OnFinished`, `OnLearned`, `OnLost`, `CooldownLeft`, `LiveCooldown`, `LiveManaCost`, `LiveRange`. |
-| `Cast` | `Ability`, `Caster`, `Target`, `X`, `Y`, `Level`, `TookEffect`, `RanToEnd`, `Ended`, `Refuse(string text)`. |
-| `Buff` | `Duration`, `Tick`, `Stacking`, `EndsOnDeath`, `Source`, `Remaining`, `OnApply`, `OnTick`, `OnExpire`. |
+| `Ability` | `OnCasting`, `OnCast`, `OnFinished`, `OnLearned`, `OnLost`, `CooldownLeft`, `LiveCooldown`, `LiveManaCost`, `LiveRange`, `LiveCastTime`, `CanTarget`, `Disable`, `Enable`. |
+| `Cast` | `Ability`, `Caster`, `Target`, `X`, `Y`, `Level`, `TookEffect`, `RanToEnd`, `Ended`, `CastSeconds`, `ChannelSeconds`, `Refuse(string text)`. |
+| `Buff` | `Duration`, `Tick`, `Stacking`, `Strength`, `IsHarmful`, `IsCrowdControl`, `EndsOnDeath`, `Source`, `Remaining`, `OnApply`, `OnTick`, `OnExpire`. |
 | `Timer` | `Interval`, `IsPeriodic`, `Remaining`, `End()`. |
 | `Damage` | `Target`, `Source`, `Amount`, `Tag`, `IsAttack`, `IsArea`, `Power`. |
 
@@ -97,5 +114,8 @@ See [Abilities, Buffs & Timers](/moonwell/abilities-buffs-and-timers/) for the h
 ## Multiplayer, collections, and utilities
 
 - `Local.For(Player player, Action action)` runs the action on the chosen player's machine.
+- `new Dice(seed)` is a random generator of its own that gives the same numbers on every machine and in .NET tests.
+- `Ticks.Create(scope, perSecond: 30)` runs many small systems on one timer in a fixed order.
+- `RealTime.Now` is a shared real-world clock. `RealTime.LocalNow` is one machine's own.
 - `OrderedSet<T>` and `OrderedMap<TKey, TValue>` preserve insertion order. Use snapshot or index-based iteration when mutating during traversal. See [Deterministic iteration](/moonwell/multiplayer/#deterministic-iteration).
 - `ObjectTypes` resolves declared and standard object IDs. See [Objects & Natives API](/moonwell/reference/objects-and-natives/#object-types-and-ids).

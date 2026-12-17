@@ -26,17 +26,23 @@ Some objects share an in-game name. Generated names use the raw ID suffix to dis
 | `[ObjectId("h001")]` | Declare the ID of a new object. |
 | `[ObjectId("B001", Carrier = "A002")]` | Declare a buff's ID and the ID of its hidden carrier ability. |
 | `[Replaces]` | Use the standard object's ID and replace its data and behavior. |
-| `[BeyondLimits(nameof(MaxLife))]` | Opt a declared field out of applicable editor limits. |
+| `[BeyondLimits(nameof(Fields.MaxLife))]` | Opt a declared field out of applicable editor limits. |
+| `[Pooled]` | Keep a unit class's units for reuse when they are removed alive. |
+| `[AllowClash]`, `[AllowUnused]` | Silence the warnings for command-card clashes and for a class nothing uses. |
 | `ObjectTypes.IdOf<T>()` | Resolve a registered object's type ID. Call from `OnGameStart` or later in runtime code. |
-| `ObjectTypes.FourCC(code)` | Convert four characters to the game's integer ID. |
+| `ObjectTypes.FourCC(code)`, `ObjectTypes.IdText(id)` | Convert four characters to the game's integer ID, and back. |
+| `ObjectTypes.TrainsOf(id)` | List the unit types a type trains. |
 | `ObjectTypes.NameOf(id)`, `ObjectTypes.IconOf(id)` | Ask the game for a name or icon by ID where the engine provides one. Read these inside `Local.For`. |
 
 ## Field APIs
 
-- Set declared fields in the constructor. Use `Levels(...)` and `PerLevel(...)` for values that change by level.
-- Use typed list operations such as `HeroAbilities.Replace<TOld, TNew>()` and `Trains.Add<T>()`. Use `Set<T>()` on a single-object reference.
-- Field ID overloads of `Set` let you set fields with no generated property. For example, `Set("ua1b", 15)` sets an integer field. MW0049 flags incompatible types for recognized fields.
-- `Unit.Default<T>()` and `Item.Default<T>()` give read-only declared values. A live unit's or item's `Default` reads its type's declared data. Use a runtime property such as `unit.Life` to change the live instance.
+- Set declared fields on `Default` in the constructor. Use `Levels(...)` and `PerLevel(...)` for values that change by level.
+- Use typed list operations such as `Default.HeroAbilities.Replace<TOld, TNew>()` and `Default.Trains.Add<T>()`. Use `Set<T>()` on a single-object reference. `Add("tec1")` and `Set("tec1")` name an object no class stands for.
+- `Default.Set` sets a field by its ID, for fields with no generated property. For example, `Default.Set("ua1b", 15)` sets an integer field. MW0049 flags incompatible types for recognized fields.
+- `Unit.DefaultOf<T>()`, `Hero.DefaultOf<T>()`, and `Item.DefaultOf<T>()` read the declared values that a live object also has. `StandardUnit.DefaultOf<T>()`, `StandardHero.DefaultOf<T>()`, and `StandardItem.DefaultOf<T>()` read every declared field.
+- `unit.Default` reads the declared values of a live object's class. Use a runtime property such as `unit.Life` to change the live instance.
+- `StandardUnit.Fields`, `StandardAbility.Fields`, and their siblings are the types of `Default`. Use them for the parameter of a setup helper that several classes share.
+- Some looks, such as a unit's scale, differ by graphics mode. `Default` reads the Reforged value on every machine.
 
 The [Objects guide](/moonwell/objects/) has full examples for declaring objects and placing them in World Editor.
 

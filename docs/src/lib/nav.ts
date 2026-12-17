@@ -18,6 +18,15 @@ export const moonwellSections = [
     ],
   },
   {
+    title: "Core packages",
+    pages: [
+      { title: "Damage & Healing", href: "/moonwell/damage/" },
+      { title: "Interactions & Finding", href: "/moonwell/interactions/" },
+      { title: "Areas", href: "/moonwell/areas/" },
+      { title: "Maths", href: "/moonwell/maths/" },
+    ],
+  },
+  {
     title: "Reference",
     pages: [
       { title: "CLI & Build", href: "/moonwell/reference/cli-and-build/" },

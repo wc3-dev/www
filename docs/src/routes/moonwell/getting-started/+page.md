@@ -1,15 +1,15 @@
 ---
 title: Getting Started
-description: Install Moonwell 0.26, create a map with the CLI, and try the Champion template.
+description: Install Moonwell 0.67, create a map with the CLI, and try the Champion template.
 ---
 
 ## Prerequisites
 
 - Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
-- Warcraft III: Reforged. Moonwell targets the current Reforged game and its map data.
+- Warcraft III: Reforged on the current 3.0 patch. The build reads `common.j` and `Blizzard.j` from the install.
 - A C# editor and, for editing the terrain or placing objects, World Editor.
 
-The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.26.0.
+The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.67.0.
 
 ## Installation
 
@@ -18,7 +18,15 @@ dotnet tool install --global Moonwell.Cli
 moonwell --version
 ```
 
-If Moonwell is already installed, update it with `dotnet tool update --global Moonwell.Cli`. Match the Moonwell package references in your existing map's `.csproj` to the CLI version you use to build.
+If Moonwell is already installed, update it with `dotnet tool update --global Moonwell.Cli`.
+
+### Moving a map to a newer version
+
+A map builds with the version its `Moonwell.*` package references name. When the installed CLI is newer, it passes the command on to the map's own version if this machine has it, and otherwise tells you how to install it.
+
+To upgrade, set every `Moonwell.*` reference in the `.csproj` to the new version. Then read [what a map has to change](https://github.com/wc3-dev/moonwell/blob/main/docs/breaking.md) for each version in between. A map from before 0.43.0 also needs its object classes rewritten. Preview that with `moonwell migrate objects` and apply it with `--write`.
+
+### Another install folder
 
 If Warcraft III is installed outside its default location, point `MOONWELL_WAR3` at the install folder:
 
@@ -34,7 +42,16 @@ cd MyMap
 moonwell run
 ```
 
-`moonwell run` builds `build\MyMap.w3x` and launches the game with that map. Use `moonwell build` if you only want the archive. Open the source folder `map.w3x/` in World Editor when you want to edit the map.
+`moonwell run` builds `build\MyMap.w3x` and launches the game with that map. The first build downloads the Moonwell packages, so it takes longer than later ones. Use `moonwell build` if you only want the archive. Open the source folder `map.w3x/` in World Editor when you want to edit the map.
+
+### Options for a new map
+
+| Option | What it does |
+| --- | --- |
+| `--packages AI,Kit` | Turns on the named packages. `--packages all` turns on every one. |
+| `--size 128 128` | Sets the ground's size in tiles, from 32 to 480 in steps of 32. The default is 64 by 64. |
+| `--melee` | Makes a melee map with four starts, each with a gold mine and trees. |
+| `--namespace MyGame` | Sets the code's namespace when the one made from the name does not suit. |
 
 ## What's in the template?
 
@@ -50,7 +67,7 @@ MyMap/
 └── map.w3x/
 ```
 
-`MyMap.csproj` references `Moonwell.Objects`. Optional package references are provided as comments in the project file.
+`MyMap.csproj` references `Moonwell.Objects`. The other packages are listed as comments in the project file. Take the comment off a line to turn that package on.
 
 ### `Map.cs`
 
@@ -111,7 +128,7 @@ namespace MyMap
 
 ### `Heroes/Champion.cs`
 
-The Champion inherits the Paladin's object data. Its constructor gives it 200 extra maximum life, replaces Holy Light with Smite, and attaches a kill counter to each Champion.
+The Champion inherits the Paladin's object data. Its constructor sets declared values on `Default`: 200 extra maximum life, and Smite in place of Holy Light. `Components.Add` gives each Champion a kill counter.
 
 ```csharp
 using Moonwell;
@@ -125,9 +142,9 @@ namespace MyMap.Heroes
     {
         public Champion()
         {
-            Name = "Champion";
-            MaxLife = MaxLife + 200;
-            HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>();
+            Default.Name = "Champion";
+            Default.MaxLife += 200;
+            Default.HeroAbilities.Replace<Human.Abilities.HolyLight, Smite>();
             Components.Add(new KillCounter());
         }
     }
@@ -136,7 +153,7 @@ namespace MyMap.Heroes
 
 ### `Heroes/Smite.cs`
 
-Smite inherits Storm Bolt. `Levels` sets its damage by level and `Describe` uses those values in the tooltip. The cast reaction reads the target's localized name on the caster's owner's machine.
+Smite inherits Storm Bolt. `Levels` sets its damage by level and `Default.Describe` uses those values in the tooltip. The cast reaction reads the target's localized name on the caster's owner's machine.
 
 ```csharp
 using Moonwell;
@@ -150,9 +167,9 @@ namespace MyMap.Heroes
     {
         public Smite()
         {
-            Name = "Smite";
-            Damage = Levels(75f, 150f, 225f);
-            Describe("Smite", tip => $"Deals {tip[Damage]} damage and stuns the target.");
+            Default.Name = "Smite";
+            Default.Damage = Levels(75f, 150f, 225f);
+            Default.Describe("Smite", tip => $"Deals {tip[Default.Damage]} damage and stuns the target.");
         }
 
         public override void OnCast(Cast cast)

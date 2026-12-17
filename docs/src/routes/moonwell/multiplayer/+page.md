@@ -28,11 +28,11 @@ Typical local work includes local UI presentation, camera reads, and immediate r
 | `MW0001` | Game changes or APIs without a local-safe contract inside `Local.For`. |
 | `MW0002` | Machine-local reads outside local code, including localized names and the local clock. |
 | `MW0003` | `Natives.GetHandleId`. Use the object or handle itself as a key where appropriate. |
-| `MW0004` | Iterating a dictionary or set whose iteration order may differ between machines. Use `OrderedMap` or `OrderedSet`. |
-| `MW0005` | Numeric types the map cannot carry in game code. Prefer `int` and `float`. |
+| `MW0004` | Iterating a `HashSet`, whose order may differ between machines. Use `OrderedSet`. It also covers a `Dictionary` when the map sets `OrderedDictionaries = false`. |
+| `MW0005` | Number types the game cannot carry: `long`, `ulong`, `uint`, `double`, and `decimal`. Use `int`, `float`, and `MathF`. |
 | `MW0006` | Blizzard helpers that change game state within their own local-player blocks. |
 | `MW0038` | An unseeded `new Random()`. Use `Game.Random` or a `Dice` with a shared seed. |
-| `MW0039` | Work whose safety cannot be checked inside `Local.For`, such as a delegate the analyzer cannot follow or a library API without a local contract. |
+| `MW0039` | Work whose safety cannot be checked inside `Local.For`, such as a delegate the analyzer cannot follow or a library API without a local contract. Write the lambda in place, or mark the library's method. |
 | `MW0040` | A machine-local body used where Moonwell executes it on every machine. |
 | `MW0048` | A local block changing shared map state. This includes many writes to captured variables or collections. |
 
@@ -40,11 +40,13 @@ Development builds can also report some local game changes at runtime. A report 
 
 ### Deterministic iteration
 
-`OrderedMap` and `OrderedSet` iterate in insertion order. If you need to change a set during a loop, iterate its `Snapshot()`. For maps, `KeyAt` and `ValueAt` let you traverse by index.
+A `Dictionary` lists its entries in the order they were added, as it does in .NET. A map can turn that off with `OrderedDictionaries = false` in its `Map` class. A `HashSet` has no fixed order.
+
+`OrderedMap` and `OrderedSet` always iterate in insertion order. If you need to change a set during a loop, iterate its `Snapshot()`. For maps, `KeyAt` and `ValueAt` let you traverse by index.
 
 ## Sharing a machine-local value
 
-Use a scope's `Share(player, read, arrived)` to move an allowed value from one machine to all clients. The read function runs only on the chosen player's machine. The arrival function runs in synchronized code. A scope's `ReadFile` similarly reads a player's file and supplies the result to all clients.
+Use a scope's `Share(player, read, arrived)` to move an allowed value from one machine to all clients. The read function runs only on the chosen player's machine. The arrival function runs in synchronized code. A scope's `ReadFile` similarly reads a player's file and supplies the result to all clients. `Share` takes a string, an `int`, a `float`, or a `bool`.
 
 ```csharp
 Game.Instance.Share(player, () => RealTime.LocalNow.Hour, hour =>

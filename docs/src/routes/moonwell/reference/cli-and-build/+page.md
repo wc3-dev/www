@@ -10,20 +10,55 @@ description: Moonwell CLI commands, build inputs and outputs, launch options, an
 | Command | What it does |
 | --- | --- |
 | `moonwell new <name>` | Creates a map project, including its C# and World Editor source. |
-| `moonwell build [folder] [--release] [--verbose]` | Builds the staged map and playable archive. |
-| `moonwell run [folder] [--release] [--verbose] [--game <exe>]` | Builds and launches Warcraft III with the resulting archive. |
-| `moonwell watch [folder] [--release] [--verbose] [--run] [--game <exe>]` | Builds initially and rebuilds on project changes until Ctrl+C. With `--run`, closes the game process it previously started before each rebuild and launches again after success. |
+| `moonwell build [folder]` | Builds the staged map and playable archive. |
+| `moonwell run [folder]` | Builds and launches Warcraft III with the resulting archive. |
+| `moonwell watch [folder] [--run]` | Builds initially and rebuilds on project changes until Ctrl+C. With `--run`, starts the game after each successful build and closes the one it started before. |
+| `moonwell resize [folder] <width> <height>` | Gives the map's ground another size in tiles. |
 | `moonwell import <map> <name>` | Creates a new project from an existing map. |
-| `moonwell import <map> --terrain [folder] [--doodads] [--write]` | Previews importing another map's terrain. `--doodads` includes doodads. `--write` applies the import. |
+| `moonwell import <map> --terrain [folder]` | Previews importing another map's terrain. `--doodads` includes doodads and destructables. `--write` applies the import. |
 | `moonwell objects [folder] [--to-map]` | Lists declared object classes and their IDs. `--to-map` builds and writes object files and assets back into the World Editor source folder. |
+| `moonwell migrate objects [folder] [--write]` | Lists the changes that move object classes from 0.42.0 or earlier to `Default`. `--write` makes them. |
 | `moonwell clean [folder]` | Deletes the project's generated `build/` folder. |
-| `moonwell mdx <model> [--mode sd\|hd\|de] [--game <folder>]` | Inspects a model and its dependencies. The default lookup mode is `hd`. |
-| `moonwell game find <path> [--mode sd\|hd\|de] [--game <folder>]` | Looks up a game file, folder, or wildcard pattern. Default lookup mode is `sd`. |
-| `moonwell game extract <path> [--out <path>] [--mode sd\|hd\|de] [--game <folder>]` | Extracts game files, to the current directory by default. Default lookup mode is `sd`. |
+| `moonwell mdx <model>` | Shows the files a model uses, its size, and its animations. |
+| `moonwell game find <path>` | Looks up a game file, folder, or wildcard pattern. |
+| `moonwell game extract <path> [--out <path>]` | Extracts game files, to the current directory by default. |
+| `moonwell game scripts [--out <folder>]` | Writes the game's `common.j` and `Blizzard.j` where the build reads them. Use it when the build cannot write there itself. |
 
-A project `[folder]` defaults to the current directory. You can also give the `.csproj` path directly. `--verbose` shows the full build log.
+A project `[folder]` defaults to the current directory. `moonwell <command> --help` lists every option of a command with an example.
 
-Set `MOONWELL_WAR3` to your Warcraft III **install folder** if the game is outside its usual location. The meaning of `--game` depends on the command. For `run` and `watch --run` it names the **executable** to launch. For `mdx` and `game` commands it names the **install folder** to search.
+### Options for a new project
+
+| Option | What it does |
+| --- | --- |
+| `--packages <names>` | Turns on the named packages, such as `AI,Kit`, or `all`. |
+| `--size <width> <height>` | Sets the ground's size in tiles, 32 to 480 in steps of 32. |
+| `--melee` | Makes a melee map with four starts. |
+| `--namespace <name>` | Sets the namespace of the code. |
+
+### Options for build, run, and watch
+
+| Option | What it does |
+| --- | --- |
+| `--release` | Makes the release build. |
+| `--verbose` | Shows every line of the build. |
+| `--out <path>` | Writes the built map to this path. |
+| `--game <folder>` | Names the game's install folder, for `run` and `watch --run`. It wins over `MOONWELL_WAR3`. |
+| `--exe <path>` | Names the game's executable, for `run` and `watch --run`. |
+| `--graphics classic\|reforged` | Starts the game in this graphics mode, for `run` and `watch --run`. The game keeps the mode as its setting. |
+
+### Game folder and graphics
+
+`--game` is the game's **install folder** on every command that takes it. Set `MOONWELL_WAR3` to the same folder to avoid repeating it.
+
+`mdx` and the `game` commands take `--graphics classic|hd|reforged` for the art they look files up in. The default is `hd` for `mdx` and `classic` for `game find` and `game extract`. Add `--strict` to `game find` or `game extract` to refuse a file from another graphics mode.
+
+Before 0.67.0, `--game` named the executable on `run` and `watch --run`, and the graphics option was `--mode`. Update scripts and editor tasks that use either.
+
+### The version a map builds with
+
+A map builds with the version its `Moonwell.*` package references name. When the installed CLI is a newer one, `build`, `run`, `watch`, `clean`, and `objects` pass the command on to the map's version if this machine has it. Otherwise the build stops and names the command that installs it.
+
+## Launching the game
 
 When launching the built map, the CLI passes:
 
@@ -31,7 +66,7 @@ When launching the built map, the CLI passes:
 -launch -nowfpause -windowmode windowedfullscreen -loadfile "<full-path-to-build\Name.w3x>"
 ```
 
-The CLI rejects an archive path longer than 173 characters for a launch. Build from a shorter path if you hit this check.
+With `--graphics`, it also passes the game's `-hd` option. The CLI rejects an archive path longer than 173 characters for a launch. Build from a shorter path if you hit this check.
 
 ## Exit codes
 
@@ -65,4 +100,4 @@ A regular build writes to `build/`. Use `moonwell objects --to-map` when you int
 
 Moonwell reports exceptions from reactions and timer callbacks with their C# file and line. Other callbacks can continue. The full error is written to `Documents\Warcraft III\CustomMapData\Moonwell\log.txt` in both configurations. The log retains its last 200 lines. Repeated errors from the same site are reported on the first, tenth, hundredth, and subsequent powers-of-ten occurrences.
 
-Development builds write log lines immediately by default. Release builds write at most once per second by default. A map can set `Game.LogAtOnce` to change this. See [Diagnostics & Errors](/moonwell/reference/diagnostics/).
+Use `Game.Log(text)` to write your own line to the same file. Development builds write log lines immediately by default. Release builds write at most once per second by default. A map can set `Game.LogAtOnce` to change this. See [Diagnostics & Errors](/moonwell/reference/diagnostics/).
