@@ -55,4 +55,4 @@ Game.Instance.Share(player, () => RealTime.LocalNow.Hour, hour =>
 });
 ```
 
-See the [Moonwell guide to files and sharing](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/multiplayer.md#files-and-sharing) for file paths, replay behavior, and save data.
+See the [Moonwell guide to files and sharing](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/multiplayer.md#files-and-sharing) for file paths, replay behavior, and save data.

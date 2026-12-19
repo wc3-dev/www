@@ -117,4 +117,4 @@ if (heal != null)
 - MW0036 reports a reaction the package would never call, such as one that is not public or has the wrong parameter.
 - Crits, evasion, block, barriers, and life steal are ready-made in `Moonwell.Stats`, which builds on this package and is still in development.
 
-[Damage in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/spells.md#damage)
+[Damage in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/spells.md#damage)

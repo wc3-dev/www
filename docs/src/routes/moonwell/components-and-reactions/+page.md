@@ -85,7 +85,7 @@ A hook needs `override`, and only Moonwell calls it. A hook written without `ove
 
 ### Dispatch order
 
-For events delivered to all these layers, the affected object's hook runs first, followed by its attached components in order, then game components, then components of the players the event concerns. A game component can react to events for the whole map. For damage and death, player components can hear the victim's side and then the source or killer's side. Cast events go to the caster's player. See the [complete reactions guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/components.md#components-and-reactions) for event-specific details.
+For events delivered to all these layers, the affected object's hook runs first, followed by its attached components in order, then game components, then components of the players the event concerns. A game component can react to events for the whole map. For damage and death, player components can hear the victim's side and then the source or killer's side. Cast events go to the caster's player. See the [complete reactions guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/components.md#components-and-reactions) for event-specific details.
 
 The core damage hooks run after armor and expose `Damage.Amount`. For reactions at distinct damage stages, use [`Moonwell.Damage`](/moonwell/damage/). Reactions can trigger other reactions synchronously. An exception in one is reported with its source location and Moonwell continues dispatching.
 

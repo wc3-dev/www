@@ -24,7 +24,7 @@ If Moonwell is already installed, update it with `dotnet tool update --global Mo
 
 A map builds with the version its `Moonwell.*` package references name. When the installed CLI is newer, it passes the command on to the map's own version if this machine has it, and otherwise tells you how to install it.
 
-To upgrade, set every `Moonwell.*` reference in the `.csproj` to the new version. Then read [what a map has to change](https://github.com/wc3-dev/moonwell/blob/main/docs/breaking.md) for each version in between. A map from before 0.43.0 also needs its object classes rewritten. Preview that with `moonwell migrate objects` and apply it with `--write`.
+To upgrade, set every `Moonwell.*` reference in the `.csproj` to the new version. Then read [what a map has to change](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/breaking.md) for each version in between. A map from before 0.43.0 also needs its object classes rewritten. Preview that with `moonwell migrate objects` and apply it with `--write`.
 
 ### Another install folder
 

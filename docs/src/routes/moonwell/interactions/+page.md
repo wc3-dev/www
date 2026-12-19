@@ -162,4 +162,4 @@ Find.ClosestTree(x, y, 600f)?.Add(new Regrow(30f));
 
 For parts of the map that units enter and leave, see [Areas](/moonwell/areas/).
 
-[Interactions in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#interactions-and-finding)
+[Interactions in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/simulation.md#interactions-and-finding)

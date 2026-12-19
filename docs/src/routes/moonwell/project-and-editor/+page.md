@@ -38,7 +38,7 @@ Derive one class from `Map` and configure it in its constructor. Use a game comp
 | `HudRace` | The map's HUD race. It is always written and defaults to `HudRace.Selectable`. |
 | `OrderedDictionaries` | Keeps a `Dictionary` in the order its entries were added, as .NET does. On by default. |
 
-`DataSet` offers `Default`, `Custom`, and `Melee`. `DataVersion` offers `ReignOfChaos`, `FrozenThrone`, and `ForsakenKingdom`. These settings select object data within the supported Reforged game. [All map settings](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/settings.md#the-maps-settings)
+`DataSet` offers `Default`, `Custom`, and `Melee`. `DataVersion` offers `ReignOfChaos`, `FrozenThrone`, and `ForsakenKingdom`. These settings select object data within the supported Reforged game. [All map settings](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/settings.md#the-maps-settings)
 
 The build registers object classes after it constructs the map. Read `ObjectTypes.IdOf<T>()` in `OnGameStart` or later. Calling it from the map's constructor or an initializer reached from that constructor is MW0067.
 
@@ -64,4 +64,4 @@ Use `moonwell resize 128 128` to give the ground another size. It changes the gr
 
 This command builds and writes the generated object files, assets, and import list back to the source map. Repeat it when you add a code-declared object you want to place or update an asset that the editor needs. The next build keeps the placements and takes object fields from the C# declaration when it shares an ID with a source object.
 
-Use `moonwell import <map> <name>` to start a project from an existing map. The command keeps imported map data and converts supported object definitions to C#. A terrain-only import previews its changes until you pass `--write`. [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/old-maps.md#old-maps)
+Use `moonwell import <map> <name>` to start a project from an existing map. The command keeps imported map data and converts supported object definitions to C#. A terrain-only import previews its changes until you pass `--write`. [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/old-maps.md#old-maps)

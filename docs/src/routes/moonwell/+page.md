@@ -49,7 +49,7 @@ These are ready to use, and their design can still change between versions.
 | AI and automated tests | `Moonwell.AI`, `Moonwell.AI.Combat`, `Moonwell.Simulation` |
 | Melee rules, JSON, and build-time code | `Moonwell.Melee`, `Moonwell.Json`, `Moonwell.BuildTime` |
 
-The [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide.md) covers them in full.
+The [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide.md) covers them in full.
 
 ## Guides
 

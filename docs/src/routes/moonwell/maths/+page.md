@@ -98,4 +98,4 @@ Warcraft III's floats differ from .NET's, so these mistakes pass a .NET test and
 - Compare floats with `Maths.Near(a, b)`. Pass a tolerance when you compare short distances far from the map's center.
 - Check for 0 before you divide. The game gives a number for a division by 0.
 
-[Maths in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/terrain.md#maths)
+[Maths in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/terrain.md#maths)

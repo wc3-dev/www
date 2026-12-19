@@ -107,4 +107,4 @@ A timer made with plain `After` or `Every` belongs to the area. Make one on `Gam
 
 Adding an area looks through every unit in the game once to find those already inside. On a map with thousands of units, reuse an area where you can. For something that reacts to a moving unit, such as an aura, use an [interaction](/moonwell/interactions/).
 
-[Areas in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#areas)
+[Areas in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/simulation.md#areas)
