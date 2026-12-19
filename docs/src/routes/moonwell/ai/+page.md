@@ -62,7 +62,7 @@ player.Blackboard().Set(Watcher.Alarm, raider); // every watcher of the player r
 
 A unit brain leans on the game by default: between its orders the game's own unit AI acts. An idle unit picks enemies near it and fights them, hits back, and a creep goes home. Set `FullControl = true` in `OnAdded`, and the unit does only what code orders. Every order that is not from code is answered with hold position at the next step, and the brain thinks again.
 
-`Build<T>(x, y)` and `Train<T>()` on a brain build and train for a player's workers and buildings.
+`Build<T>(x, y)` on a worker's brain builds a building, and `Train<T>()` on a building's brain trains a unit.
 
 ## Choosing by scores
 
