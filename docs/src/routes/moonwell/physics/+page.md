@@ -203,5 +203,3 @@ Physics.Gravity = 600f;
 - A destructable is met as a cylinder, 64 around and 250 tall unless sized. Size it in the map class's constructor with `Physics.DestructableSize(typeId, radius, height)`.
 - A test runs missiles, pushes, and walls on the ground the package reads, which is flat at 0 with no cliffs or hills. See [Simulated tests](/moonwell/simulation/).
 - A ball rolling along a wall into a square or sharper corner on a hill comes to rest the moment it meets the second wall, without bouncing back.
-
-[Physics and missiles in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/simulation.md#physics-and-missiles)

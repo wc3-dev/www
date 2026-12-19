@@ -105,5 +105,3 @@ In the game, on an open 64 by 64 grid, `FromPathing` took 123 ms, `To` 49 ms, an
 
 - `FindPath`, `CanStand`, and `NearestSpot` throw for a unit whose type has no pathing row in a test. A built map has a row for each of its unit types.
 - `CanStand`, `NearestSpot`, `Spots`, `CanBuild`, and `BuildSpots` move a hidden helper, so they change game state and are not for `Local.For`. `Refresh` and `Wall` change what every machine shares, and are not for it either. `BuildPlace`, `CollisionOf`, and `MovementOf` only read a table.
-
-[Pathing in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/terrain.md#pathing)

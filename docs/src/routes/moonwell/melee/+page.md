@@ -149,5 +149,3 @@ The lobby has no fifth race to pick, so this example gives its race to the place
 - The package does not do the random heroes flag or the tournament's early finish.
 - It does not do the camera's quick-position hotkey, the start's preload files, or a start for a race of the game that no stock race stands for.
 - It gives no result to an observer when the game ends.
-
-[Melee rules in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/melee.md)

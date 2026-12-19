@@ -147,5 +147,3 @@ var camera = sim.CameraOf(Player.One);
 - The same simulation holds the physics and the spell templates. A missile, a push, or a knockback where nothing installed the ground reports "Moonwell.Terrain is not installed" in `sim.Errors`.
 - `sim.World.Advance` moves the fake's time without the play, so units neither walk nor fight. Use `Run`.
 - A removed unit's handle stays queued until the next clock advance. A test that checks a `WeakReference` after `Remove()` should run the simulation on before it collects.
-
-[Simulation in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/simulation.md)

@@ -230,5 +230,3 @@ if (squad.Arrived) { /* all in their spots */ }
 
 - In a development build, the debug mode shows what a brain thinks. Select a unit, a player, or the game holding a brain, and the panel shows each of its brains, its tree, and its facts.
 - A fast simulation shows a squad's spots, pace, and orders, but not crowding, because its units have no collision. See [Simulated tests](/moonwell/simulation/).
-
-[AI in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/ai.md)

@@ -193,5 +193,3 @@ Set `Kit.Theme` in the map class's constructor, where the map's look is declared
 
 - Events run as frames' do: synced, with the player, and not inside `Local.For`.
 - The ready-made windows keep one set of values for everyone. Show one to one player with `shownTo:`.
-
-[The UI kit in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/ui.md#the-ui-kit)

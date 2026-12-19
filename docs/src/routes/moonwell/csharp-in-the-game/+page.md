@@ -59,5 +59,3 @@ Floating-point numbers are the game's own, and a few rules follow from that:
 
 - The rules come from about 770 checks in 60 programs, run on .NET and in Lua with what they printed compared.
 - A form the table lists as not seen by the analyzer stays your care: test it in the game, not only in a simulation. See [Simulated tests](/moonwell/simulation/).
-
-[C# the game's Lua cannot run in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/old-maps.md#c-the-games-lua-cannot-run)

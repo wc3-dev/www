@@ -115,5 +115,3 @@ A cinematic's `Camera()` changes the camera of every person watching, as a playe
 
 - The cursor's position does not follow a camera move, and the point (0, 0) and the top-right corner of the world are not places. The mouse keeps its last position on them.
 - In a test, `Moonwell.Simulation` sends keys and clicks and reads a camera. See [Simulated tests](/moonwell/simulation/).
-
-[Input and frames in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/frames.md#mouse-keyboard-and-camera)

@@ -293,5 +293,3 @@ Stats.Kept.Restore(newHero, loaded.Stats);
 - The game's own heals send no event, so healing bonus and a heal's crit work on `healer.Heal(...)` only.
 - Setting a type's base, or a stat's `Least` or `Most`, after units exist announces nothing. A unit takes it at the stat's next change.
 - A game stat on a player does not exist: a player takes no game stat.
-
-[Stats in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/stats.md)

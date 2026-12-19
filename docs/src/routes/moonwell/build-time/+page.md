@@ -210,5 +210,3 @@ public class CreepPathTests
 - A `Fail`, or any `BuildFailure`, is kept as the result's `Failure`. Any other exception goes up to the test as it was thrown.
 - A test of a `BuildCheck` runs it with `BuildSteps.Run(check, map.WithSettings(settings))`, where `settings` is a `MapClassSettings`: `new MapClassSettings { CameraBounds = new MapBounds(-2048, -2048, 2048, 2048) }`.
 - `dotnet test tests\BuildTime` runs them. `moonwell build` does not.
-
-[Code at build time in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/build-time.md)

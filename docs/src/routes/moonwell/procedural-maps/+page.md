@@ -142,5 +142,3 @@ A road is path data with `Points`, `Length`, and `Width`. `road.Toward(place)` g
 ## Things to know
 
 - The minimap keeps the ground World Editor saved, so it still shows the old tiles and no trees.
-
-[Procedural terrain in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/terrain.md#procedural-terrain)

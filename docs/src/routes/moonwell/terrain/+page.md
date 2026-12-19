@@ -76,5 +76,3 @@ The core reads and paints tiles with no package and no scope. `GroundTiles.At(x,
 - Under a bridge made at runtime, or in a map whose pathing file a tool wrote, `IsWalkable` reads the water or ground beneath.
 - Near blight, `Tile` can read another tile than the one painted, so do not rely on it there.
 - In a test, the ground is flat at 0 unless the map references the package and has been built. See [Simulated tests](/moonwell/simulation/).
-
-[Terrain in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/terrain.md#terrain)

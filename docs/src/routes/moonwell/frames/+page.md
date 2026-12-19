@@ -188,5 +188,3 @@ A name of a frame of the game's that is a text or a texture, not a frame of its 
 - A window from your own `.fdf` file comes whole. Put the file in `assets/` and write `new Panel { Template = "ShopWindow" }`. `window.Child<Label>("ShopTitle")` finds a part by its name in the `.fdf`.
 - `Handle` is the game's frame, for anything Moonwell does not do yet.
 - A map that listens for clicks and keys reads them with [Input](/moonwell/input/).
-
-[Input and frames in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/frames.md#frames)

@@ -158,5 +158,3 @@ From code, `unit.Summon<T>(x, y, seconds, scope, limit: 3, diesWithSummoner: tru
 - A template's numbers are read inside `Local.For`. `OnCast`, `CanHit`, and `OnHit` are not for it (MW0001).
 
 See [Missiles and physics](/moonwell/physics/) for what the missile templates are built on.
-
-[Spell templates in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/simulation.md#spell-templates)

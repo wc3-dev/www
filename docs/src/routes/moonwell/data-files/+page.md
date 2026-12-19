@@ -123,5 +123,3 @@ ReadFile(player, "settings.txt", text =>
 - Reading files needs the `Moonwell.Objects` package, because the game gives a file back through an ability Moonwell adds with the id `AMWf`. No object of the map may have that id.
 
 `Share(player, () => value, value => ...)` on a scope hands every machine what one machine knows: a text, a whole number, a float, or a bool. See [Multiplayer](/moonwell/multiplayer/).
-
-[Data files and JSON in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/multiplayer.md#json)
