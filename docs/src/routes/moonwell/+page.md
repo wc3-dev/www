@@ -39,17 +39,26 @@ A new project references `Moonwell.Objects`, which brings `Moonwell` and `Moonwe
 
 ## Packages in development
 
-These are ready to use, and their design can still change between versions.
+The packages are ready to use, but their design can still change between versions such as 0.70 and 0.71.
 
-| For | Packages |
+| Package | What it gives you |
 | --- | --- |
-| Stats and spell templates | `Moonwell.Stats`, `Moonwell.Spells` |
-| Terrain, pathing, and physics | `Moonwell.Terrain`, `Moonwell.Pathing`, `Moonwell.Procgen`, `Moonwell.Physics` |
-| User interfaces and input | `Moonwell.Frames`, `Moonwell.Kit`, `Moonwell.Input` |
-| AI and automated tests | `Moonwell.AI`, `Moonwell.AI.Combat`, `Moonwell.Simulation` |
-| Melee rules, JSON, and build-time code | `Moonwell.Melee`, `Moonwell.Json`, `Moonwell.BuildTime` |
+| `Moonwell.Frames` | [Panels, text, images, buttons, and sliders](/moonwell/frames/) on each player's screen. |
+| `Moonwell.Kit` | [Windows, tabs, lists, shops, talent trees, and unit frames](/moonwell/ui-kit/) made on Frames. |
+| `Moonwell.Input` | [Each player's mouse, keyboard, and camera](/moonwell/input/). |
+| `Moonwell.Spells` | [Ready spells to inherit](/moonwell/spell-templates/): a bolt, a wave, a dash, a leap, a blast, a pulsing channel, a chain, and a summon. |
+| `Moonwell.Stats` | [Stats with modifiers](/moonwell/stats/), and ready-made crit, evasion, block, barriers, and life steal. |
+| `Moonwell.Physics` | [Missiles, knockback, and walls](/moonwell/physics/). |
+| `Moonwell.Terrain` | [The ground's height, slope, and pathing, and changes to the ground](/moonwell/terrain/). |
+| `Moonwell.Pathing` | [Where a unit fits, routes by size, building places, and mazing](/moonwell/pathing/). |
+| `Moonwell.Procgen` | [Ground, trees, camps, and roads made from a seed](/moonwell/procedural-maps/). |
+| `Moonwell.AI`, `Moonwell.AI.Combat` | [Brains, scoring, behaviour trees, lane walkers, and squads](/moonwell/ai/). |
+| `Moonwell.Json` | [JSON in the game, and typed data files](/moonwell/data-files/). |
+| `Moonwell.Melee` | [The game's melee start and victory](/moonwell/melee/). |
+| `Moonwell.Simulation` | [Tests that run the map's code on a fake of the game](/moonwell/simulation/). |
+| `Moonwell.BuildTime` | [C# that runs while the map builds](/moonwell/build-time/). |
 
-The [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide.md) covers them in full.
+[C# in the game](/moonwell/csharp-in-the-game/) lists what the game's Lua cannot run, which applies to every package.
 
 ## Guides
 
@@ -108,6 +117,86 @@ The [Moonwell project guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/do
     title="Maths"
     description="Vectors, angles, easing, shapes, and raycasts."
     href="/moonwell/maths/"
+  />
+</div>
+
+## Packages in development guides
+
+<div class="cards">
+  <LinkCard
+    title="Frames"
+    description="Panels, labels, buttons, and sliders on each player's screen."
+    href="/moonwell/frames/"
+  />
+  <LinkCard
+    title="UI kit"
+    description="Windows, tabs, lists, shops, talent trees, and unit frames."
+    href="/moonwell/ui-kit/"
+  />
+  <LinkCard
+    title="Input"
+    description="Mouse, keyboard, and camera for each player."
+    href="/moonwell/input/"
+  />
+  <LinkCard
+    title="Spell templates"
+    description="A bolt, a wave, a dash, a leap, a blast, a pulsing channel, a chain, and a summon."
+    href="/moonwell/spell-templates/"
+  />
+  <LinkCard
+    title="Stats"
+    description="Bases, modifiers, and ready-made crit, evasion, block, and barriers."
+    href="/moonwell/stats/"
+  />
+  <LinkCard
+    title="Missiles & Physics"
+    description="Missiles, knockback, and walls."
+    href="/moonwell/physics/"
+  />
+  <LinkCard
+    title="Terrain"
+    description="Read and change the ground's height, tiles, pathing, and blight."
+    href="/moonwell/terrain/"
+  />
+  <LinkCard
+    title="Pathing"
+    description="Where a unit fits, routes by size, building places, and mazing."
+    href="/moonwell/pathing/"
+  />
+  <LinkCard
+    title="Procedural Maps"
+    description="Hills, tiles, trees, camps, and roads made from a seed."
+    href="/moonwell/procedural-maps/"
+  />
+  <LinkCard
+    title="AI"
+    description="Brains, scoring, behaviour trees, lane walkers, and squads."
+    href="/moonwell/ai/"
+  />
+  <LinkCard
+    title="Data Files & JSON"
+    description="Typed data files, and JSON in the game."
+    href="/moonwell/data-files/"
+  />
+  <LinkCard
+    title="Melee Maps"
+    description="The game's melee start and victory, with a race of your own."
+    href="/moonwell/melee/"
+  />
+  <LinkCard
+    title="Simulated Tests"
+    description="Run the map's code on a fake of the game, faster than real time."
+    href="/moonwell/simulation/"
+  />
+  <LinkCard
+    title="Code at Build Time"
+    description="C# that reads the map's files while the map builds."
+    href="/moonwell/build-time/"
+  />
+  <LinkCard
+    title="C# in the Game"
+    description="The C# the game's Lua cannot run, and what to write instead."
+    href="/moonwell/csharp-in-the-game/"
   />
 </div>
 
