@@ -55,7 +55,4 @@ Floating-point numbers are the game's own, and a few rules follow from that:
 - The game's `+` and `*` on floats round toward zero where .NET rounds to the nearest, so a test on .NET can give a sum that differs from the game's in its last digits. Compare floats with a margin, not with `==`.
 - `MathF.Sqrt` is up to 2 parts in 100,000 high. Use `Maths.Sqrt`, `Length`, and `DistanceTo` from [Maths](/moonwell/maths/).
 
-## Things to know
-
-- The rules come from about 770 checks in 60 programs, run on .NET and in Lua with what they printed compared.
-- A form the table lists as not seen by the analyzer stays your care: test it in the game, not only in a simulation. See [Simulated tests](/moonwell/simulation/).
+The build cannot warn you about any form in this section, so test it in the game and not only in a [simulated test](/moonwell/simulation/).

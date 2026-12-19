@@ -193,16 +193,16 @@ The packages are ready to use, but their design can still change between version
     description="C# that reads the map's files while the map builds."
     href="/moonwell/build-time/"
   />
-  <LinkCard
-    title="C# in the Game"
-    description="The C# the game's Lua cannot run, and what to write instead."
-    href="/moonwell/csharp-in-the-game/"
-  />
 </div>
 
 ## Reference
 
 <div class="cards">
+  <LinkCard
+    title="C# in the Game"
+    description="The C# the game's Lua cannot run, and what to write instead."
+    href="/moonwell/csharp-in-the-game/"
+  />
   <LinkCard
     title="CLI & Build"
     description="Commands, flags, build pipeline steps, development vs. release builds, and error logs."

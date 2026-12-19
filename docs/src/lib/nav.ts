@@ -42,12 +42,12 @@ export const moonwellSections = [
       { title: "Melee Maps", href: "/moonwell/melee/" },
       { title: "Simulated Tests", href: "/moonwell/simulation/" },
       { title: "Code at Build Time", href: "/moonwell/build-time/" },
-      { title: "C# in the Game", href: "/moonwell/csharp-in-the-game/" },
     ],
   },
   {
     title: "Reference",
     pages: [
+      { title: "C# in the Game", href: "/moonwell/csharp-in-the-game/" },
       { title: "CLI & Build", href: "/moonwell/reference/cli-and-build/" },
       { title: "Runtime API", href: "/moonwell/reference/runtime-api/" },
       { title: "Objects & Natives API", href: "/moonwell/reference/objects-and-natives/" },
