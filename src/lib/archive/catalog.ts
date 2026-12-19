@@ -1,42 +1,108 @@
-// The resource archive as scripts/archive.mjs wrote it, and the magnet links into its torrent.
+// The asset archive as scripts/archive.mjs wrote it, and the magnet links into its torrent.
 
-import data from "./catalog.json";
+import summary from "./summary.json";
 
-export type Category = "Model" | "Texture" | "Icon" | "Map" | "Other";
+/** The torrent and the totals. The resources themselves are fetched: see loadIndex. */
+export const archive = summary;
+
+export const categories = ["Model", "Texture", "Icon", "Map", "Other"] as const;
+export type Category = (typeof categories)[number];
+
+/** The folders of the torrent's first level, each a source the resources were gathered from. */
+export const collections = Object.keys(summary.collections);
+
+/**
+ * Where the previews are served from, as <id>.webp. They are too many for the site's own files and live in an R2
+ * bucket; VITE_ARCHIVE_THUMBS names another place, such as a local folder while developing.
+ */
+export const thumbs: string =
+  import.meta.env.VITE_ARCHIVE_THUMBS ?? "https://assets.wc3.dev/archive/thumbs";
 
 export interface Resource {
+  /** Its row in the index, which is also where its files are in /archive/files. */
+  position: number;
   id: string;
   title: string;
-  /** The resource's folder in the torrent, where it is not the title. */
-  folder?: string;
+  /** The title in lower case, for searching. */
+  key: string;
+  collection: string;
   category: Category;
-  /** The date of its newest file, as YYYY-MM-DD. */
+  /** The day it was posted or, where that is not known, the date of its newest file, as YYYY-MM-DD. */
   added: string;
   size: number;
   /** The index in the torrent of its first file. The rest follow it. */
   first: number;
+  /** How many files it has. */
+  count: number;
+  /** The size of its preview, if it has one. */
+  thumb?: [width: number, height: number];
+  /** Its folder in its collection. */
+  folder: string;
+}
+
+export interface Details {
   /** Each file's name and size. */
   files: [name: string, size: number][];
   /** What its files and archives hold, counted by kind. */
   held: Partial<Record<"models" | "textures" | "icons" | "maps" | "other", number>>;
-  /** The size of its preview at /archive/thumbs/<id>.webp, if it has one. */
-  thumb?: [width: number, height: number];
 }
 
-export interface Catalog {
-  name: string;
-  infoHash: string;
-  trackers: string[];
-  files: number;
-  size: number;
-  resources: Resource[];
+type Row = [
+  id: string,
+  title: string,
+  collection: number,
+  category: number,
+  added: string,
+  size: number,
+  first: number,
+  count: number,
+  thumbWidth: number,
+  thumbHeight: number,
+  folder: string | 0,
+];
+
+export async function loadIndex(): Promise<Resource[]> {
+  const response = await fetch("/archive/index.json");
+  if (!response.ok) throw new Error(`index.json: ${response.status}`);
+  const rows: Row[] = await response.json();
+  return rows.map(
+    ([id, title, collection, category, added, size, first, count, w, h, folder], i) => ({
+      position: i,
+      id,
+      title,
+      key: title.toLowerCase(),
+      collection: collections[collection],
+      category: categories[category],
+      added,
+      size,
+      first,
+      count,
+      thumb: w ? [w, h] : undefined,
+      folder: folder || title,
+    }),
+  );
 }
 
-export const catalog = data as unknown as Catalog;
+const shards = new Map<number, Promise<Details[]>>();
+
+/** The files of a resource, fetched with those of its neighbours in the index. */
+export async function loadDetails(resource: Resource): Promise<Details> {
+  const n = Math.floor(resource.position / summary.shard);
+  let shard = shards.get(n);
+  if (!shard) {
+    shard = fetch(`/archive/files/${n}.json`).then((response) => {
+      if (!response.ok) throw new Error(`files/${n}.json: ${response.status}`);
+      return response.json();
+    });
+    shards.set(n, shard);
+    shard.catch(() => shards.delete(n));
+  }
+  return (await shard)[resource.position % summary.shard];
+}
 
 const base =
-  `magnet:?xt=urn:btih:${catalog.infoHash}&dn=${encodeURIComponent(catalog.name)}` +
-  catalog.trackers.map((tracker) => `&tr=${encodeURIComponent(tracker)}`).join("");
+  `magnet:?xt=urn:btih:${summary.infoHash}&dn=${encodeURIComponent(summary.name)}` +
+  summary.trackers.map((tracker) => `&tr=${encodeURIComponent(tracker)}`).join("");
 
 /**
  * A magnet link to the archive's torrent. Given a range of file indices, it asks the client to select only those
@@ -51,5 +117,5 @@ export function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024)} KB`;
   if (bytes < 1024 ** 3) return `${(bytes / 1024 ** 2).toFixed(1)} MB`;
-  return `${(bytes / 1024 ** 3).toFixed(2)} GB`;
+  return `${(bytes / 1024 ** 3).toFixed(1)} GB`;
 }
