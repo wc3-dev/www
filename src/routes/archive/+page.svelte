@@ -112,7 +112,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Resource Archive · wc3.dev</title>
+  <title>Asset Archive · wc3.dev</title>
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
   <meta
     name="description"
@@ -126,7 +126,7 @@ onMount(() => {
       <a href="/" aria-label="wc3.dev home">
         <img src="/wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV" />
       </a>
-      <h1>Resource Archive</h1>
+      <h1>Asset Archive</h1>
       <p class="intro">
         {catalog.resources.length.toLocaleString("en")} Warcraft III models, textures and icons,
         {formatSize(catalog.size)} in all, shared as one torrent. A download opens a magnet link in
