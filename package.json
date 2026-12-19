@@ -15,6 +15,7 @@
     "preview:notes": "wrangler dev --config wrangler.notes.jsonc --port 5182",
     "dry-run": "wrangler deploy --dry-run",
     "textures": "node scripts/textures.mjs",
+    "archive": "node scripts/archive.mjs",
     "prepare": "svelte-kit sync || echo ''",
     "check": "biome check . && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && cd docs && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && cd ../notes && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "format": "biome check --write ."
