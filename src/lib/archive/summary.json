@@ -1,0 +1,26 @@
+{
+  "name": "wc3-archive",
+  "infoHash": "2de7b64a8b5f7a163eb05d35abef21549d8a0549",
+  "trackers": [
+    "udp://tracker.opentrackr.org:1337/announce",
+    "udp://open.stealth.si:80/announce",
+    "udp://tracker.torrent.eu.org:451/announce",
+    "udp://exodus.desync.com:6969/announce",
+    "udp://open.demonii.com:1337/announce"
+  ],
+  "files": 49469,
+  "size": 42334949195,
+  "resources": 21089,
+  "shard": 256,
+  "collections": {
+    "hub": 19659,
+    "vault": 1430
+  },
+  "categories": {
+    "Model": 20401,
+    "Texture": 330,
+    "Icon": 253,
+    "Map": 0,
+    "Other": 105
+  }
+}

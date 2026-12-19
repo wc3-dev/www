@@ -5,6 +5,9 @@ import { defineConfig } from "vite";
 
 // Every page is built ahead of time into build/, which the wc3-dev Worker serves as static files.
 export default defineConfig({
+  // The archive's previews are kept out of the site's files (see scripts/archive.mjs). The dev server may serve
+  // them from where they are written, for a VITE_ARCHIVE_THUMBS that points there.
+  server: { fs: { allow: [".archive"] } },
   plugins: [
     UnoCSS(),
     sveltekit({

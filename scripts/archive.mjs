@@ -1,18 +1,24 @@
-// Builds the resource archive from a folder of resources, one folder per resource:
+// Builds the asset archive from a folder of collections, each a folder of resources, each a folder of files:
 //
-//   static/archive/wc3-vault.torrent   the torrent of every file, to seed and to link
-//   static/archive/thumbs/<id>.webp    one preview per resource
-//   src/lib/archive/catalog.json       what the archive page lists, with each file's index in the torrent
+//   static/archive/<name>.torrent      the torrent of every file, to seed and to link
+//   static/archive/index.json          every resource, as the archive page lists it
+//   static/archive/files/<n>.json      the files of the resources, 256 resources to a file
+//   src/lib/archive/summary.json       the torrent and the totals, built into the page
+//   .archive/thumbs/<id>.webp          one preview per resource, for the R2 bucket
+//   .archive/thumbs.json               the list `wrangler r2 bulk put` takes
 //
-// Run with `npm run archive -- D:/wc3-vault`. The folder's name becomes the torrent's name, so seed it from its
-// parent. The results are committed, so a build never reads the folder. A page links one resource by adding the
-// indices of its files to the magnet link (BEP 53's `so`), which is why the catalog and the torrent are written
-// together: adding, removing or renaming a file changes the torrent, its info hash and every index.
+// Run with `npm run archive -- D:/wc3-archive`. The folder's name becomes the torrent's name, so seed it from its
+// parent. Everything under static/ and src/ is committed, so a build never reads the folder. The previews are not:
+// upload them with `npx wrangler r2 bulk put <bucket> -f .archive/thumbs.json --remote`.
+//
+// A page links one resource by adding the indices of its files to the magnet link (BEP 53's `so`), which is why the
+// lists and the torrent are written together: adding, removing or renaming a file changes the torrent, its info
+// hash and every index after it.
 
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, open, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, open, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { basename, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
@@ -22,12 +28,12 @@ const run = promisify(execFile);
 
 const root = resolve(process.argv[2] ?? "");
 if (!process.argv[2] || !existsSync(root)) {
-  console.error("usage: npm run archive -- <folder of resources>");
+  console.error("usage: npm run archive -- <folder of collections>");
   process.exit(1);
 }
 
 const name = basename(root);
-const pieceLength = 256 * 1024;
+const pieceLength = 512 * 1024;
 const trackers = [
   "udp://tracker.opentrackr.org:1337/announce",
   "udp://open.stealth.si:80/announce",
@@ -35,38 +41,50 @@ const trackers = [
   "udp://exodus.desync.com:6969/announce",
   "udp://open.demonii.com:1337/announce",
 ];
+const shard = 256;
 
-const staticOut = fileURLToPath(new URL("../static/archive/", import.meta.url));
-const thumbsOut = join(staticOut, "thumbs");
-const catalogOut = fileURLToPath(new URL("../src/lib/archive/catalog.json", import.meta.url));
+const path = (relative) => fileURLToPath(new URL(`../${relative}`, import.meta.url));
+const staticOut = path("static/archive/");
+const filesOut = path("static/archive/files/");
+const summaryOut = path("src/lib/archive/summary.json");
+const work = path(".archive/");
+const thumbsOut = join(work, "thumbs");
+const cacheFile = join(work, "cache.json");
 
-const images = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp"]);
+const images = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tga"]);
 const archives = new Set([".zip", ".rar", ".7z"]);
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+const ext = (file) => extname(file).toLowerCase();
 
 // Code unit order, the same on every machine, so that a rebuild of an unchanged folder gives the same torrent.
 const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+const sorted = async (dir) =>
+  (await readdir(dir, { withFileTypes: true })).sort((a, b) => byName(a.name, b.name));
 
 // ---- The folder ----
 
+const collections = [];
 const resources = [];
 let index = 0;
-for (const folder of (await readdir(root, { withFileTypes: true }))
-  .map((e) => e.name)
-  .sort(byName)) {
-  const dir = join(root, folder);
-  if (!(await stat(dir)).isDirectory())
-    throw new Error(`${folder}: a file outside a resource folder`);
-  const files = [];
-  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) =>
-    byName(a.name, b.name),
-  )) {
-    if (!entry.isFile())
-      throw new Error(`${folder}/${entry.name}: a folder inside a resource folder`);
-    const info = await stat(join(dir, entry.name));
-    files.push({ name: entry.name, size: info.size, modified: info.mtime, index: index++ });
+for (const collection of await sorted(root)) {
+  if (!collection.isDirectory()) throw new Error(`${collection.name}: a file outside a collection`);
+  collections.push(collection.name);
+  for (const folder of await sorted(join(root, collection.name))) {
+    const dir = join(root, collection.name, folder.name);
+    if (!folder.isDirectory()) {
+      console.warn(`left out, not in a resource folder: ${collection.name}/${folder.name}`);
+      continue;
+    }
+    const files = [];
+    for (const entry of await sorted(dir)) {
+      if (!entry.isFile())
+        throw new Error(`${dir}/${entry.name}: a folder inside a resource folder`);
+      const info = await stat(join(dir, entry.name));
+      files.push({ name: entry.name, size: info.size, modified: info.mtimeMs, index: index++ });
+    }
+    if (files.length)
+      resources.push({ collection: collection.name, folder: folder.name, dir, files });
   }
-  if (files.length) resources.push({ folder, files });
 }
 
 // ---- The torrent ----
@@ -91,6 +109,7 @@ async function hashPieces(paths) {
   const hashes = [];
   const piece = Buffer.alloc(pieceLength);
   let filled = 0;
+  let done = 0;
   for (const path of paths) {
     const file = await open(path);
     try {
@@ -106,19 +125,23 @@ async function hashPieces(paths) {
     } finally {
       await file.close();
     }
+    if (++done % 5000 === 0) console.log(`  ${done} of ${paths.length}`);
   }
   if (filled) hashes.push(createHash("sha1").update(piece.subarray(0, filled)).digest());
   return Buffer.concat(hashes);
 }
 
-const all = resources.flatMap((r) => r.files.map((f) => ({ ...f, folder: r.folder })));
-const newest = Math.max(...all.map((f) => f.modified.getTime()));
-console.log(`hashing ${all.length} files`);
+const all = resources.flatMap((r) => r.files.map((f) => ({ ...f, resource: r })));
+const size = all.reduce((sum, f) => sum + f.size, 0);
+console.log(`hashing ${all.length} files, ${(size / 1024 ** 3).toFixed(1)} GB`);
 const info = {
-  files: all.map((f) => ({ length: f.size, path: [f.folder, f.name] })),
+  files: all.map((f) => ({
+    length: f.size,
+    path: [f.resource.collection, f.resource.folder, f.name],
+  })),
   name,
   "piece length": pieceLength,
-  pieces: await hashPieces(all.map((f) => join(root, f.folder, f.name))),
+  pieces: await hashPieces(all.map((f) => join(f.resource.dir, f.name))),
 };
 const infoHash = createHash("sha1").update(bencode(info)).digest("hex");
 const torrent = bencode({
@@ -127,28 +150,36 @@ const torrent = bencode({
   comment: "https://wc3.dev/archive",
   "created by": "wc3.dev",
   // The newest file's date rather than today's, so that an unchanged folder gives the same file.
-  "creation date": Math.floor(newest / 1000),
+  "creation date": Math.floor(all.reduce((newest, f) => Math.max(newest, f.modified), 0) / 1000),
   info,
 });
 await mkdir(staticOut, { recursive: true });
+for (const old of await readdir(staticOut)) {
+  if (old.endsWith(".torrent")) await rm(join(staticOut, old));
+}
 await writeFile(join(staticOut, `${name}.torrent`), torrent);
 console.log(`${name}.torrent: ${infoHash}, ${torrent.length} bytes`);
 
 // ---- What each resource holds ----
 
 // The names of the files inside an archive, or none where 7-Zip is missing or cannot read it.
-async function list(path) {
+async function list(archive) {
   for (const command of ["7z", "C:/Program Files/7-Zip/7z.exe"]) {
     try {
-      const { stdout } = await run(command, ["l", "-slt", "-ba", "-sccUTF-8", "-p", "--", path], {
-        maxBuffer: 64 * 1024 * 1024,
-        windowsHide: true,
-      });
+      const { stdout } = await run(
+        command,
+        ["l", "-slt", "-ba", "-sccUTF-8", "-p", "--", archive],
+        {
+          maxBuffer: 64 * 1024 * 1024,
+          windowsHide: true,
+        },
+      );
       const names = [];
       for (const block of stdout.split(/\r?\n\r?\n/)) {
-        const path = /^Path = (.*)$/m.exec(block)?.[1];
-        if (path && !/^Attributes = D/m.test(block) && !/^Folder = \+/m.test(block))
-          names.push(path);
+        const inside = /^Path = (.*)$/m.exec(block)?.[1];
+        if (inside && !/^Attributes = D/m.test(block) && !/^Folder = \+/m.test(block)) {
+          names.push(inside);
+        }
       }
       return names;
     } catch (error) {
@@ -163,21 +194,22 @@ const isIcon = (file) => /^(dis)?(btn|pas|atc|att|upg|ssh|ssp)/i.test(basename(f
 function count(names) {
   const held = { models: 0, textures: 0, icons: 0, maps: 0, other: 0 };
   for (const file of names) {
-    const ext = extname(file).toLowerCase();
-    if (ext === ".mdx" || ext === ".mdl") held.models++;
-    else if (ext === ".blp" || ext === ".tga" || ext === ".dds")
+    const kind = ext(file);
+    if (kind === ".mdx" || kind === ".mdl") held.models++;
+    else if (kind === ".blp" || kind === ".tga" || kind === ".dds")
       held[isIcon(file) ? "icons" : "textures"]++;
-    else if (ext === ".w3x" || ext === ".w3m") held.maps++;
+    else if (kind === ".w3x" || kind === ".w3m") held.maps++;
     // Icons also come as plain pictures, to be converted by whoever uses them.
-    else if (images.has(ext)) held.icons += isIcon(file) ? 1 : 0;
+    else if (images.has(kind)) held.icons += isIcon(file) ? 1 : 0;
     else held.other++;
   }
   return held;
 }
 
+const categories = ["Model", "Texture", "Icon", "Map", "Other"];
 function category(held, title) {
   if (held.models) return "Model";
-  if (held.icons && held.icons >= held.textures) return "Icon";
+  if (held.icons && held.icons >= (held.textures ?? 0)) return "Icon";
   if (/\bicons?\b|^(dis)?btn/i.test(title)) return "Icon";
   if (held.textures) return "Texture";
   if (held.maps) return "Map";
@@ -194,27 +226,30 @@ function slug(text) {
     .replace(/^-|-$/g, "");
 }
 
-await rm(thumbsOut, { recursive: true, force: true });
-await mkdir(thumbsOut, { recursive: true });
-
 // The first picture that sharp can read, as the resource's preview. A GIF gives its first frame.
 async function thumbnail(resource, id) {
-  for (const file of resource.files.filter((f) => images.has(extname(f.name).toLowerCase()))) {
+  for (const file of resource.files.filter((f) => images.has(ext(f.name)))) {
     try {
-      const { width, height } = await sharp(join(root, resource.folder, file.name))
+      const { width, height } = await sharp(join(resource.dir, file.name))
         .rotate()
-        .resize(400, 400, { fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 72 })
+        .resize(360, 360, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 70 })
         .toFile(join(thumbsOut, `${id}.webp`));
       return [width, height];
     } catch {}
   }
 }
 
+// A file a Discord export saved is named after the message it came with, whose id holds the time it was posted.
+function posted(file) {
+  const id = /^hub-(\d{17,20})-/.exec(file)?.[1];
+  if (id) return Number((BigInt(id) >> 22n) + 1420070400000n);
+}
+
 const taken = new Set();
 let hidden = 0;
 function plan(resource) {
-  const own = resource.files.filter((f) => !images.has(extname(f.name).toLowerCase()));
+  const own = resource.files.filter((f) => !images.has(ext(f.name)));
   const named = !new RegExp(`^(${uuid}|\\$R.*)$`).test(resource.folder);
   // A folder with no name of its own and nothing but pictures has nothing to list. It stays in the torrent.
   if (!named && !own.length) {
@@ -237,33 +272,61 @@ function plan(resource) {
   return { resource, own, id, title };
 }
 
-async function describe({ resource, own, id, title }) {
-  const inside = [];
-  for (const file of own) {
-    if (archives.has(extname(file.name).toLowerCase())) {
-      inside.push(...(await list(join(root, resource.folder, file.name))));
-    } else inside.push(file.name);
-  }
-  // A resource of pictures alone is the pictures: a skin or an icon kept as a bitmap.
-  const held = count(inside);
-  if (!own.length) {
-    for (const file of resource.files) held[isIcon(file.name) ? "icons" : "textures"]++;
-  }
+// What reading the archives and drawing the preview gave the last time, kept while the files are the same.
+await mkdir(thumbsOut, { recursive: true });
+const cache = existsSync(cacheFile) ? JSON.parse(await readFile(cacheFile, "utf8")) : {};
+const kept = {};
 
+async function describe({ resource, own, id, title }) {
+  const key = `${resource.collection}/${resource.folder}`;
+  const signature = createHash("sha1")
+    .update(resource.files.map((f) => `${f.name}:${f.size}:${f.modified}`).join("|"))
+    .digest("hex");
+  let known = cache[key];
+  if (
+    known?.signature !== signature ||
+    known.id !== id ||
+    (known.thumb && !existsSync(join(thumbsOut, `${id}.webp`)))
+  ) {
+    const inside = [];
+    for (const file of own) {
+      if (archives.has(ext(file.name))) inside.push(...(await list(join(resource.dir, file.name))));
+      else inside.push(file.name);
+    }
+    const held = count(inside);
+    // A resource of bitmaps alone is the bitmaps: a skin or an icon. Other pictures alone are only pictures.
+    if (!own.length) {
+      for (const file of resource.files) {
+        if ([".bmp", ".tga"].includes(ext(file.name)))
+          held[isIcon(file.name) ? "icons" : "textures"]++;
+      }
+    }
+    known = {
+      signature,
+      id,
+      held: Object.fromEntries(Object.entries(held).filter(([, n]) => n)),
+      thumb: await thumbnail(resource, id),
+    };
+  }
+  kept[key] = known;
+
+  const dates = resource.files.map((f) => posted(f.name)).filter(Boolean);
+  const added = dates.length
+    ? Math.min(...dates)
+    : Math.max(...resource.files.map((f) => f.modified));
   return {
     id,
     title,
+    collection: resource.collection,
     // The folder to look for in the torrent, where it is not the title.
-    folder: resource.folder === title ? undefined : resource.folder,
-    category: category(held, title),
-    added: new Date(Math.max(...resource.files.map((f) => f.modified.getTime())))
-      .toISOString()
-      .slice(0, 10),
+    folder: resource.folder === title ? 0 : resource.folder,
+    category: category(known.held, title),
+    added: new Date(added).toISOString().slice(0, 10),
     size: resource.files.reduce((sum, f) => sum + f.size, 0),
     first: resource.files[0].index,
     files: resource.files.map((f) => [f.name, f.size]),
-    held: Object.fromEntries(Object.entries(held).filter(([, n]) => n)),
-    thumb: await thumbnail(resource, id),
+    held: known.held,
+    thumb: known.thumb,
   };
 }
 
@@ -277,20 +340,77 @@ await Promise.all(
     while (next < planned.length) {
       const at = next++;
       entries[at] = await describe(planned[at]);
+      if ((at + 1) % 2000 === 0) console.log(`  ${at + 1} of ${planned.length}`);
     }
   }),
 );
+await writeFile(cacheFile, JSON.stringify(kept));
 
-await mkdir(fileURLToPath(new URL("../src/lib/archive/", import.meta.url)), { recursive: true });
+// The previews of resources that are gone go too, and the rest are listed for the upload.
+const current = new Set(entries.filter((e) => e.thumb).map((e) => `${e.id}.webp`));
+for (const file of await readdir(thumbsOut)) {
+  if (!current.has(file)) await rm(join(thumbsOut, file));
+}
 await writeFile(
-  catalogOut,
-  `${JSON.stringify({
-    name,
-    infoHash,
-    trackers,
-    files: all.length,
-    size: all.reduce((sum, f) => sum + f.size, 0),
-    resources: entries,
-  })}\n`,
+  join(work, "thumbs.json"),
+  JSON.stringify(
+    [...current].map((file) => ({ key: `archive/thumbs/${file}`, file: join(thumbsOut, file) })),
+  ),
 );
-console.log(`${entries.length} resources listed, ${hidden} left unlisted`);
+
+// ---- The lists ----
+
+// One row per resource, in the order of the page's columns. The page turns them back into objects.
+await writeFile(
+  join(staticOut, "index.json"),
+  `${JSON.stringify(
+    entries.map((e) => [
+      e.id,
+      e.title,
+      collections.indexOf(e.collection),
+      categories.indexOf(e.category),
+      e.added,
+      e.size,
+      e.first,
+      e.files.length,
+      e.thumb ? e.thumb[0] : 0,
+      e.thumb ? e.thumb[1] : 0,
+      e.folder,
+    ]),
+  )}\n`,
+);
+
+await rm(filesOut, { recursive: true, force: true });
+await mkdir(filesOut, { recursive: true });
+for (let at = 0; at < entries.length; at += shard) {
+  await writeFile(
+    join(filesOut, `${at / shard}.json`),
+    `${JSON.stringify(entries.slice(at, at + shard).map((e) => ({ files: e.files, held: e.held })))}\n`,
+  );
+}
+
+const tally = (key, names) =>
+  Object.fromEntries(names.map((value) => [value, entries.filter((e) => e[key] === value).length]));
+await mkdir(path("src/lib/archive/"), { recursive: true });
+await writeFile(
+  summaryOut,
+  `${JSON.stringify(
+    {
+      name,
+      infoHash,
+      trackers,
+      files: all.length,
+      size,
+      resources: entries.length,
+      // The index names a resource's collection and category by its place in these two.
+      shard,
+      collections: tally("collection", collections),
+      categories: tally("category", categories),
+    },
+    null,
+    2,
+  )}\n`,
+);
+console.log(
+  `${entries.length} resources listed, ${hidden} left unlisted, ${current.size} previews in ${thumbsOut}`,
+);
