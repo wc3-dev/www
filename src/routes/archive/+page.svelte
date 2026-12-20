@@ -19,9 +19,18 @@ import {
   type Resource,
   thumbs,
 } from "#lib/archive/catalog.ts";
+import {
+  countSeeds,
+  type Health,
+  health,
+  healthNames,
+  healths,
+  loadSwarm,
+  type Swarm,
+} from "#lib/archive/swarm.ts";
 
 const pageSize = 60;
-const sorts = { name: "Name", added: "Newest", size: "Largest" };
+const sorts = { name: "Name", added: "Newest", size: "Largest", seeds: "Most seeds" };
 const total = archive.resources.toLocaleString("en");
 const listed = categories.filter((name) => archive.categories[name]);
 const label = (collection: string) => collection[0].toUpperCase() + collection.slice(1);
@@ -31,9 +40,15 @@ const label = (collection: string) => collection[0].toUpperCase() + collection.s
 let resources = $state.raw<Resource[]>();
 let failed = $state(false);
 
+// Who is sharing the torrent, asked for apart from the index: a new check of the peers can take some seconds.
+let swarm = $state.raw<Swarm>();
+let swarmFailed = $state(false);
+let now = $state(Date.now());
+
 let query = $state("");
 let category = $state<Category | "All">("All");
 let collection = $state("All");
+let seeding = $state<Health | "All">("All");
 let sort = $state<keyof typeof sorts>("name");
 let shown = $state(pageSize);
 
@@ -43,23 +58,36 @@ let dialog = $state<HTMLDialogElement>();
 // The previews that did not load, shown as resources without one.
 const broken = new SvelteSet<string>();
 
+let seeds = $derived(resources && swarm && countSeeds(resources, swarm));
+let healthCounts = $derived.by(() => {
+  const counts: Record<Health, number> = { healthy: 0, vulnerable: 0, critical: 0, seedless: 0 };
+  for (const n of seeds ?? []) counts[health(n)]++;
+  return counts;
+});
+
 let found = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (resources ?? []).filter(
     (resource) =>
       (category === "All" || resource.category === category) &&
       (collection === "All" || resource.collection === collection) &&
+      (seeding === "All" || !seeds || health(seeds[resource.position]) === seeding) &&
       words.every((word) => resource.key.includes(word)),
   );
   if (sort === "added")
     matches.sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
   if (sort === "size") matches.sort((a, b) => b.size - a.size);
+  if (sort === "seeds" && seeds) {
+    const counts = seeds;
+    matches.sort((a, b) => counts[b.position] - counts[a.position]);
+  }
   return matches;
 });
+let foundSize = $derived(found.reduce((sum, resource) => sum + resource.size, 0));
 
 // A changed search starts from the first page again.
 $effect(() => {
-  void [query, category, collection, sort];
+  void [query, category, collection, seeding, sort];
   shown = pageSize;
 });
 
@@ -75,6 +103,20 @@ function holds(held: Details["held"]): string {
     .map(([kind, n]) => `${n} ${names[kind as keyof typeof names]}${n === 1 ? "" : "s"}`)
     .join(", ");
 }
+
+const plural = (n: number, noun: string) =>
+  `${n.toLocaleString("en")} ${noun}${n === 1 ? "" : "s"}`;
+
+function ago(time: string): string {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(time)) / 60000));
+  if (minutes < 1) return "Just now";
+  return minutes < 60
+    ? `${plural(minutes, "minute")} ago`
+    : `${plural(Math.floor(minutes / 60), "hour")} ago`;
+}
+
+const clock = (time: string, timeZone?: string) =>
+  new Date(time).toLocaleTimeString(timeZone && "en-GB", { timeZone });
 
 function date(day: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en", {
@@ -127,6 +169,22 @@ onMount(async () => {
     return;
   }
   follow();
+});
+
+onMount(() => {
+  loadSwarm().then(
+    (loaded) => {
+      now = Date.now();
+      swarm = loaded;
+    },
+    () => {
+      swarmFailed = true;
+    },
+  );
+  const timer = setInterval(() => {
+    now = Date.now();
+  }, 30000);
+  return () => clearInterval(timer);
 });
 
 // Shows the next page of results once the end of the list is near. The button it is put on still works by hand.
@@ -213,6 +271,21 @@ function follow() {
         </fieldset>
       {/if}
 
+      {#if seeds}
+        <fieldset>
+          <legend>Seeding</legend>
+          {#each ["All", ...healths] as const as name}
+            <label>
+              <input type="radio" name="seeding" value={name} bind:group={seeding} />
+              <span>{name === "All" ? name : healthNames[name][0]}</span>
+              <small>
+                {(name === "All" ? archive.resources : healthCounts[name]).toLocaleString("en")}
+              </small>
+            </label>
+          {/each}
+        </fieldset>
+      {/if}
+
       <details class="about">
         <summary>How to download</summary>
         <p>
@@ -236,6 +309,80 @@ function follow() {
         </p>
       </div>
 
+      <details class="network" open>
+        <summary><h2>Network summary</h2></summary>
+        <div class="panels">
+          <section>
+            <h3>Catalog</h3>
+            <dl>
+              <div><dt>Total assets</dt><dd>{total}</dd></div>
+              <div><dt>Total size</dt><dd>{formatSize(archive.size)}</dd></div>
+              <div>
+                <dt>Matching assets</dt>
+                <dd>{resources ? found.length.toLocaleString("en") : "–"}</dd>
+              </div>
+              <div><dt>Matching size</dt><dd>{resources ? formatSize(foundSize) : "–"}</dd></div>
+            </dl>
+          </section>
+          <section>
+            <h3>Swarm</h3>
+            <dl>
+              <div><dt>Seeds</dt><dd>{swarm?.seeds.toLocaleString("en") ?? "–"}</dd></div>
+              <div><dt>Leechers</dt><dd>{swarm?.leechers.toLocaleString("en") ?? "–"}</dd></div>
+              <div>
+                <dt>Total peers</dt>
+                <dd>{swarm ? (swarm.seeds + swarm.leechers).toLocaleString("en") : "–"}</dd>
+              </div>
+              <div>
+                <dt>Ratio</dt>
+                <dd>
+                  {#if !swarm || (!swarm.seeds && !swarm.leechers)}
+                    –
+                  {:else}
+                    {swarm.leechers ? (swarm.seeds / swarm.leechers).toFixed(2) : "∞"}
+                  {/if}
+                </dd>
+              </div>
+            </dl>
+          </section>
+          <section>
+            <h3>Asset health</h3>
+            <dl>
+              {#each healths as name}
+                <div>
+                  <dt>{healthNames[name][0]} <small>{healthNames[name][1]}</small></dt>
+                  <dd class={name}>{seeds ? healthCounts[name].toLocaleString("en") : "–"}</dd>
+                </div>
+              {/each}
+            </dl>
+          </section>
+          <section>
+            <h3>Last check</h3>
+            <dl>
+              <div><dt>UTC</dt><dd>{swarm ? clock(swarm.checked, "UTC") : "–"}</dd></div>
+              <div><dt>Your time</dt><dd>{swarm ? clock(swarm.checked) : "–"}</dd></div>
+              <div>
+                <dt>Peers that answered</dt>
+                <dd>
+                  {swarm
+                    ? `${swarm.reached} of ${Math.max(swarm.reached, swarm.seeds + swarm.leechers)}`
+                    : "–"}
+                </dd>
+              </div>
+            </dl>
+            <p aria-live="polite">
+              {#if swarm}
+                {ago(swarm.checked)}
+              {:else if swarmFailed}
+                The check did not work. Reload the page to try again.
+              {:else}
+                Checking who is sharing
+              {/if}
+            </p>
+          </section>
+        </div>
+      </details>
+
       <div class="toolbar">
         <p class="count" aria-live="polite">
           {#if resources}
@@ -251,7 +398,7 @@ function follow() {
           Sort
           <select bind:value={sort}>
             {#each Object.entries(sorts) as [value, text]}
-              <option {value}>{text}</option>
+              <option {value} disabled={value === "seeds" && !seeds}>{text}</option>
             {/each}
           </select>
         </label>
@@ -279,6 +426,10 @@ function follow() {
                 <span>{resource.category}</span>
                 <span>{formatSize(resource.size)}</span>
               </span>
+              {#if seeds}
+                {@const n = seeds[resource.position]}
+                <span class="seeds {health(n)}">{plural(n, "seed")}</span>
+              {/if}
             </button>
           </li>
         {/each}
@@ -332,6 +483,13 @@ function follow() {
         <div><dt>Size</dt><dd>{formatSize(open.size)}</dd></div>
         <div><dt>Added</dt><dd>{date(open.added)}</dd></div>
         <div><dt>Collection</dt><dd>{label(open.collection)}</dd></div>
+        {#if seeds}
+          {@const n = seeds[open.position]}
+          <div>
+            <dt>Seeds</dt>
+            <dd class={health(n)}>{n.toLocaleString("en")} · {healthNames[health(n)][0]}</dd>
+          </div>
+        {/if}
         {#if details && holds(details.held)}
           <div class="wide"><dt>Holds</dt><dd>{holds(details.held)}</dd></div>
         {/if}
@@ -392,6 +550,9 @@ function follow() {
     --muted: #beb1a1;
     --gold: #f3cb79;
     --ember: #341f19;
+    --green: #9ccc78;
+    --orange: #f0a35e;
+    --red: #f08a7c;
     --header-height: 65px;
     display: flex;
     flex-direction: column;
@@ -619,6 +780,96 @@ function follow() {
     background: #f7d892;
   }
 
+  .network {
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .network summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  .network h2 {
+    display: inline;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+
+  .panels section {
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--surface);
+  }
+
+  .panels h3 {
+    margin: 0 0 0.55rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--gold);
+    font-size: 0.875rem;
+    font-weight: 650;
+  }
+
+  .panels dl {
+    display: block;
+  }
+
+  .panels dl div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.15rem;
+  }
+
+  .panels dt {
+    font-size: inherit;
+  }
+
+  .panels dt small {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0.75;
+  }
+
+  .panels dd {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .panels p {
+    margin: 0.35rem 0 0;
+    color: var(--muted);
+    font-size: 0.825rem;
+  }
+
+  .healthy {
+    color: var(--green);
+  }
+
+  .vulnerable {
+    color: var(--gold);
+  }
+
+  .critical {
+    color: var(--orange);
+  }
+
+  .seedless {
+    color: var(--red);
+  }
+
   .toolbar {
     display: flex;
     align-items: center;
@@ -704,6 +955,11 @@ function follow() {
     margin-top: auto;
     padding: 0.45rem 0.7rem 0.6rem;
     color: var(--muted);
+    font-size: 0.775rem;
+  }
+
+  .card .seeds {
+    padding: 0 0.7rem 0.6rem;
     font-size: 0.775rem;
   }
 

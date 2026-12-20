@@ -1,9 +1,12 @@
 {
   "name": "wc3-dev",
   "compatibility_date": "2026-10-19",
+  "main": "./worker/index.ts",
   "previews": {},
   "assets": {
     "directory": "./build",
+    "binding": "ASSETS",
+    "run_worker_first": ["/archive/swarm.json"],
     "not_found_handling": "404-page"
   }
 }

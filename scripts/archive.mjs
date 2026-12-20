@@ -247,13 +247,17 @@ function posted(file) {
 }
 
 const taken = new Set();
-let hidden = 0;
+// The unlisted resources' first files and sizes, for the page to reckon where in the torrent the listed ones are.
+const gaps = [];
 function plan(resource) {
   const own = resource.files.filter((f) => !images.has(ext(f.name)));
   const named = !new RegExp(`^(${uuid}|\\$R.*)$`).test(resource.folder);
   // A folder with no name of its own and nothing but pictures has nothing to list. It stays in the torrent.
   if (!named && !own.length) {
-    hidden++;
+    gaps.push({
+      first: resource.files[0].index,
+      size: resource.files.reduce((sum, f) => sum + f.size, 0),
+    });
     return;
   }
   const suffix = new RegExp(` \\[(${uuid})\\]$`).exec(resource.folder);
@@ -401,7 +405,9 @@ await writeFile(
       trackers,
       files: all.length,
       size,
+      pieceLength,
       resources: entries.length,
+      gaps,
       // The index names a resource's collection and category by its place in these two.
       shard,
       collections: tally("collection", collections),
@@ -412,5 +418,5 @@ await writeFile(
   )}\n`,
 );
 console.log(
-  `${entries.length} resources listed, ${hidden} left unlisted, ${current.size} previews in ${thumbsOut}`,
+  `${entries.length} resources listed, ${gaps.length} left unlisted, ${current.size} previews in ${thumbsOut}`,
 );

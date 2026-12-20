@@ -10,7 +10,22 @@
   ],
   "files": 49469,
   "size": 42334949195,
+  "pieceLength": 524288,
   "resources": 21089,
+  "gaps": [
+    {
+      "first": 45917,
+      "size": 609008
+    },
+    {
+      "first": 45922,
+      "size": 1567588
+    },
+    {
+      "first": 49406,
+      "size": 226948
+    }
+  ],
   "shard": 256,
   "collections": {
     "hub": 19659,

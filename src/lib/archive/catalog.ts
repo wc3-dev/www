@@ -32,6 +32,8 @@ export interface Resource {
   size: number;
   /** The index in the torrent of its first file. The rest follow it. */
   first: number;
+  /** Where in the torrent its first file starts, in bytes. */
+  start: number;
   /** How many files it has. */
   count: number;
   /** The size of its preview, if it has one. */
@@ -65,21 +67,30 @@ export async function loadIndex(): Promise<Resource[]> {
   const response = await fetch("/archive/index.json");
   if (!response.ok) throw new Error(`index.json: ${response.status}`);
   const rows: Row[] = await response.json();
+  // The rows are in the torrent's order, so each starts where the one before ended, past any unlisted files.
+  const gaps = [...summary.gaps];
+  let end = 0;
   return rows.map(
-    ([id, title, collection, category, added, size, first, count, w, h, folder], i) => ({
-      position: i,
-      id,
-      title,
-      key: title.toLowerCase(),
-      collection: collections[collection],
-      category: categories[category],
-      added,
-      size,
-      first,
-      count,
-      thumb: w ? [w, h] : undefined,
-      folder: folder || title,
-    }),
+    ([id, title, collection, category, added, size, first, count, w, h, folder], i) => {
+      while (gaps.length && gaps[0].first < first) end += gaps.shift()?.size ?? 0;
+      const start = end;
+      end += size;
+      return {
+        position: i,
+        id,
+        title,
+        key: title.toLowerCase(),
+        collection: collections[collection],
+        category: categories[category],
+        added,
+        size,
+        first,
+        start,
+        count,
+        thumb: w ? [w, h] : undefined,
+        folder: folder || title,
+      };
+    },
   );
 }
 
