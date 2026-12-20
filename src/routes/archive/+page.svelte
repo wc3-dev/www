@@ -202,15 +202,15 @@ function follow() {
       {/if}
 
       <details class="about">
-        <summary>How downloads work</summary>
+        <summary>How to download</summary>
         <p>
           The whole archive is one torrent. A download opens a magnet link in your torrent client
           with only that resource's files selected.
         </p>
         <p>
-          The selection needs a client that reads it from the magnet link, such as qBittorrent 5.3
-          or later. Other clients offer the whole archive: untick everything but the resource's
-          folder.
+          The selection needs a client that reads it from the magnet link, such as
+          <a href="https://www.qbittorrent.org/">qBittorrent</a> 5.3 or later. Other clients offer the
+          whole archive: untick everything but the resource's folder.
         </p>
       </details>
     </aside>
@@ -220,8 +220,8 @@ function follow() {
         <div>
           <h1>Asset Archive</h1>
           <p>
-            {total} Warcraft III models, textures and icons, {formatSize(archive.size)} in all, shared
-            as one torrent.
+            {total} Warcraft III models, textures and icons. Download them with
+            <a href="https://www.qbittorrent.org/">qBittorrent</a>.
           </p>
         </div>
         <div class="actions">
@@ -861,12 +861,14 @@ function follow() {
     font-variant-numeric: tabular-nums;
   }
 
-  td a {
+  td a,
+  p a {
     color: var(--gold);
     text-decoration: none;
   }
 
-  td a:hover {
+  td a:hover,
+  p a:hover {
     text-decoration: underline;
   }
 
