@@ -32,7 +32,8 @@ export function health(seeds: number): Health {
 }
 
 export async function loadSwarm(): Promise<Swarm> {
-  const response = await fetch("/archive/swarm.json");
+  // Cloudflare tells browsers to keep it for hours, so the browser's own copy is passed over.
+  const response = await fetch("/archive/swarm.json", { cache: "no-cache" });
   if (!response.ok) throw new Error(`swarm.json: ${response.status}`);
   const swarm: Swarm = await response.json();
   // An answer kept from before the torrent changed says nothing of this one's pieces.
