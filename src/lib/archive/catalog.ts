@@ -23,7 +23,10 @@ export interface Resource {
   position: number;
   id: string;
   title: string;
-  /** The title in lower case, for searching. */
+  /** Who made it, where that is known. */
+  author?: string;
+  tags: string[];
+  /** The title, the author and the tags in lower case, for searching. */
   key: string;
   collection: string;
   category: Category;
@@ -47,6 +50,10 @@ export interface Details {
   files: [name: string, size: number][];
   /** What its files and archives hold, counted by kind. */
   held: Partial<Record<"models" | "textures" | "icons" | "maps" | "other", number>>;
+  /** Who made it, with a link to them where there is one. */
+  authors?: { name: string; url?: string }[];
+  /** What it was posted with, as plain text. */
+  description?: string;
 }
 
 type Row = [
@@ -61,6 +68,8 @@ type Row = [
   thumbWidth: number,
   thumbHeight: number,
   folder: string | 0,
+  author?: string | 0,
+  tags?: string[],
 ];
 
 export async function loadIndex(): Promise<Resource[]> {
@@ -71,7 +80,10 @@ export async function loadIndex(): Promise<Resource[]> {
   const gaps = [...summary.gaps];
   let end = 0;
   return rows.map(
-    ([id, title, collection, category, added, size, first, count, w, h, folder], i) => {
+    (
+      [id, title, collection, category, added, size, first, count, w, h, folder, author, tags = []],
+      i,
+    ) => {
       while (gaps.length && gaps[0].first < first) end += gaps.shift()?.size ?? 0;
       const start = end;
       end += size;
@@ -79,7 +91,9 @@ export async function loadIndex(): Promise<Resource[]> {
         position: i,
         id,
         title,
-        key: title.toLowerCase(),
+        author: author || undefined,
+        tags,
+        key: [title, author || "", ...tags].join("\n").toLowerCase(),
         collection: collections[collection],
         category: categories[category],
         added,

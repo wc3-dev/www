@@ -11,6 +11,9 @@
 // parent. Everything under static/ and src/ is committed, so a build never reads the folder. The previews are not:
 // upload them with `npx wrangler r2 bulk put <bucket> -f .archive/thumbs.json --remote`.
 //
+// scripts/archive-metadata.json, written by archive-metadata.mjs, gives some resources their names, authors,
+// descriptions, tags and dates. It does not change the torrent.
+//
 // A page links one resource by adding the indices of its files to the magnet link (BEP 53's `so`), which is why the
 // lists and the torrent are written together: adding, removing or renaming a file changes the torrent, its info
 // hash and every index after it.
@@ -48,6 +51,7 @@ const staticOut = path("static/archive/");
 const filesOut = path("static/archive/files/");
 const summaryOut = path("src/lib/archive/summary.json");
 const work = path(".archive/");
+const metadata = JSON.parse(await readFile(path("scripts/archive-metadata.json"), "utf8"));
 const thumbsOut = join(work, "thumbs");
 const cacheFile = join(work, "cache.json");
 
@@ -314,23 +318,28 @@ async function describe({ resource, own, id, title }) {
   }
   kept[key] = known;
 
+  const about = metadata[key] ?? {};
+  const name = about.title ?? title;
   const dates = resource.files.map((f) => posted(f.name)).filter(Boolean);
   const added = dates.length
     ? Math.min(...dates)
     : Math.max(...resource.files.map((f) => f.modified));
   return {
     id,
-    title,
+    title: name,
     collection: resource.collection,
     // The folder to look for in the torrent, where it is not the title.
-    folder: resource.folder === title ? 0 : resource.folder,
+    folder: resource.folder === name ? 0 : resource.folder,
     category: category(known.held, title),
-    added: new Date(added).toISOString().slice(0, 10),
+    added: about.added ?? new Date(added).toISOString().slice(0, 10),
     size: resource.files.reduce((sum, f) => sum + f.size, 0),
     first: resource.files[0].index,
     files: resource.files.map((f) => [f.name, f.size]),
     held: known.held,
     thumb: known.thumb,
+    authors: about.authors?.length ? about.authors : undefined,
+    description: about.description,
+    tags: about.tags ?? [],
   };
 }
 
@@ -364,7 +373,8 @@ await writeFile(
 
 // ---- The lists ----
 
-// One row per resource, in the order of the page's columns. The page turns them back into objects.
+// One row per resource, in the order of the page's columns. The page turns them back into objects. The last two, the
+// authors and the tags, are left out where there are none.
 await writeFile(
   join(staticOut, "index.json"),
   `${JSON.stringify(
@@ -380,6 +390,9 @@ await writeFile(
       e.thumb ? e.thumb[0] : 0,
       e.thumb ? e.thumb[1] : 0,
       e.folder,
+      ...(e.authors || e.tags.length
+        ? [e.authors?.map(({ name }) => name).join(", ") ?? 0, e.tags]
+        : []),
     ]),
   )}\n`,
 );
@@ -389,7 +402,11 @@ await mkdir(filesOut, { recursive: true });
 for (let at = 0; at < entries.length; at += shard) {
   await writeFile(
     join(filesOut, `${at / shard}.json`),
-    `${JSON.stringify(entries.slice(at, at + shard).map((e) => ({ files: e.files, held: e.held })))}\n`,
+    `${JSON.stringify(
+      entries
+        .slice(at, at + shard)
+        .map(({ files, held, authors, description }) => ({ files, held, authors, description })),
+    )}\n`,
   );
 }
 
