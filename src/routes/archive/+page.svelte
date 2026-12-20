@@ -19,7 +19,9 @@ import {
   type Resource,
   thumbs,
 } from "#lib/archive/catalog.ts";
+import Shell from "#lib/archive/Shell.svelte";
 import {
+  countHealth,
   countSeeds,
   type Health,
   health,
@@ -42,8 +44,6 @@ let failed = $state(false);
 
 // Who is sharing the torrent, asked for apart from the index: a new check of the peers can take some seconds.
 let swarm = $state.raw<Swarm>();
-let swarmFailed = $state(false);
-let now = $state(Date.now());
 
 let query = $state("");
 let category = $state<Category | "All">("All");
@@ -59,11 +59,7 @@ let dialog = $state<HTMLDialogElement>();
 const broken = new SvelteSet<string>();
 
 let seeds = $derived(resources && swarm && countSeeds(resources, swarm));
-let healthCounts = $derived.by(() => {
-  const counts: Record<Health, number> = { healthy: 0, vulnerable: 0, critical: 0, seedless: 0 };
-  for (const n of seeds ?? []) counts[health(n)]++;
-  return counts;
-});
+let healthCounts = $derived(countHealth(seeds ?? []));
 
 let found = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -83,7 +79,6 @@ let found = $derived.by(() => {
   }
   return matches;
 });
-let foundSize = $derived(found.reduce((sum, resource) => sum + resource.size, 0));
 
 // A changed search starts from the first page again.
 $effect(() => {
@@ -106,17 +101,6 @@ function holds(held: Details["held"]): string {
 
 const plural = (n: number, noun: string) =>
   `${n.toLocaleString("en")} ${noun}${n === 1 ? "" : "s"}`;
-
-function ago(time: string): string {
-  const minutes = Math.max(0, Math.floor((now - Date.parse(time)) / 60000));
-  if (minutes < 1) return "Just now";
-  return minutes < 60
-    ? `${plural(minutes, "minute")} ago`
-    : `${plural(Math.floor(minutes / 60), "hour")} ago`;
-}
-
-const clock = (time: string, timeZone?: string) =>
-  new Date(time).toLocaleTimeString(timeZone && "en-GB", { timeZone });
 
 function date(day: string): string {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en", {
@@ -171,20 +155,14 @@ onMount(async () => {
   follow();
 });
 
+// Without an answer the page is the same but for the seeds.
 onMount(() => {
   loadSwarm().then(
     (loaded) => {
-      now = Date.now();
       swarm = loaded;
     },
-    () => {
-      swarmFailed = true;
-    },
+    () => {},
   );
-  const timer = setInterval(() => {
-    now = Date.now();
-  }, 30000);
-  return () => clearInterval(timer);
 });
 
 // Shows the next page of results once the end of the list is near. The button it is put on still works by hand.
@@ -216,27 +194,17 @@ function follow() {
   />
 </svelte:head>
 
-<div class="archive">
-  <header class="top">
-    <div class="top-inner">
-      <a class="brand" href="/">WC3<span>.DEV</span></a>
-      <nav class="sites" aria-label="wc3.dev sites">
-        <a href="https://docs.wc3.dev">Documentation</a>
-        <a href="https://notes.wc3.dev">Patch Notes</a>
-        <a href="/archive" aria-current="page">Asset Archive</a>
-      </nav>
-      <search>
-        <input
-          type="search"
-          placeholder="Search {total} resources"
-          aria-label="Search resources"
-          autocomplete="off"
-          spellcheck="false"
-          bind:value={query}
-        />
-      </search>
-    </div>
-  </header>
+<Shell current="page">
+  {#snippet search()}
+    <input
+      type="search"
+      placeholder="Search {total} resources"
+      aria-label="Search resources"
+      autocomplete="off"
+      spellcheck="false"
+      bind:value={query}
+    />
+  {/snippet}
 
   <div class="layout">
     <aside class="filters" aria-label="Filters">
@@ -306,82 +274,9 @@ function follow() {
         <p>
           {total} Warcraft III models, textures and icons. Download them with
           <a href="https://www.qbittorrent.org/">qBittorrent</a>.
+          <a href="/archive/network">See who is sharing them</a>.
         </p>
       </div>
-
-      <details class="network" open>
-        <summary><h2>Network summary</h2></summary>
-        <div class="panels">
-          <section>
-            <h3>Catalog</h3>
-            <dl>
-              <div><dt>Total assets</dt><dd>{total}</dd></div>
-              <div><dt>Total size</dt><dd>{formatSize(archive.size)}</dd></div>
-              <div>
-                <dt>Matching assets</dt>
-                <dd>{resources ? found.length.toLocaleString("en") : "–"}</dd>
-              </div>
-              <div><dt>Matching size</dt><dd>{resources ? formatSize(foundSize) : "–"}</dd></div>
-            </dl>
-          </section>
-          <section>
-            <h3>Swarm</h3>
-            <dl>
-              <div><dt>Seeds</dt><dd>{swarm?.seeds.toLocaleString("en") ?? "–"}</dd></div>
-              <div><dt>Leechers</dt><dd>{swarm?.leechers.toLocaleString("en") ?? "–"}</dd></div>
-              <div>
-                <dt>Total peers</dt>
-                <dd>{swarm ? (swarm.seeds + swarm.leechers).toLocaleString("en") : "–"}</dd>
-              </div>
-              <div>
-                <dt>Ratio</dt>
-                <dd>
-                  {#if !swarm || (!swarm.seeds && !swarm.leechers)}
-                    –
-                  {:else}
-                    {swarm.leechers ? (swarm.seeds / swarm.leechers).toFixed(2) : "∞"}
-                  {/if}
-                </dd>
-              </div>
-            </dl>
-          </section>
-          <section>
-            <h3>Asset health</h3>
-            <dl>
-              {#each healths as name}
-                <div>
-                  <dt>{healthNames[name][0]} <small>{healthNames[name][1]}</small></dt>
-                  <dd class={name}>{seeds ? healthCounts[name].toLocaleString("en") : "–"}</dd>
-                </div>
-              {/each}
-            </dl>
-          </section>
-          <section>
-            <h3>Last check</h3>
-            <dl>
-              <div><dt>UTC</dt><dd>{swarm ? clock(swarm.checked, "UTC") : "–"}</dd></div>
-              <div><dt>Your time</dt><dd>{swarm ? clock(swarm.checked) : "–"}</dd></div>
-              <div>
-                <dt>Peers that answered</dt>
-                <dd>
-                  {swarm
-                    ? `${swarm.reached} of ${Math.max(swarm.reached, swarm.seeds + swarm.leechers)}`
-                    : "–"}
-                </dd>
-              </div>
-            </dl>
-            <p aria-live="polite">
-              {#if swarm}
-                {ago(swarm.checked)}
-              {:else if swarmFailed}
-                The check did not work. Reload the page to try again.
-              {:else}
-                Checking who is sharing
-              {/if}
-            </p>
-          </section>
-        </div>
-      </details>
 
       <div class="toolbar">
         <p class="count" aria-live="polite">
@@ -449,8 +344,6 @@ function follow() {
       {/if}
     </main>
   </div>
-
-  <footer class="foot">Not affiliated with Blizzard Entertainment</footer>
 
   <dialog
     bind:this={dialog}
@@ -528,101 +421,9 @@ function follow() {
       {/if}
     {/if}
   </dialog>
-</div>
+</Shell>
 
 <style>
-  /* The docs site's colours and type, in place of the landing page's game interface. */
-  :global(html:has(.archive)) {
-    background: #171513;
-    font-family: system-ui, "Segoe UI", sans-serif;
-  }
-
-  :global(html:has(.archive) body) {
-    background: none;
-  }
-
-  .archive {
-    --canvas: #171513;
-    --surface: #201d19;
-    --sunken: #100e0d;
-    --line: #423a31;
-    --text: #eee8df;
-    --muted: #beb1a1;
-    --gold: #f3cb79;
-    --ember: #341f19;
-    --green: #9ccc78;
-    --orange: #f0a35e;
-    --red: #f08a7c;
-    --header-height: 65px;
-    display: flex;
-    flex-direction: column;
-    min-height: 100dvh;
-    color: var(--text);
-    line-height: 1.5;
-  }
-
-  .archive :focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 3px;
-  }
-
-  .top {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    border-bottom: 1px solid var(--line);
-    background: var(--sunken);
-  }
-
-  .top-inner {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 22rem);
-    align-items: center;
-    gap: clamp(1rem, 3vw, 3rem);
-    width: min(100% - 3rem, 90rem);
-    min-height: var(--header-height);
-    margin: auto;
-  }
-
-  .brand {
-    color: var(--text);
-    font-size: 1.2rem;
-    font-weight: 850;
-    letter-spacing: -0.045em;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .brand span {
-    color: var(--gold);
-  }
-
-  .sites {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem;
-    font-size: 0.865rem;
-  }
-
-  .sites a {
-    padding: 0.45rem 0.7rem;
-    border-radius: 0.35rem;
-    color: var(--muted);
-    text-decoration: none;
-  }
-
-  .sites a:hover {
-    background: var(--surface);
-    color: var(--text);
-  }
-
-  .sites [aria-current] {
-    background: var(--ember);
-    color: var(--gold);
-  }
-
-  input[type="search"],
   select {
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--line);
@@ -631,14 +432,6 @@ function follow() {
     color: var(--text);
     font: inherit;
     font-size: 0.875rem;
-  }
-
-  input[type="search"] {
-    width: 100%;
-  }
-
-  input::placeholder {
-    color: var(--muted);
   }
 
   .layout {
@@ -780,80 +573,6 @@ function follow() {
     background: #f7d892;
   }
 
-  .network {
-    padding-block: 1.1rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .network summary {
-    width: fit-content;
-    cursor: pointer;
-  }
-
-  .network h2 {
-    display: inline;
-    margin: 0;
-    font-size: 1rem;
-    font-weight: 650;
-  }
-
-  .panels {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14.5rem), 1fr));
-    gap: 0.75rem;
-    margin-top: 0.85rem;
-  }
-
-  .panels section {
-    padding: 0.85rem 1rem;
-    border: 1px solid var(--line);
-    border-radius: 0.5rem;
-    background: var(--surface);
-  }
-
-  .panels h3 {
-    margin: 0 0 0.55rem;
-    padding-bottom: 0.45rem;
-    border-bottom: 1px solid var(--line);
-    color: var(--gold);
-    font-size: 0.875rem;
-    font-weight: 650;
-  }
-
-  .panels dl {
-    display: block;
-  }
-
-  .panels dl div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding-block: 0.15rem;
-  }
-
-  .panels dt {
-    font-size: inherit;
-  }
-
-  .panels dt small {
-    font-size: 0.75rem;
-    white-space: nowrap;
-    opacity: 0.75;
-  }
-
-  .panels dd {
-    font-weight: 650;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .panels p {
-    margin: 0.35rem 0 0;
-    color: var(--muted);
-    font-size: 0.825rem;
-  }
-
   .healthy {
     color: var(--green);
   }
@@ -972,14 +691,6 @@ function follow() {
 
   .empty {
     padding-block: 2.5rem;
-  }
-
-  .foot {
-    padding: 1.25rem;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.8rem;
-    text-align: center;
   }
 
   dialog {
@@ -1127,29 +838,13 @@ function follow() {
   }
 
   @media (max-width: 52rem) {
-    .top,
-    .filters {
-      position: static;
-    }
-
-    .top-inner {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 0.45rem 1rem;
-      width: calc(100% - 2rem);
-      padding-block: 0.8rem;
-    }
-
-    .sites {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-
     .layout {
       grid-template-columns: minmax(0, 1fr);
       width: 100%;
     }
 
     .filters {
+      position: static;
       max-height: none;
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--line);

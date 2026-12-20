@@ -60,3 +60,10 @@ export function countSeeds(resources: Resource[], swarm: Swarm): Uint16Array {
   }
   return seeds;
 }
+
+/** How many resources there are of each health. */
+export function countHealth(seeds: Iterable<number>): Record<Health, number> {
+  const counts: Record<Health, number> = { healthy: 0, vulnerable: 0, critical: 0, seedless: 0 };
+  for (const n of seeds) counts[health(n)]++;
+  return counts;
+}
