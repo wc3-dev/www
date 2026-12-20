@@ -75,7 +75,7 @@ $effect(() => {
         {#each projects as project}
           <a href={docs + project.href} aria-current={project.href === home ? "true" : undefined}>{project.title}</a>
         {/each}
-        <a href={notes ? "/" : "https://notes.wc3.dev/"} aria-current={notes ? "true" : undefined}>Patch Notes</a>
+        {#if notes}<a href="/" aria-current="true">Patch Notes</a>{/if}
       </nav>
       <Search label={notes ? "Search patch notes" : "Search documentation"} />
     </div>

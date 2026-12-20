@@ -12,7 +12,7 @@
     "build:notes": "cd notes && vite build",
     "preview": "wrangler dev",
     "preview:docs": "wrangler dev --config wrangler.docs.jsonc --port 5181",
-    "preview:notes": "wrangler dev --config wrangler.notes.jsonc --port 5182",
+    "preview:notes": "wrangler dev --config wrangler.notes.jsonc --assets ./notes/build --port 5182",
     "dry-run": "wrangler deploy --dry-run",
     "textures": "node scripts/textures.mjs",
     "archive": "node scripts/archive.mjs",

@@ -18,7 +18,6 @@ let { current, search, children }: Props = $props();
       <a class="brand" href="/">WC3<span>.DEV</span></a>
       <nav class="sites" aria-label="wc3.dev sites">
         <a href="https://docs.wc3.dev">Documentation</a>
-        <a href="https://notes.wc3.dev">Patch Notes</a>
         <a href="/archive" aria-current={current}>Asset Archive</a>
       </nav>
       {#if search}

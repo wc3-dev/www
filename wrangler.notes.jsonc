@@ -1,10 +1,14 @@
 {
   "name": "wc3-notes",
   "compatibility_date": "2026-10-19",
+  // The patch notes are not public for now, on their domain or on workers.dev, so a deploy gives only a 404 page.
+  // Point the assets at ./notes/build to publish them again.
+  "workers_dev": false,
+  "preview_urls": false,
   "previews": {},
   "routes": [{ "pattern": "notes.wc3.dev", "custom_domain": true }],
   "assets": {
-    "directory": "./notes/build",
+    "directory": "./notes/offline",
     "not_found_handling": "404-page"
   }
 }
