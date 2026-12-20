@@ -42,7 +42,7 @@ const label = (collection: string) => collection[0].toUpperCase() + collection.s
 let resources = $state.raw<Resource[]>();
 let failed = $state(false);
 
-// Who is sharing the torrent, asked for apart from the index: a new check of the peers can take some seconds.
+// The torrent's swarm, asked for apart from the index: a new check of the peers can take some seconds.
 let swarm = $state.raw<Swarm>();
 
 let query = $state("");
@@ -194,18 +194,7 @@ function follow() {
   />
 </svelte:head>
 
-<Shell current="page">
-  {#snippet search()}
-    <input
-      type="search"
-      placeholder="Search {total} resources"
-      aria-label="Search resources"
-      autocomplete="off"
-      spellcheck="false"
-      bind:value={query}
-    />
-  {/snippet}
-
+<Shell current="archive">
   <div class="layout">
     <aside class="filters" aria-label="Filters">
       <fieldset>
@@ -270,12 +259,23 @@ function follow() {
 
     <main>
       <div class="intro">
-        <h1>Asset Archive</h1>
-        <p>
-          {total} Warcraft III models, textures and icons. Download them with
-          <a href="https://www.qbittorrent.org/">qBittorrent</a>.
-          <a href="/archive/network">See who is sharing them</a>.
-        </p>
+        <div>
+          <h1>Asset Archive</h1>
+          <p>
+            {total} Warcraft III models, textures and icons. Download them with
+            <a href="https://www.qbittorrent.org/">qBittorrent</a>.
+          </p>
+        </div>
+        <search>
+          <input
+            type="search"
+            placeholder="Search {total} resources"
+            aria-label="Search resources"
+            autocomplete="off"
+            spellcheck="false"
+            bind:value={query}
+          />
+        </search>
       </div>
 
       <div class="toolbar">
@@ -527,8 +527,14 @@ function follow() {
     border-left: 1px solid var(--line);
   }
 
+  /* The search is at the right, level with the last line of the text, or under it where there is no room. */
   .intro {
-    padding-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--line);
   }
 
@@ -538,6 +544,27 @@ function follow() {
     font-weight: 750;
     letter-spacing: -0.02em;
     line-height: 1.2;
+  }
+
+  search {
+    flex: 0 1 22rem;
+    margin-left: auto;
+  }
+
+  input[type="search"] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+  }
+
+  input::placeholder {
+    color: var(--muted);
   }
 
   .intro p {
@@ -876,6 +903,10 @@ function follow() {
 
     .about {
       margin: 0;
+    }
+
+    search {
+      flex-basis: 100%;
     }
 
     main {

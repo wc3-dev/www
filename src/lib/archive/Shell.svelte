@@ -3,26 +3,24 @@
 import type { Snippet } from "svelte";
 
 interface Props {
-  /** Whether this is the archive's own page or one under it, for its link in the header. */
-  current: "page" | "true";
-  search?: Snippet;
+  /** Which of the archive's pages this is, for its link in the header. */
+  current: "archive" | "network";
   children: Snippet;
 }
 
-let { current, search, children }: Props = $props();
+let { current, children }: Props = $props();
 </script>
 
 <div class="archive">
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="/">WC3<span>.DEV</span></a>
-      <nav class="sites" aria-label="wc3.dev sites">
-        <a href="https://docs.wc3.dev">Documentation</a>
-        <a href="/archive" aria-current={current}>Asset Archive</a>
+      <nav class="sites" aria-label="Asset archive">
+        <a href="/archive" aria-current={current === "archive" ? "page" : undefined}>Asset Archive</a>
+        <a href="/archive/network" aria-current={current === "network" ? "page" : undefined}>
+          Network Summary
+        </a>
       </nav>
-      {#if search}
-        <search>{@render search()}</search>
-      {/if}
     </div>
   </header>
 
@@ -77,7 +75,7 @@ let { current, search, children }: Props = $props();
 
   .top-inner {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(12rem, 22rem);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: clamp(1rem, 3vw, 3rem);
     width: min(100% - 3rem, 90rem);
@@ -123,21 +121,6 @@ let { current, search, children }: Props = $props();
     color: var(--gold);
   }
 
-  search :global(input) {
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 0.4rem;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: 0.875rem;
-  }
-
-  search :global(input::placeholder) {
-    color: var(--muted);
-  }
-
   .foot {
     padding: 1.25rem;
     border-top: 1px solid var(--line);
@@ -152,15 +135,10 @@ let { current, search, children }: Props = $props();
     }
 
     .top-inner {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 0.45rem 1rem;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.45rem;
       width: calc(100% - 2rem);
       padding-block: 0.8rem;
-    }
-
-    .sites {
-      grid-column: 1 / -1;
-      grid-row: 2;
     }
   }
 </style>

@@ -1,5 +1,5 @@
 <!--
-  Who is sharing the archive's torrent: the swarm as the Worker last found it, and how many of the archive's
+  How well seeded the archive's torrent is: the swarm as the Worker last found it, and how many of the archive's
   resources that leaves well or badly seeded.
 -->
 <script lang="ts">
@@ -75,15 +75,15 @@ onMount(() => {
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
   <meta
     name="description"
-    content="Who is sharing the Warcraft III asset archive, and how well seeded its resources are."
+    content="How well seeded the Warcraft III asset archive is, as a whole and by resource."
   />
 </svelte:head>
 
-<Shell current="true">
+<Shell current="network">
   <main>
     <h1>Network summary</h1>
     <p class="lead">
-      Who is sharing the <a href="/archive">Asset Archive</a>, and how well seeded its resources are.
+      How well seeded the <a href="/archive">Asset Archive</a> is right now.
     </p>
 
     <div class="panels">
@@ -148,7 +148,7 @@ onMount(() => {
           {:else if swarmFailed}
             The check did not work. Reload the page to try again.
           {:else}
-            Checking who is sharing
+            Checking the network
           {/if}
         </p>
       </section>

@@ -1,4 +1,4 @@
-// Who is sharing the archive's torrent, as worker/index.ts last found it, and what that makes of each resource.
+// How well seeded the archive's torrent is, as worker/index.ts last found it, and what that makes of each resource.
 
 import { archive, type Resource } from "./catalog.ts";
 
