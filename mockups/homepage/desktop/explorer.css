@@ -1,0 +1,66 @@
+header { background:#e9f0f9; padding:9px 22px; border-bottom:1px solid #d5deeb }
+header h1 { margin-left:12px; border-left:1px solid #becbdb; padding-left:20px; font-size:15px }
+header a:hover { background:#d8e6f4 }
+.toolbar { padding:9px 18px; border-bottom:1px solid var(--line) }
+.toolbar button, header a, nav :is(a,button), aside button { border-radius:5px }
+.toolbar .find { width:min(30vw,340px); margin-right:12px }
+#toggle[aria-pressed=true] { background:#e5edf6 }
+#home svg, .folder { color:#bf790b; fill:#ffe4a0 }
+main { display:flex; flex:1 }
+nav { flex:0 0 clamp(200px,17vw,265px); border-right:1px solid var(--line); background:var(--panel); padding:22px 10px }
+h2 { font-size:12px; text-transform:uppercase; color:var(--muted); letter-spacing:.06em; padding:0 11px 9px }
+nav h2:not(:first-child) { margin-top:28px; border-top:1px solid var(--line); padding-top:21px }
+nav :is(a,button), aside > a { display:flex; width:100%; min-height:38px; gap:11px }
+nav small { margin-left:auto; color:var(--muted) }
+nav button[aria-pressed=true] { background:#dae8f7; color:#124f8f; font-weight:600 }
+section { flex:1; min-width:0; padding:4px 14px 18px }
+.head,#rows button { display:grid; grid-template-columns:minmax(210px,1.45fr) 1fr 1fr; gap:0; align-items:center }
+.head { border-bottom:1px solid var(--line); margin-bottom:5px }
+.head button { border-right:1px solid var(--line); line-height:1; margin:4px 0; padding:8px 12px; color:var(--muted); font-size:13px }
+.head button:last-child { border:0 }
+#rows button { width:100%; padding:0; border-radius:4px; min-height:38px }
+#rows button[aria-pressed=true] { background:var(--selected); box-shadow:inset 3px 0 var(--accent) }
+#rows span { padding:6px 12px; display:flex; align-items:center; gap:11px; overflow-wrap:anywhere }
+#rows span:not(:first-child) { color:var(--muted); font-size:13px }
+#rows .ico, aside .ico, nav a .ico { color:#2575bc }
+:is(#rows,nav,aside) .moon { color:#6b52bc }
+:is(#rows,nav,aside) .editor { color:#118365 }
+#rows .bug { color:#b3532c }
+#rows .gh { color:#263340 }
+aside { border-left:1px solid var(--line); padding:30px 24px; flex:0 0 clamp(260px,23vw,370px) }
+.tile { background:#e8effb; width:62px; height:62px; border-radius:13px; display:grid; place-items:center; margin-bottom:14px }
+.tile .ico { width:34px; height:34px }
+aside h1 { font-size:23px }
+aside p { color:var(--muted); margin:8px 0 19px; line-height:1.55 }
+aside .primary .ico { color:white }
+aside [data-copy] { border:1px solid var(--line) }
+aside dl { display:grid; grid-template-columns:1fr 1.4fr; gap:12px; padding:22px 0; margin:24px 0; border-block:1px solid var(--line); font-size:13px }
+dt { color:var(--muted) }
+dd { margin:0 }
+aside h2 { padding-left:0 }
+aside > a { padding-left:0; color:var(--accent) }
+@media(max-width:1100px){
+  .head, #rows button { grid-template-columns:1.4fr 1fr }
+  .head button:last-child,#rows span:last-child { display:none }
+  section { padding-inline:6px }
+}
+@media(max-width:940px){
+  header h1 { display:none }
+  main { flex-wrap:wrap }
+  nav { flex:1 0 100%; padding:5px 8px; display:flex; flex-wrap:wrap; border-bottom:1px solid var(--line) }
+  nav a, nav h2 { display:none }
+  nav button { width:auto; min-height:30px }
+}
+@media(max-width:740px){
+  header, .toolbar { padding:8px; gap:3px }
+  header .spacer,.toolbar .spacer { display:none }
+  header .logo { width:100%; padding-left:6px }
+  header a { font-size:13px; padding:5px }
+  .toolbar .find { order:4; width:100%; margin:0 }
+  #toggle { margin-left:auto }
+  nav button { padding:3px 6px; font-size:13px }
+  nav small { display:none }
+  main { display:block }
+  aside { border-top:1px solid var(--line) }
+  #rows span { padding:5px 8px }
+}

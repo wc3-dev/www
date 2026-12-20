@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desktop homepage mockups · WC3.DEV</title>
+  <link rel="icon" href="../art/grid.svg">
+  <link rel="stylesheet" href="../common.css">
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="index.css">
+  <script defer src="desktop.js"></script>
+  <script defer src="index.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div id="brand"></div>
+    <h1>Desktop homepage mockups</h1>
+    <nav hidden aria-label="Compare layouts">
+      <a href="#">Overview</a>
+      <a href="#explorer">1 · Resource Explorer</a>
+      <a href="#workbench">2 · Code Workbench</a>
+      <a href="#launcher">3 · Quick Open</a>
+      <a href="#wizard">4 · Project Wizard</a>
+      <a href="#reader">5 · Patch Reader</a>
+    </nav>
+    <a id="open" hidden>Open full page ↗</a>
+  </header>
+  <main>
+    <a href="#explorer">
+      <div class="screen">
+        <iframe src="explorer.html" title="Resource Explorer preview" inert tabindex="-1" width="1440" height="900" scrolling="no"></iframe>
+      </div>
+      <h2><span>01</span> Resource Explorer</h2>
+      <p>Sort and filter links, then inspect a resource before opening it.</p>
+    </a>
+    <a href="#workbench">
+      <div class="screen">
+        <iframe src="workbench.html" title="Code Workbench preview" inert tabindex="-1" width="1440" height="900" scrolling="no"></iframe>
+      </div>
+      <h2><span>02</span> Code Workbench</h2>
+      <p>Browse C# examples and copy code or build commands.</p>
+    </a>
+    <a href="#launcher">
+      <div class="screen">
+        <iframe src="launcher.html" title="Quick Open preview" inert tabindex="-1" width="1440" height="900" scrolling="no"></iframe>
+      </div>
+      <h2><span>03</span> Quick Open</h2>
+      <p>Type to search, use the arrow keys to select, and press Enter.</p>
+    </a>
+    <a href="#wizard">
+      <div class="screen">
+        <iframe src="wizard.html" title="Project Wizard preview" inert tabindex="-1" width="1440" height="900" scrolling="no"></iframe>
+      </div>
+      <h2><span>04</span> Project Wizard</h2>
+      <p>Generate PowerShell commands for a new or existing map.</p>
+    </a>
+    <a href="#reader">
+      <div class="screen">
+        <iframe src="reader.html" title="Patch Reader preview" inert tabindex="-1" width="1440" height="900" scrolling="no"></iframe>
+      </div>
+      <h2><span>05</span> Patch Reader</h2>
+      <p>Search recent changes and save patches for this session.</p>
+    </a>
+  </main>
+  <iframe id="live" title="Interactive homepage" hidden></iframe>
+</body>
+</html>

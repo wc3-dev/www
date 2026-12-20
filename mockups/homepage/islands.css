@@ -1,0 +1,75 @@
+:root { color-scheme: dark; --green: #affa60; --line: #243650 }
+body { background: radial-gradient(ellipse at 68% 32%, #0e2340, transparent 56%), #080f1c; color: #f7fbff }
+body > * { width: min(1180px, 88%); margin-inline: auto }
+header, footer, nav, .start, h2 { display: flex; align-items: center }
+header, footer { justify-content: space-between }
+header { min-height: 96px; border-bottom: 1px solid var(--line) }
+.brand { font-size: 26px; font-weight: 780; letter-spacing: -.055em; gap: 10px }
+.brand span span, h1 span, nav a:hover { color: var(--green) }
+nav { font-size: 14px; font-weight: 560; gap: clamp(24px, 3vw, 46px); color: #d7e3f2 }
+.github { border: 1px solid #3b5068; padding: 11px 17px; border-radius: 9px; color: white }
+main { flex: 1; display: grid; align-content: center; padding-bottom: 55px }
+.hero { display: grid; grid-template-columns: 46% 54%; align-items: center; min-height: clamp(430px, 39vw, 570px); position: relative }
+.intro { position: relative; z-index: 1 }
+h1 { font-size: clamp(48px, 5.55vw, 80px); letter-spacing: -.065em; line-height: 1.04; font-weight: 745 }
+p { color: #b1c2d8; line-height: 1.6; text-wrap: pretty }
+.intro p { margin: 25px 0 32px; font-size: clamp(17px, 1.4vw, 20px); max-width: 24em }
+.start { background: var(--green); color: #112439; font-size: 16px; font-weight: 690; gap: 22px; width: fit-content; padding: 17px 23px; border-radius: 9px; transition: background .2s }
+.start:hover { background: #d1ff96 }
+.start:focus-visible { outline-color: white }
+.world { position: relative; display: grid; place-items: center; align-self: stretch }
+.world::before {
+  content: ""; position: absolute; inset: 0 -9% 0 -18%;
+  background: repeating-linear-gradient(26.565deg,#62ceff28 0 1px,transparent 1px 42px),
+              repeating-linear-gradient(-26.565deg,#62ceff28 0 1px,transparent 1px 42px);
+  mask-image: radial-gradient(ellipse closest-side, #000 45%, transparent 100%);
+}
+.world img { width: 113%; max-width: none; position: absolute; left: -5%; filter: drop-shadow(0 22px 18px #020a1660) }
+.products { display: grid; grid-template-columns: 1fr 1fr; gap: 24px }
+.products a { padding: clamp(20px,2.1vw,32px); background: linear-gradient(105deg,#132741,#101d31 55%); border: 1px solid #2a405e; border-radius: 17px; display: flex; gap: 5%; align-items: center; transition: border-color .2s, transform .2s }
+.products a:hover { transform: translateY(-4px); border-color: #83b9d1 }
+.products img { width: 24%; margin: -1% 0 -2% }
+h2 { font-size: clamp(20px,1.7vw,25px); letter-spacing: -.034em; font-weight: 675; gap: 10px }
+h2 svg { font-size: .68em; color: #87c8ef }
+.products p { font-size: clamp(14px,1.14vw,16px); margin-top: 9px; max-width: 34ch }
+footer { border-top: 1px solid var(--line); padding-block: 27px; color: #95a7be; font-size: 13px }
+footer span { font-weight: 700; font-size: 16px; letter-spacing: -.04em }
+@media (max-width: 940px) {
+  .hero { grid-template-columns: 52% 48%; min-height: 390px }
+  .products { gap: 13px }
+  .products a { padding: 20px 14px; gap: 3% }
+  .products img { width: 21% }
+}
+@media (max-width: 760px) {
+  header { min-height: 74px }
+  .brand { font-size: 21px; gap: 5px }
+  .brand img { width: 33px; height: 33px }
+  nav { font-size: 13px; gap: 18px }
+  nav .github { padding: 0; border: 0; font-size: 0 }
+  .github svg { width: 22px; height: 22px }
+  .hero { display: flex; flex-direction: column-reverse; text-align: center; padding-bottom: 42px }
+  .world { width: min(100%, 450px); margin: 6px auto 0 }
+  .world img { width: 111%; position: relative; left: auto }
+  .world::before { inset: 0 -6% }
+  h1 { font-size: clamp(39px,10.8vw,60px) }
+  .intro p { font-size: 16px; margin: 16px auto 22px }
+  .start { margin: auto; padding: 14px 21px }
+  .products { grid-template-columns: 1fr }
+  .products a { gap: 5% }
+  .products img { max-width: 115px }
+  main { padding-bottom: 30px }
+  footer { font-size: 12px; justify-content: center }
+  footer span { display: none }
+}
+@media (max-width: 510px) {
+  header { flex-wrap: wrap; padding-block: 15px; gap: 14px }
+  nav { display: contents }
+  nav .github { order: 2; margin-left: auto }
+  nav a:first-child, nav a:nth-child(2) { order: 3 }
+  .products p { margin-top: 5px }
+}
+@media (max-width: 435px) {
+  .brand { width: calc(100% - 44px) }
+  nav a:nth-child(2) { margin-left: auto }
+  .world { margin-top: 10px }
+}
