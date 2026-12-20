@@ -28,7 +28,6 @@ import Grunt from "#lib/ui/Grunt.svelte";
           </div>
           <div class="flex flex-col gap-1">
             <Button href="https://docs.wc3.dev">Documentation</Button>
-            <Button href="https://notes.wc3.dev">Patch Notes</Button>
             <Button href="/archive">Asset Archive</Button>
           </div>
           <div class="flex flex-col gap-1">
