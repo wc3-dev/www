@@ -129,6 +129,18 @@ onMount(async () => {
   follow();
 });
 
+// Shows the next page of results once the end of the list is near. The button it is put on still works by hand.
+function nearEnd(node: HTMLElement) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) shown += pageSize;
+    },
+    { rootMargin: "0px 0px 800px" },
+  );
+  observer.observe(node);
+  return () => observer.disconnect();
+}
+
 // A link to /archive#<id> opens that resource.
 function follow() {
   const linked = resources?.find((resource) => resource.id === location.hash.slice(1));
@@ -273,11 +285,14 @@ function follow() {
       </ul>
 
       {#if found.length > shown}
-        <p class="more">
-          <button class="action" type="button" onclick={() => (shown += pageSize)}>
-            Show more
-          </button>
-        </p>
+        <!-- Made anew for each page, so that it is noticed again if it is still in view after the page is added. -->
+        {#key shown}
+          <p class="more" {@attach nearEnd}>
+            <button class="action" type="button" onclick={() => (shown += pageSize)}>
+              Show more
+            </button>
+          </p>
+        {/key}
       {:else if resources && !found.length}
         <p class="empty">No resource matches that search.</p>
       {/if}
