@@ -269,7 +269,7 @@ function follow() {
         <search>
           <input
             type="search"
-            placeholder="Search {total} resources"
+            placeholder="Search by name, author or tag"
             aria-label="Search resources"
             autocomplete="off"
             spellcheck="false"
@@ -317,6 +317,7 @@ function follow() {
                 <span class="media">No preview</span>
               {/if}
               <strong>{resource.title}</strong>
+              {#if resource.author}<span class="author">{resource.author}</span>{/if}
               <span class="meta">
                 <span>{resource.category}</span>
                 <span>{formatSize(resource.size)}</span>
@@ -372,6 +373,16 @@ function follow() {
       {/if}
 
       <dl>
+        {#if open.author}
+          <div>
+            <dt>{(details?.authors?.length ?? 1) > 1 ? "Authors" : "Author"}</dt>
+            <dd>
+              {#each details?.authors ?? [{ name: open.author }] as { name, url }, i}
+                {i ? ", " : ""}{#if url}<a href={url} rel="noopener noreferrer">{name}</a>{:else}{name}{/if}
+              {/each}
+            </dd>
+          </div>
+        {/if}
         <div><dt>Type</dt><dd>{open.category}</dd></div>
         <div><dt>Size</dt><dd>{formatSize(open.size)}</dd></div>
         <div><dt>Added</dt><dd>{date(open.added)}</dd></div>
@@ -386,6 +397,9 @@ function follow() {
         {#if details && holds(details.held)}
           <div class="wide"><dt>Holds</dt><dd>{holds(details.held)}</dd></div>
         {/if}
+        {#if open.tags.length}
+          <div class="wide"><dt>Tags</dt><dd>{open.tags.join(", ")}</dd></div>
+        {/if}
         <div class="wide">
           <dt>In the torrent</dt>
           <dd><code>{archive.name}/{open.collection}/{open.folder}</code></dd>
@@ -395,6 +409,10 @@ function follow() {
       <a class="action primary" href={magnet(open.first, open.count)} autofocus>
         Download {open.count === 1 ? "file" : `${open.count} files`}
       </a>
+
+      {#if details?.description}
+        <p class="description">{details.description}</p>
+      {/if}
 
       {#if details}
         <table>
@@ -694,6 +712,13 @@ function follow() {
     line-height: 1.3;
   }
 
+  .card .author {
+    padding: 0.15rem 0.7rem 0;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    font-size: 0.775rem;
+  }
+
   .card .meta {
     display: flex;
     justify-content: space-between;
@@ -799,6 +824,14 @@ function follow() {
     font-size: 0.875rem;
   }
 
+  /* Its line breaks are the author's own. */
+  .description {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.875rem;
+    white-space: pre-line;
+  }
+
   dl .wide {
     grid-column: 1 / -1;
   }
@@ -854,12 +887,14 @@ function follow() {
   }
 
   td a,
+  dd a,
   p a {
     color: var(--gold);
     text-decoration: none;
   }
 
   td a:hover,
+  dd a:hover,
   p a:hover {
     text-decoration: underline;
   }
