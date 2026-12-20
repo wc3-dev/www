@@ -217,17 +217,11 @@ function follow() {
 
     <main>
       <div class="intro">
-        <div>
-          <h1>Asset Archive</h1>
-          <p>
-            {total} Warcraft III models, textures and icons. Download them with
-            <a href="https://www.qbittorrent.org/">qBittorrent</a>.
-          </p>
-        </div>
-        <div class="actions">
-          <a class="action primary" href={magnet()}>Download everything</a>
-          <a class="action" href="/archive/{archive.name}.torrent" download>Torrent file</a>
-        </div>
+        <h1>Asset Archive</h1>
+        <p>
+          {total} Warcraft III models, textures and icons. Download them with
+          <a href="https://www.qbittorrent.org/">qBittorrent</a>.
+        </p>
       </div>
 
       <div class="toolbar">
@@ -565,11 +559,6 @@ function follow() {
   }
 
   .intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--line);
   }
@@ -585,12 +574,6 @@ function follow() {
   .intro p {
     margin: 0.35rem 0 0;
     color: var(--muted);
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
 
   .action {
