@@ -1,6 +1,6 @@
 ---
 title: Getting Started
-description: Install Moonwell 0.67, create a map with the CLI, and try the Champion template.
+description: Install Moonwell 0.70, create a map with the CLI, and try the Champion template.
 ---
 
 ## Prerequisites
@@ -9,7 +9,7 @@ description: Install Moonwell 0.67, create a map with the CLI, and try the Champ
 - Warcraft III: Reforged on the current 3.0 patch. The build reads `common.j` and `Blizzard.j` from the install.
 - A C# editor and, for editing the terrain or placing objects, World Editor.
 
-The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.67.0.
+The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.70.0.
 
 ## Installation
 
@@ -24,7 +24,9 @@ If Moonwell is already installed, update it with `dotnet tool update --global Mo
 
 A map builds with the version its `Moonwell.*` package references name. When the installed CLI is newer, it passes the command on to the map's own version if this machine has it, and otherwise tells you how to install it.
 
-To upgrade, set every `Moonwell.*` reference in the `.csproj` to the new version. Then read [what a map has to change](https://github.com/wc3-dev/moonwell/releases) for each version in between. A map from before 0.43.0 also needs its object classes rewritten. Preview that with `moonwell migrate objects` and apply it with `--write`.
+To upgrade, set every `Moonwell.*` reference in the `.csproj` to the new version. Then read [what a map has to change](https://github.com/wc3-dev/moonwell/releases) for each version in between. Run `moonwell build` once before `dotnet build` or `dotnet test`, because it writes again what the older version generated.
+
+A map made with 0.42.0 or earlier needs its object classes rewritten, and 0.70.0 no longer does that. Take it through 0.69.8 first and run that version's `moonwell migrate objects --write`.
 
 ### Another install folder
 
@@ -50,6 +52,7 @@ moonwell run
 | --- | --- |
 | `--packages AI,Kit` | Turns on the named packages. `--packages all` turns on every one. |
 | `--size 128 128` | Sets the ground's size in tiles, from 32 to 480 in steps of 32. The default is 64 by 64. |
+| `--tileset Ashenvale` | Sets the ground, cliffs, and lighting. The default is Lordaeron Summer. It does not go with `--melee`. |
 | `--melee` | Makes a melee map with four starts, each with a gold mine and trees. |
 | `--namespace MyGame` | Sets the code's namespace when the one made from the name does not suit. |
 

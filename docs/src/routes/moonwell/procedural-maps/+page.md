@@ -6,7 +6,7 @@ description: Make hills, tiles, blocked ground, trees, camps, and roads from a s
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Procgen" Version="0.67.0" />
+<PackageReference Include="Moonwell.Procgen" Version="0.70.0" />
 ```
 
 Its types are in the `Moonwell.Procgen` namespace. It brings `Moonwell.Terrain` and `Moonwell.Maths` with it. The package makes ground from a seed while the game runs: hills, the tiles on them, where units cannot walk, and trees.
@@ -72,6 +72,8 @@ hills.Scatter(tree, chance: 0.02f, onTile: Tile.LordaeronSummerGrass); // single
 ```
 
 - `Forest`'s `density` is the share of a patch's corners with a tree. `Wall` stands lines through the world about `spacing` apart and `width` trees thick, with `gaps` as the share of their length left open. `Scatter`'s `chance` is the share of corners that get one.
+- `.Looks(jitter: 40f, randomFacing: true, scaleFrom: 0.8f, scaleTo: 1.2f)` after a tree rule stands its trees off the grid, turned and scaled. The game moves a tree with a pathing texture to its grid of 64, so for those a jitter moves about half of them by 64.
+- `.AlongEdge(0f, 512f)` after a rule keeps it to a band along the edge of the area.
 - A corner has one tree at most, and a later tree rule takes a corner from an earlier one. `onTile` is a tile this generator paints there, so put the `Paint` rules first. Trees keep off `Level` places.
 - `Apply` and `Make` stand trees after the ground, at its height. For your own trees, use `Destructable.Create(type, x, y, Terrain.Height(x, y), scope)`, because a destructable made without a height is drawn at the ground as it was, sunk into a hill.
 - Ending the scope removes every tree, cut and dead ones too. A game that makes and takes back forests again and again grows, by about 20 MB for each 10,000 trees.
@@ -138,6 +140,17 @@ hills.Join(); // roads until every place is reached
 A road runs from one place's centre to the other's, through the points given, bent a little from the seed. The ground along it is cut and filled to an easy slope, about 8 degrees, and painted with `RoadTile`. `Width` is 256 unless set. `Join` adds roads 256 wide, the shortest gaps first, until every place reaches every other.
 
 A road is path data with `Points`, `Length`, and `Width`. `road.Toward(place)` gives it as a `Route`, the type `FindPath` gives. `hills.Route(a, b)` gives the shortest way over the roads. A road sees only the generator's ground, not your own cliffs, water, or buildings. Use `unit.CanReach` from [Pathing](/moonwell/pathing/) to check the live ground.
+
+`plan.Reaches(from, to, width)` tells before `Apply` whether the plan's own trees and blocked corners leave a way that wide.
+
+```csharp
+var plan = hills.Plan(area);
+if (!plan.Reaches(new Vector2(home.X, home.Y), new Vector2(far.X, far.Y), 256f))
+{
+    hills.Road(home, far, 300f);
+    plan = hills.Plan(area);
+}
+```
 
 ## Things to know
 

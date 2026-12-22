@@ -1,15 +1,15 @@
 ---
 title: Input
-description: React to each player's mouse and keyboard and control each player's camera with Moonwell.Input.
+description: React to each player's mouse and keyboard with Moonwell.Input.
 ---
 
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Input" Version="0.67.0" />
+<PackageReference Include="Moonwell.Input" Version="0.70.0" />
 ```
 
-The types are in the `Moonwell` namespace. The package gives each player a `Mouse`, a `Keyboard`, and a `Camera`. Get them with `player.Mouse()`, `player.Keyboard()`, and `player.Camera()`.
+The types are in the `Moonwell` namespace. The package gives each player a `Mouse` and a `Keyboard`. Get them with `player.Mouse()` and `player.Keyboard()`. The camera is in a [package of its own](/moonwell/camera/).
 
 ## The mouse
 
@@ -44,7 +44,8 @@ The moves of a mouse are synced events, 120 to 240 a second for each player movi
 
 - A map that never names `Mouse` or `IMouseWatch` listens to no mouse event.
 - A map that never reads `X`, `Y`, `Position`, or `HasPosition` and writes no `OnMouseMoved` listens to presses and releases only.
-- A map that calls `TrackMoves` listens to the moves of that player only while the tracker is held. The position and `OnMouseMoved` follow the cursor for that time.
+- A map that calls `TrackMoves` listens to the moves of that player only while the tracker is held. `X`, `Y`, and `Position` follow the cursor for that time.
+- An `OnMouseMoved` in a class that calls `TrackMoves` runs for that time only. In a class that never calls it, it hears every move from the start.
 
 ```csharp
 var follow = player.Mouse().TrackMoves(aiming);
@@ -78,40 +79,7 @@ public sealed class Dash : PlayerComponent, IKeyWatch
 
 A key you bind should be one the game leaves alone, or the player does both. Each player picks a hotkey layout and a map does not see which. The letters left in both layouts are I, J, K, L, and U. Grid hotkeys also leave M, O, and P. Esc, Enter, Space, Tab, F1, F9 to F12, and the arrow keys are the game's. A map that takes `Key.Space` or `Key.Enter` should ignore presses in its first second, because the key that closes the loading screen may arrive as a press.
 
-## The camera
-
-A camera read gives this machine's camera, whichever player's it is read from, so read it inside `Local.For`. Changing a camera is safe anywhere and moves only that player's.
-
-```csharp
-player.Camera().Apply(CameraSetup.Create(0f, 0f, distance: 1200f), 2f);
-player.Camera().SetAngleOfAttack(360f - 40f);
-player.Camera().Keep(aiming);
-```
-
-| Member | Use |
-| --- | --- |
-| `PanTo`, `SetDistance`, `SetAngleOfAttack`, `SetRotation`, `SetRoll`, `SetFieldOfView`, `SetFarZ`, `SetZOffset` | Change one value, over the seconds given or at once. |
-| `Target`, `Eye`, `Distance`, `AngleOfAttack`, `Rotation`, `Roll`, `FieldOfView`, `FarZ`, `ZOffset` | Read the camera. |
-| `Follow(unit)`, `StopFollowing()` | Keep the camera on a unit. |
-| `Apply(setup, seconds)` | Moves to a `CameraSetup`: one placed in World Editor, got with `CameraSetup.Named("Intro")` (the build checks the name), or made with `CameraSetup.Create`. |
-| `Reset(seconds)` | Puts the camera back to the game's own. |
-| `SetBounds`, `ResetBounds`, `LockZoom`, `LockRotation`, `Shake`, `StopShake`, `PlayModel` | Limits, a shake, and a camera model. |
-| `Keep(scope)` | Puts the camera back as it was when the scope ends. Call it outside `Local.For`, and before the demo moves the camera. Locks, bounds, and a shake are not kept. |
-
-The angle of attack is in degrees and counts from 360, level, down to 270, straight down. The game's own view is 304. Forty degrees down is `360f - 40f`. An angle from 0 to 180 puts the eye under the ground, so a development build reports one from 30 to 150.
-
-### Follow cameras
-
-```csharp
-ThirdPersonCamera.Start(player, hero, aiming);
-TopDownCamera.Start(player, hero, aiming, distance: 1800f);
-```
-
-`ThirdPersonCamera` sits behind a unit and turns with it. Its defaults are a distance of 600, a height of 150, and an angle of 345. `TopDownCamera` sits above a unit at a set `Rotation`. Its defaults are a distance of 1650, an angle of 304, a rotation of 90, and a height of 0. Both end when their scope ends, and a player has one follow camera at a time. Call `Keep` on the scope before starting one.
-
-A cinematic's `Camera()` changes the camera of every person watching, as a player's does.
-
 ## Things to know
 
 - The cursor's position does not follow a camera move, and the point (0, 0) and the top-right corner of the world are not places. The mouse keeps its last position on them.
-- In a test, `Moonwell.Simulation` sends keys and clicks and reads a camera. See [Simulated tests](/moonwell/simulation/).
+- In a test, `Moonwell.Simulation` sends keys and clicks. See [Simulated tests](/moonwell/simulation/#input-and-cameras).

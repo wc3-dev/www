@@ -31,6 +31,7 @@ export const moonwellSections = [
       { title: "Frames", href: "/moonwell/frames/" },
       { title: "UI kit", href: "/moonwell/ui-kit/" },
       { title: "Input", href: "/moonwell/input/" },
+      { title: "Camera", href: "/moonwell/camera/" },
       { title: "Spell templates", href: "/moonwell/spell-templates/" },
       { title: "Stats", href: "/moonwell/stats/" },
       { title: "Missiles & Physics", href: "/moonwell/physics/" },

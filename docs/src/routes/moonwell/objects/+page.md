@@ -55,12 +55,29 @@ Use typed operations on object lists. For example, `Default.HeroAbilities.Replac
 
 A requirement counts exact unit types. A class based on the Stronghold does not meet a requirement for a Stronghold, so name your own class in the requirement.
 
+### Taking parts of another unit
+
+`CopyFrom` puts the attack, the look, or the sounds of another unit or hero class on yours. Lines after it win over it.
+
+```csharp
+[ObjectId("H0mk")]
+public sealed class Marksman : Human.Units.Paladin
+{
+    public Marksman()
+    {
+        Default.CopyFrom<Human.Units.Rifleman>(CopyParts.Attack | CopyParts.Look);
+        Default.AttackRange = 700;
+    }
+}
+```
+
 ### Rules for object constructors
 
 - Set object fields on `Default` and add starting components with `Components.Add(...)` in the constructor. Setting a `Default` field anywhere else is MW0054.
 - Write `Default.MaxLife`, not `MaxLife`. Without `Default.` the name is the live value of one unit, which a constructor does not have. That is MW0012.
 - Put game actions in a reaction such as `OnCreated`, `OnLearned`, `OnAdded`, or `OnGameStart`. The build evaluates constructors before a game exists.
 - Declare a unit's level with `Default.Level`. A hero starts at level 1, so use `hero.SetLevel(5)` in the game.
+- Compute what you like, but call nothing of the game's, not even through a method of your own. That is MW0012 too, and it names the call and the way to it.
 - Use `[BeyondLimits(nameof(Fields.MaxLife))]` when intentionally exceeding a supported editor limit. The attribute lifts limits on ranges, lengths, and counts. Choice values and other constraints still apply.
 
 ## Object IDs and replacements
@@ -73,7 +90,7 @@ A standard buff that Moonwell displays through a carrier also declares that abil
 
 Add `[Replaces]` to use the standard object's ID and change that type everywhere the map uses it. You can subclass `Human.Units.Footman` with `[Replaces]` to change the stock Footman. A buff replacement that needs a carrier uses `[ObjectId(Carrier = "A002")]` to supply just the carrier ID.
 
-Run `moonwell objects` to list your declared IDs, classes, and base types. Run `moonwell objects --to-map` with World Editor closed when you want to place those objects in the editor.
+Run `moonwell objects` to list your declared IDs, classes, and base types. `moonwell objects show Human.Units.Rifleman` prints the values a standard class starts with, under the names you write them by. Run `moonwell objects --to-map` with World Editor closed when you want to place those objects in the editor.
 
 ## Reading declared fields in the game
 
@@ -120,9 +137,5 @@ Use `player.LevelOf<T>()`, `player.SetLevel<T>(level)`, or `player.AddLevel<T>()
 ## Reusing units
 
 Add `[Pooled]` to a unit class to keep its units when you remove them alive, and have `Unit.Create` give them out again. Making a unit costs the game about ten times what showing a kept one does, so this helps with waves. Moonwell puts back what a map changed through its members, and removes a unit it cannot restore. Dead units, heroes, illusions, and summoned units are never kept.
-
-## Moving from 0.42.0 or earlier
-
-Older maps set fields as members of the class, such as `MaxLife = MaxLife + 200`. Run `moonwell migrate objects` to list the changes and `moonwell migrate objects --write` to make them.
 
 See [Objects & Natives API](/moonwell/reference/objects-and-natives/) for more about generated classes and raw IDs.

@@ -6,15 +6,15 @@ description: Read the ground's height, slope, and pathing, cast rays against it,
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Terrain" Version="0.67.0" />
+<PackageReference Include="Moonwell.Terrain" Version="0.70.0" />
 ```
 
-The types are in the `Moonwell` namespace. A map that does not reference the package carries none of its code and no grid. The package brings `Moonwell.Maths` with it.
+The types are in the `Moonwell` namespace. A map that does not reference the package carries none of its code and no grid.
 
 ## Read the ground
 
 ```csharp
-var z = Terrain.Height(target.X, target.Y); // or Terrain.Height(target.Position())
+var z = Terrain.Height(target.X, target.Y); // or Terrain.Height(target.Position)
 if (Terrain.Raycast(from, to, out var hit)) { /* the missile meets the ground at hit.Point */ }
 ```
 
@@ -27,6 +27,7 @@ if (Terrain.Raycast(from, to, out var hit)) { /* the missile meets the ground at
 | `Terrain.IsWalkableNow(x, y)` | Asks the game at once. It keeps nothing and costs one native call. |
 | `Terrain.IsCliff(x, y)`, `Terrain.CliffLevel(x, y)` | Whether a tile is a cliff, and the cliff level of the corner nearest a point, as World Editor saved it. |
 | `Terrain.Playable` | The map's playable area. |
+| `Terrain.IsFree(x, y, out nearest)` | Whether a place is free, trees and buildings included, and the nearest place that is. Not for `Local.For`. |
 | `Terrain.LocalHeight(x, y)` | The live height, which sees deformations and bridges. Inside `Local.For` only. |
 | `Terrain.StartingPathing` | What the map's pathing file allowed before the game started. The map class sets `KeepPathing = true;` for the build to keep the file's cells, which cost script length. |
 | `Terrain.Tile(x, y)` | The tile painted at a point. |
@@ -59,7 +60,7 @@ Terrain.Ripple(x, y, 400f, 30f, 2f);                             // Wave and Sha
 - Blight and cleanse work on the game's 128 tiles, so even a rect of 32 changes one tile. The game cannot take off the blight of a building, and a development build reports a `Cleanse` whose centre stays blighted.
 - A tile is painted per 128 corner. The game draws only the map's own tiles, so list the ones your code paints in the map class: `Tiles.Add(Tile.LordaeronWinterSnow, Tile.BarrensDesert);`. The game draws up to 64 tiles. A tile that needs Reforged graphics keeps the map from starting in classic graphics, so the build fails on one in a map that supports classic.
 - The water cannot be made, moved, or raised while the game runs. `WaterTint` multiplies its colour, and white leaves it.
-- `Terrain.Spread(radius, speed, (r, scope) => ..., scope)` grows a change from nothing to a radius. `Terrain.Trail(unit, seconds, (x, y, scope) => ..., scope)` lays one behind a moving unit, each piece ending after its seconds.
+- `scope.Spread(radius, speed, (r, inner) => ...)` grows a change from nothing to a radius. `scope.Trail(unit, seconds, (x, y, inner) => ...)` lays one behind a moving unit, each piece ending after its seconds. Both are in core and work with anything held by a scope.
 
 A save does not keep raised ground. At a load, Moonwell reads the ground at the corners its raises hold and makes them again, at the game's pace, so a player sees raised ground flat for a moment after a load. A whole generated 480 map takes about 44 seconds. `Height` is right at once. Tiles are painted again at a load before `OnGameLoaded`.
 
@@ -67,11 +68,11 @@ A save does not keep raised ground. At a load, Moonwell reads the ground at the 
 
 The core reads and paints tiles with no package and no scope. `GroundTiles.At(x, y)` and `GroundTiles.VariationAt(x, y)` read the corner nearest a point. `GroundTiles.Paint(x, y, tile, variation: -1, area: 1, shape: TileShape.Square)` paints it for good. `area` 1 paints one corner, and area n the corners within n - 1 corners of it, as a circle or a square. That paint ends with no scope and is not painted again after a load. For ground that comes back, use `Terrain.SetTile`.
 
-`GroundTiles.Replace(from, to, scope)` makes every corner of the map that holds one tile hold another. It does 1,500 corners every 1/32 second, so a 480 map takes about 5 seconds. It returns a `TileRetile` with `Progress`, `IsDone`, `Examined`, and `Painted`.
+`Terrain.ReplaceTile(from, to, scope)`, in the package, makes every corner of the map that holds one tile hold another. Give a `Bounds` before the scope to change only that part. It does 1,500 corners every 1/32 second, so a 480 map takes about 5 seconds. It returns a `TileRetile` with `Progress`, `IsDone`, `Examined`, and `Painted`.
 
 ## Things to know
 
-- `IsWalkable` and the other reads are terrain only. The game's own walkable read does not see a building's footprint. `CanStand` sees trees and buildings too, but it places a hidden item, so it changes game state and is not for `Local.For`. See [Pathing](/moonwell/pathing/).
+- `IsWalkable` and the other reads are terrain only. The game's own walkable read does not see a building's footprint. `IsFree` sees trees and buildings too, but it places a hidden item, so it changes game state and is not for `Local.For`. To ask where one unit fits, see [Pathing](/moonwell/pathing/).
 - Pathing is read from the game a block of 16 by 16 cells of 32 at a time, the first time a cell in it is asked for, and kept.
 - Under a bridge made at runtime, or in a map whose pathing file a tool wrote, `IsWalkable` reads the water or ground beneath.
 - Near blight, `Tile` can read another tile than the one painted, so do not rely on it there.

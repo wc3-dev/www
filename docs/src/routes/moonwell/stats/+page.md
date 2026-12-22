@@ -1,6 +1,6 @@
 ---
 title: Stats
-description: Give units and players numbers with a base and modifiers, and use ready-made crit, evasion, block, barriers, and life steal with Moonwell.Stats.
+description: Give units and players numbers with a base and modifiers, and use ready-made crit, evasion, block, resistance, and life steal with Moonwell.Stats.
 ---
 
 ## Stats in core
@@ -43,7 +43,7 @@ var rage = hero.Get(Stats.Rage);
 | `GetBonus(stat)` | The total less the base, such as "bonus armor". |
 | `Modifiers(stat)` | A copy of the stat's modifiers, so a loop may end them. |
 
-Reading makes and stores nothing, so it may be done inside `Local.For`. `Stat.Named("Rage")` finds a stat by name. It finds a game or ready-made stat by its display name too, such as "Life" or "Crit chance".
+Reading makes and stores nothing, so it may be done inside `Local.For`. `Stat.Named("Rage")` finds a stat by name. It finds a game or ready-made stat by its display name too, such as "Life" or "Crit chance". It gives null for a name it does not know, and for a stat of a package the map does not have.
 
 ### Bases
 
@@ -70,11 +70,11 @@ hero.Modify(Stat.Armor, 3, heldBy: scope, group: "Bleed", stacking: Stacking.Per
 | Rule | What happens |
 | --- | --- |
 | `Strongest` | Only the modifier farthest from no change counts, and when it ends the next one counts. A group with no rule is this. |
-| `Refresh` | A new one ends the older ones of the group. |
-| `PerSource` | As `Refresh`, among those with the same `source`. |
+| `Replace` | A new one ends the older ones of the group. |
+| `PerSource` | As `Replace`, among those with the same `source`. |
 | `Separate`, or no group | Every modifier adds up. |
 
-A rule with no group is reported in development builds and ignored. `modifier.Counts` says whether a rule left a modifier out.
+A rule with no group is reported in development builds and ignored. `Stacking.Refresh` is for buffs only, and a modifier refuses it. `modifier.Counts` says whether a rule left a modifier out.
 
 ### Stats made from stats
 
@@ -83,10 +83,10 @@ A rule with no group is reported in development builds and ignored. `modifier.Co
 ```csharp
 Stat.MaxLife.From(Stats.Rage, 10); // 10 most life for each point of rage
 Stats.Dodge.Formula(read => read(Stat.Agility) / 10 + read(Stats.Luck), Stat.Agility, Stats.Luck);
-Stat.CooldownReduction.Most = 40;
+CombatStats.CooldownReduction.Most = 40;
 ```
 
-They are kept current: when a stat changes on a unit, every stat that reads it is worked out again there. A loop is refused and reported when it is declared. `From`, `Formula`, and `CappedBy` last all game, so code that runs again each time passes a scope (`power.From(Stat.Strength, 2, scope)`) and the link ends with it.
+They are kept current: when a stat changes on a unit, every stat that reads it is worked out again there. A loop throws an `ArgumentException` when it is declared. `From`, `Formula`, and `CappedBy` last all game, so code that runs again each time passes a scope (`power.From(Stat.Strength, 2, scope)`) and the link ends with it.
 
 ### Knowing when a stat changes
 
@@ -103,7 +103,7 @@ public override void OnStatChanged(Stat stat, float before)
 
 These stats are units' only, and change the unit in the game: `Damage`, `Armor`, `AttackSpeed`, `MaxLife`, `MaxMana`, `MoveSpeed`, `LifeRegen`, `ManaRegen`, `Strength`, `Agility`, `Intelligence`, and `AttackRange`.
 
-- A map that names `Stat.Damage`, `Stat.Armor`, or `Stat.AttackSpeed` gets three abilities in its object data to carry the bonus. They need the `Moonwell.Objects` package.
+- A map that names `Stat.Damage`, `Stat.Armor`, or `Stat.AttackSpeed` gets three abilities in its object data to carry the bonus.
 - `Damage` and `Armor` show as the card's green bonus. `AttackSpeed` is in percent points, as an item's "+15% attack speed", with no base.
 - `MoveSpeed` is held to the map's least and most speed, 150 to 400 unless its gameplay constants say otherwise.
 - When a most life or most mana changes through a stat, the unit's current value keeps its percent of the most: 325 of 650 with +100 becomes 375 of 750. A unit alive keeps at least 1 life.
@@ -138,24 +138,24 @@ A step covers the stats the game keeps whole: the most life and mana, the attrib
 
 ## Add the package
 
-`Moonwell.Stats` makes the ready-made stats act on every hit and heal, with no line in your map. It needs `Moonwell.Damage`, which comes with it.
+`Moonwell.Stats` adds the ready-made stats, on `CombatStats`. They act on every hit and heal, with no line in your map. The package needs `Moonwell.Damage`, which comes with it.
 
 ```xml
-<PackageReference Include="Moonwell.Stats" Version="0.67.0" />
+<PackageReference Include="Moonwell.Stats" Version="0.70.0" />
 ```
 
 ```csharp
-Stat.CritChance.SetBase<Paladin>(15);                // a base for a type, as for any stat
-hero.Modify(Stat.Evasion, 20, heldBy: scope);        // 20% of attacks on the hero miss
-hero.Modify(Stat.LifeSteal, 10, heldBy: scope);      // a tenth of each attack's damage comes back as life
-var shield = hero.AddBarrier(200, heldBy: scope, seconds: 8); // a shield of 200 for 8 seconds
+CombatStats.CritChance.SetBase<Paladin>(15);         // a base for a type, as for any stat
+hero.Modify(CombatStats.Evasion, 20, heldBy: scope); // 20% of attacks on the hero miss
+hero.Modify(CombatStats.LifeSteal, 10, heldBy: scope); // a tenth of each attack's damage comes back as life
 ```
 
-Percent stats are in percent points (20 is 20%) and roll with `Game.Random`, so every machine agrees. A chance of 0 never happens and 100 always does. A map that reads a stat that needs the package without referencing it does not build.
+Percent stats are in percent points (20 is 20%) and roll with `Game.Random`, so every machine agrees. A chance of 0 never happens and 100 always does.
 
-| Stat | What it does | Base and limits |
+| `CombatStats` member | What it does | Base and limits |
 | --- | --- | --- |
-| `CritChance`, `CritDamage` | A hit or heal the unit gives rolls the chance. A crit is the amount times crit damage over 100, and `IsCrit` is set. | `CritChance` 0 to 100. `CritDamage` base 200, 0 up. |
+| `CritChance`, `CritDamage` | An attack the unit gives rolls the chance. A crit is the amount times crit damage over 100, and `IsCrit` is set. | `CritChance` 0 to 100. `CritDamage` base 200, 0 up. |
+| `SpellCritChance` | The chance that spells and heals roll. It is the unit's `CritChance` until you give this stat a base. | 0 to 100 |
 | `HitChance`, `Evasion` | An attack misses at 100 minus the attacker's hit chance plus the target's evasion, held to 0 to 100. A spell never misses. | `HitChance` base 100, 0 up. `Evasion` 0 to 100. |
 | `Parry` | A melee attack from the front half of the target is parried, a miss with the text "parry". | 0 to 100 |
 | `BlockChance`, `BlockAmount` | An attack is blocked at the chance, after armor, and loses up to the amount, written to `hit.Blocked`. | `BlockChance` 0 to 100. `BlockAmount` 0 up. |
@@ -165,7 +165,6 @@ Percent stats are in percent points (20 is 20%) and roll with `Game.Random`, so 
 | `Resistance(kind)` | That percent off hits of the kind, after armor. Below 0 adds damage. One stat for each `DamageKind`. | Most 100 |
 | `SpellPenetration` | The target's resistance is that many points lower for the hit. | 0 up |
 | `AreaDamageReduction` | That percent off hits marked as an area's. | 0 to 100 |
-| `Barrier` | What the unit's barriers have left. `unit.AddBarrier` adds one. | 0 up |
 | `Stagger`, `StaggerTime` | That percent of each hit taken is dealt instead over the seconds, in even ticks every half second. | `Stagger` 0 to 100. `StaggerTime` base 4, 0 up. |
 | `LifeSteal`, `ManaLeech` | That percent of an attack's landed amount heals its source or is given to it as mana. | 0 up |
 | `HealingBonus` | That percent more on the heals the unit gives. | -100 up |
@@ -173,19 +172,28 @@ Percent stats are in percent points (20 is 20%) and roll with `Game.Random`, so 
 | `CastRange` | That percent more cast range on every ability of the unit. | -100 up |
 | `CastSpeed` | The unit's cast point and backswing are divided by 1 plus cast speed over 100. | -90 up |
 | `ExperienceGain`, `GoldBonus` | At a kill, adds that percent of the experience (to each hero) or the bounty (to the killer's player) the game gave. | -100 up |
-| `CrowdControlReduction` | A crowd control buff put on the unit lasts that percent shorter. It acts in core with no package. | 0 to 100 |
-| `LootBonus`, `DropRate`, `ItemLevel` | Bare numbers: nothing in Moonwell reads them. | None |
+
+`Stat.CrowdControlReduction` is in core and acts with no package. A crowd control buff put on the unit lasts that percent shorter.
 
 ### The order of a hit
 
-For each hit the steps run in this order, each with its own roll. The reactions of units and their components run before them.
+For each hit the steps run in this order, each with its own roll. In each stage, the reactions of units and their components run before them.
 
 1. Before armor, for an attack with a source: the miss (hit chance and evasion), then the parry. A missed or parried hit gets none of the steps below.
 2. Before armor: attack power, or spell power for a spell, then the crit, then armor penetration.
-3. After armor: resistance, area damage reduction, block, the barriers, then stagger, each on what the one before left.
+3. After armor: resistance, area damage reduction, then block. Then the `OnUnitTaken` of your own components runs, and after it the [barriers](/moonwell/damage/#barriers) and stagger. Each works on what the one before left.
 4. Landed: life steal and mana leech, on the landed amount, and the crit's text.
 
 A heal's first stage takes the source's healing bonus, then its crit. The hits and heals the package makes itself, such as a staggered hit's ticks and life steal's heals, get none of the effects. A hit that started at 0 gets none either, and a hit with no source is never missed, parried, or crit.
+
+One hit can have a crit chance of its own. Set `hit.CritChance` in a reaction of the unit: 100 is a sure crit and 0 is never one. To have spells crit apart from attacks, give `SpellCritChance` a base.
+
+```csharp
+public sealed class Blessing : UnitComponent, IDamageSource
+{
+    public void OnDealing(Hit hit) => hit.CritChance = 100f;
+}
+```
 
 The package shows texts in the game's red for "miss", "parry", and a crit's amount. "block" shows when a block leaves nothing. `StatsSystem.ShowTexts = false` turns all of them off. To draw your own, turn them off and read the hit from a game component:
 
@@ -216,18 +224,9 @@ public sealed class Texts : GameComponent, IDamageWatch
 
 The package is added before the map's own components, so a component you add reads `Missed` already set. A parry is a miss too, so `Missed` is true for both.
 
-### Barriers
+### A shield of your own
 
-`unit.AddBarrier(200f, heldBy: this, seconds: 8f)` gives the unit a `Barrier` with `Left` and `End()`. It ends with the scope that holds it, after its seconds, or when nothing is left. A hit's barriers take what is left after armor and block, the one ending soonest first, and `hit.Absorbed` says how much. Do not set the base of `Stat.Barrier` yourself: the package keeps it equal to the total the barriers have left.
-
-`barrier.Refill(25f)` gives it up to 25 back, never past its `Capacity`. `barrier.Capacity = 300f` grows or shrinks it, and 0 ends it. A barrier with nothing left has ended, so add a new one with `AddBarrier`.
-
-```csharp
-if (shield.HasEnded) shield = unit.AddBarrier(cap, heldBy: this); // used up: a new one
-else shield.Refill(cap * 0.05f);                                  // a tick out of combat
-```
-
-`hit.Blocked` and `hit.Absorbed` are added to, not set. A shield of your own that writes `Absorbed` in a unit's `OnTaken` runs before the package, so it takes its part before resistance, block, and the barriers. One that should take only what is left goes on a game component added after the package, in `OnUnitTaken`:
+`hit.Blocked` and `hit.Absorbed` are added to, not set. A shield that writes `Absorbed` in a unit's `OnTaken` runs before the package, so it takes its part before resistance and block. One that should take only what those left goes on a game component added after the package, in `OnUnitTaken`:
 
 ```csharp
 public sealed class Ward : GameComponent, IDamageWatch
@@ -243,7 +242,7 @@ public sealed class Ward : GameComponent, IDamageWatch
 
 ### Ability stats
 
-The cooldown, mana cost, cast range, and cast speed stats take effect from the ability's next cast. A cooldown that is already running is not touched. A number you set yourself (`ability.LiveCooldown = 12`) becomes the base the stat works on. It goes with the ability, so set it again after an ability is removed and given back.
+The cooldown, mana cost, cast range, and cast speed stats take effect from the ability's next cast. A cooldown that is already running is not touched. A number you set yourself (`ability.Cooldown = 12`) becomes the base the stat works on. It goes with the ability, so set it again after an ability is removed and given back.
 
 ### Experience and gold
 

@@ -6,10 +6,10 @@ description: Ask where a unit fits, find the nearest free spot, find routes by s
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Pathing" Version="0.67.0" />
+<PackageReference Include="Moonwell.Pathing" Version="0.70.0" />
 ```
 
-The types are in the `Moonwell` namespace. The package brings `Moonwell.Terrain` and `Moonwell.Objects` with it.
+The types are in the `Moonwell` namespace. The package brings `Moonwell.Terrain`, `Moonwell.Maths`, and `Moonwell.Objects` with it.
 
 ```csharp
 if (!caster.CanStand(x, y)) { var landing = caster.NearestSpot(x, y); }
@@ -46,9 +46,10 @@ These ask the game: a hidden helper of the unit's square is put there, about 10 
 - `Paths.FindPathFor(typeId, ...)`, `Paths.CollisionOf(typeId)`, and `Paths.MovementOf(typeId)` read a unit type's collision size and movement from the map's object data, so no unit has to be made to ask.
 - `Paths.Wall` takes walking and floating from the cells along a line, one cell thick. Fliers cross it. It ends with its scope.
 - Ships take `Movement.Float`, amphibious units `Movement.Amphibious`, and fliers `Movement.Fly`, which is a straight line. Foot, horse, and hover units are all `Movement.Ground`.
+- `Paths.FreeLength(x, y, facing, width, maxLength)` is how far a straight line is free for something that wide, such as a charge. A tree, a building, a wall, deep water, and the edge of the playable area end it. Units do not.
 - A path search keeps what the game said of each cell. After you change destructables or buildings with natives, call `Paths.Refresh(area)`.
 
-A `LaneWalker` or `squad.March` (see [AI](/moonwell/ai/)) takes up a route at the end of the stretch nearest it. A lane whose walkers must pass each corner needs a route for each stretch.
+A `LaneWalker`, a `MarchWalker`, or `squad.March` (see [AI](/moonwell/ai/)) takes up a route at the end of the stretch nearest it. A lane whose walkers must pass each corner needs a route for each stretch.
 
 ## Building places
 

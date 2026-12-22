@@ -7,7 +7,7 @@ description: "All-in-one modding framework for Warcraft III: Reforged."
 import LinkCard from "#docs/LinkCard.svelte";
 </script>
 
-Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.67.0.
+Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.70.0, the Public Beta.
 
 A project has a C# project file and a World Editor map saved as the `map.w3x/` folder. Keep terrain and placements in World Editor. Declare object data and gameplay in C#.
 
@@ -26,11 +26,11 @@ The design of these packages is settled. A change that breaks maps is rare and c
 
 | Package | What it gives you |
 | --- | --- |
-| `Moonwell` | [Units, heroes, items, and components](/moonwell/components-and-reactions/), [abilities, buffs, and timers](/moonwell/abilities-buffs-and-timers/), and the [analyzers](/moonwell/reference/diagnostics/) that check your code. |
+| `Moonwell` | [Units, heroes, items, and components](/moonwell/components-and-reactions/), [abilities, buffs, and timers](/moonwell/abilities-buffs-and-timers/), [vectors, angles, and bounds](/moonwell/maths/), and the [analyzers](/moonwell/reference/diagnostics/) that check your code. |
 | `Moonwell.Natives` | [Warcraft III's native functions and handle types](/moonwell/reference/objects-and-natives/#moonwellnatives) in C#. |
 | `Moonwell.Objects` | [The game's standard objects](/moonwell/objects/) as classes to inherit. |
-| `Moonwell.Maths` | [Vectors, angles, easing, shapes, and raycasts](/moonwell/maths/). |
-| `Moonwell.Damage` | [Reactions to each stage of a hit or heal](/moonwell/damage/). |
+| `Moonwell.Maths` | [Easing, polygons, raycasts, routes, and ballistics](/moonwell/maths/). |
+| `Moonwell.Damage` | [Reactions to each stage of a hit or heal](/moonwell/damage/), and barriers that absorb damage. |
 | `Moonwell.Interactions` | [Auras, gizmos, and finding what is nearby](/moonwell/interactions/). |
 | `Moonwell.Areas` | [Parts of the map that units enter and leave](/moonwell/areas/). |
 | `Moonwell.Cli` | [The `moonwell` command](/moonwell/reference/cli-and-build/). |
@@ -45,14 +45,15 @@ The packages are ready to use, but their design can still change between version
 | --- | --- |
 | `Moonwell.Frames` | [Panels, text, images, buttons, and sliders](/moonwell/frames/) on each player's screen. |
 | `Moonwell.Kit` | [Windows, tabs, lists, shops, talent trees, and unit frames](/moonwell/ui-kit/) made on Frames. |
-| `Moonwell.Input` | [Each player's mouse, keyboard, and camera](/moonwell/input/). |
+| `Moonwell.Input` | [Each player's mouse and keyboard](/moonwell/input/). |
+| `Moonwell.Camera` | [Each player's camera](/moonwell/camera/), and cameras that follow a unit. |
 | `Moonwell.Spells` | [Ready spells to inherit](/moonwell/spell-templates/): a bolt, a wave, a dash, a leap, a blast, a pulsing channel, a chain, and a summon. |
-| `Moonwell.Stats` | [Stats with modifiers](/moonwell/stats/), and ready-made crit, evasion, block, barriers, and life steal. |
+| `Moonwell.Stats` | [Stats with modifiers](/moonwell/stats/), and ready-made crit, evasion, block, resistance, and life steal. |
 | `Moonwell.Physics` | [Missiles, knockback, and walls](/moonwell/physics/). |
 | `Moonwell.Terrain` | [The ground's height, slope, and pathing, and changes to the ground](/moonwell/terrain/). |
 | `Moonwell.Pathing` | [Where a unit fits, routes by size, building places, and mazing](/moonwell/pathing/). |
 | `Moonwell.Procgen` | [Ground, trees, camps, and roads made from a seed](/moonwell/procedural-maps/). |
-| `Moonwell.AI`, `Moonwell.AI.Combat` | [Brains, scoring, behaviour trees, lane walkers, and squads](/moonwell/ai/). |
+| `Moonwell.AI`, `Moonwell.AI.Combat` | [Brains, scoring, behaviour trees, marches, squads, and units that fight along a route](/moonwell/ai/). |
 | `Moonwell.Json` | [JSON in the game, and typed data files](/moonwell/data-files/). |
 | `Moonwell.Melee` | [The game's melee start and victory](/moonwell/melee/). |
 | `Moonwell.Simulation` | [Tests that run the map's code on a fake of the game](/moonwell/simulation/). |
@@ -100,7 +101,7 @@ The packages are ready to use, but their design can still change between version
 <div class="cards">
   <LinkCard
     title="Damage & Healing"
-    description="React to each stage of a hit or heal, and deal damage from code."
+    description="React to each stage of a hit or heal, deal damage from code, and add barriers."
     href="/moonwell/damage/"
   />
   <LinkCard
@@ -135,8 +136,13 @@ The packages are ready to use, but their design can still change between version
   />
   <LinkCard
     title="Input"
-    description="Mouse, keyboard, and camera for each player."
+    description="Mouse and keyboard for each player."
     href="/moonwell/input/"
+  />
+  <LinkCard
+    title="Camera"
+    description="Move, limit, and shake each player's camera, or have it follow a unit."
+    href="/moonwell/camera/"
   />
   <LinkCard
     title="Spell templates"
@@ -145,7 +151,7 @@ The packages are ready to use, but their design can still change between version
   />
   <LinkCard
     title="Stats"
-    description="Bases, modifiers, and ready-made crit, evasion, block, and barriers."
+    description="Bases, modifiers, and ready-made crit, evasion, block, and life steal."
     href="/moonwell/stats/"
   />
   <LinkCard
@@ -170,7 +176,7 @@ The packages are ready to use, but their design can still change between version
   />
   <LinkCard
     title="AI"
-    description="Brains, scoring, behaviour trees, lane walkers, and squads."
+    description="Brains, scoring, behaviour trees, marches, and squads."
     href="/moonwell/ai/"
   />
   <LinkCard

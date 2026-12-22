@@ -5,7 +5,7 @@ description: Run a map's own code in .NET on a fake of the game, faster than rea
 
 ## What it is
 
-`Moonwell.Simulation` runs a map's own code in .NET on a fake of the game, faster than real time: its components, brains, reactions, and timers, with units that walk, chase, and fight by their object data. A test plays a map's AI through a fight or a long game and checks what it decided. The same seed gives the same run.
+`Moonwell.Simulation` runs a map's own code in .NET on a fake of the game, faster than real time: its components, brains, reactions, and timers, with units that walk, fight, cast, train, and build by their object data. A test plays a map's AI through a fight or a long game and checks what it decided. The same seed gives the same run.
 
 It goes in a test project beside the map project, or in the map project's `tests` folder. A new project's `.csproj` leaves `tests` out of the map with `<Compile Remove="tests/**" />`, because the build compiles every other `.cs` under the map project into the map. Only the test project references `Moonwell.Simulation`.
 
@@ -24,7 +24,7 @@ MyMap.Tests\GuardTests.cs
 
   <ItemGroup>
     <ProjectReference Include="..\MyMap\MyMap.csproj" />
-    <PackageReference Include="Moonwell.Simulation" Version="0.67.0" />
+    <PackageReference Include="Moonwell.Simulation" Version="0.70.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
@@ -33,7 +33,7 @@ MyMap.Tests\GuardTests.cs
 </Project>
 ```
 
-`dotnet test MyMap.Tests` runs the tests. A map whose code names `Data`, `Placed`, or `Lua` needs a `moonwell build` first, which writes those classes for the compile. Moonwell's analyzer leaves a test project alone, so a test may loop over a dictionary such as `sim.World.Files`.
+`dotnet test MyMap.Tests` runs the tests. A map whose code names `Data`, `Placed`, or `Lua` needs a `moonwell build` first, which writes those classes for the compile. Moonwell's analyzer leaves a test project alone, because its code runs on .NET only.
 
 ## A first test
 
@@ -72,6 +72,8 @@ public class GuardTests
 }
 ```
 
+A test asks the map's own objects for most things: `unit.Life`, `player.Gold`, `player.HasWon`, `unit.CurrentOrder`. `sim` starts and runs the game, and `sim.World` has what the map's code cannot do or read.
+
 | Call | What it does |
 | --- | --- |
 | `Simulation.Start<Settings>(seed)` | Starts the map as the game would. It puts the map's slots playing on their teams, registers its object classes, adds its `Components` and `PlayerComponents`, then runs every `OnGameStart`. The seed gives the dice of the attacks, and the map's own random numbers. |
@@ -87,32 +89,68 @@ public class GuardTests
 
 Every standard class is known by its game id, so `hero.AddAbility<Human.Abilities.StormBolt>()` and `Unit.Create<Human.Units.Footman>(...)` work in every start. The map's own classes are known only with the map's start.
 
-## What a start knows
+`new StartOptions { ... }` changes a start. `People = 3` seats only the first three people, `Slots` gives slots of the test's own, `OpenGround = true` gives open ground, `Production = false` has orders to train and build come to nothing, and `FailOnError = true` makes the start or `Run` that an error came in throw at once.
 
-A start gets what the map's last `moonwell build` worked out, from `build/generated/SimulatedStart.g.cs`, which the test project compiles with the map. So a simulation is one build behind: build the map with `moonwell build`, then compile the tests again, whenever the object data, the spells, or the constants change. The file holds the casting dummy's type, each spell's order, requirements, and targets, what each type trains, the hero experience table, and the day's hours of the map's constants. A map never built, or built before 0.49.0, has none of it. A development build says to build again when a cast has no dummy type registered.
+## Build first
 
-A unit plays by its type's numbers, which are its object data's on .NET, or what `SetNumbers(typeId, new UnitNumbers { ... })` gives for units made from then on.
+A start gets what the map's last `moonwell build` worked out: the casting dummy, each spell's order and targets, what each type trains, the hero constants, the length of the day, and the ground. So a simulation is one build behind. Build the map with `moonwell build`, then compile the tests again, whenever the object data, the spells, the terrain, or the constants change.
 
-Each start is a fresh game. It takes every stat's links and bases away, puts the ready-made stats' limits back, and turns `StatsSystem.ShowTexts` back on. The game's state is static, so only one simulation runs at a time. Stop using the first before starting a second, and run tests one after the other.
+A map never built plays with the standard constants on open ground, and a cast through a dummy (`CastOn`, `CastAt`) stops the next `Run` with a message that says to build.
+
+Each start is a fresh game. One simulation runs at a time, because the game's state is static. A later start takes the game from the one before, whose `Run` then throws.
+
+## Where the numbers come from
+
+Units, items, abilities, and upgrades have the numbers of their object data. An object made in World Editor with no class is not read, so give it numbers, or give any type others. They hold for what is made from then on.
+
+```csharp
+sim.SetNumbers(id, new UnitNumbers { Life = 420f, MoveSpeed = 270f, AttackRange = 90f, AttackCooldown = 1.35f, Damage = 11 });
+sim.SetAbility(bolt, new AbilityNumbers { Levels = 3, Order = "thunderbolt", Cooldown = [9f], ManaCost = [75, 85, 95], Range = [600f] });
+```
+
+`SetItem`, `SetProduction`, and `SetUpgrade` do the same for items, what a building makes, and research.
 
 ## What the fake plays and what it does not
 
-- A simulation does not play what a stock ability does itself. A class built on Storm Bolt has its damage and stun from the game's own ability, so a simulated cast spends the mana, starts the cooldown, and with `sim.World.PlaySpellEvents` on runs the class's `OnCasting`, `OnCast`, and `OnFinished`. The target's life is not lowered by the bolt. Test the numbers in the class (`ability.Default.Damage[level]`) and what the map's own code does in the events. Give the spell an effect with `sim.World.Dummies.Spell(abilityId, order, SpellKind.Target, (caster, target, x, y) => ...)` to play it.
-- `PlaySpellEvents` is off by default. A cast made with it off spends the mana and starts the cooldown and runs none of the three reactions. A line on the screen and in `sim.Errors` names the switch, so a test that ends with `sim.Errors.ExpectNone()` fails on it.
-- `sim.World.RunProduction = true` makes a simulation carry out orders to train, research, and build.
-- A kill gives the heroes in range its experience, by the map's gameplay constants. `sim.World.KillsGiveExperience = false` turns it off for a map whose tests give the experience of a kill by hand.
-- No destructable type is a tree until a test adds it to `sim.World.TreeTypes`.
-- The ground is flat at 0 with no cliffs or hills unless the map references `Moonwell.Terrain` and has been built. Since 0.58.0 the ground is the map's own pathing. `new StartOptions { OpenGround = true }` gives any map open ground. `sim.InstallPathing()` installs it for a game started with no map.
-- Units have no collision, so a fast simulation shows a squad's spots, pace, and orders, but not crowding.
-- A start registers the map's save classes itself, so `SaveGame.Save` and `FromCode` work in a test.
-- Files a player writes go to the folder the build would pick: `sim.World.Files` holds `MyRpg\settings.txt`. `sim.ReadFile(player, path)` and `sim.WriteFile(player, path, text)` read and write them. A person's slot is `Player 1` in a simulation.
-- `sim.Leave(player)` makes a person leave in one call.
-- `sim.World.Chat(player, "-go now")` types a line as a person. It throws for a slot no person plays.
-- What the map printed is in `sim.World.Printed` for `Game.Print`, and in `PrintedTexts` for `player.Print`.
+It plays:
+
+- **Walking.** With [Terrain](/moonwell/terrain/) or [Pathing](/moonwell/pathing/) in the map, units go round walls, water, buildings, and trees. Without either they walk straight.
+- **Fighting.** Idle units find enemies, chase, and swing. Every hit goes through the stages of the damage package. `AcquireRange = 0` keeps a unit still.
+- **Casting.** An order to cast spends the mana, starts the cooldown, and runs `OnCasting`, `OnCast`, and `OnFinished`. It is refused as in the game.
+- **Production.** Orders to train, research, upgrade, and build are paid for, queued, and finished, with food.
+- **Heroes.** Kills give experience, and levels and attributes give what the map's constants say.
+- **The rest of a game.** Transports, item use and item tables, regeneration, and the hour of the day.
+
+It does not play:
+
+- What a stock ability, aura, or item does itself. A class built on Storm Bolt gets its damage and stun from the game, so a simulated cast does not lower the target's life. Test the numbers in the class (`ability.Default.Damage[level]`) and what your code does in the events, or give the effect with `sim.World.Spell(abilityId, order, SpellKind.Target, (caster, target, x, y) => ...)`.
+- Units that crowd and push. They walk through each other.
+- Fog and sight, a second weapon, mining, repair, and rally points.
+- What World Editor placed: units, regions, cameras, and sounds.
+- Raw natives. `Natives.X` has no body on .NET, so a call to one stops the run with its name. Keep it behind `#if MOONWELL_LUA`, which the map's build defines.
+
+So a simulation shows how the map's own logic decides, not exactly how a fight ends in the game.
+
+## People, texts, and files
+
+```csharp
+sim.World.Chat(Player.One, "-wave 3");                  // a line as a person types it
+sim.World.PlayerSelects(Player.One, hero);
+sim.World.PlayerOrders(hero, "smart", raider);          // a person's order
+sim.World.PressEsc(Player.One);
+sim.Leave(Player.Two);
+
+Assert.Contains("Wave 3", sim.World.Printed);           // every line, to everyone or to one player
+Assert.Contains("Welcome", sim.World.PrintedTo(Player.One));
+```
+
+- `sim.World.LocalSlot` is the machine the test looks from, slot 0 unless set. `Local.For` runs for that player only.
+- `sim.ReadFile(player, path)` and `sim.WriteFile(player, path, text)` read a player's file and put one in place. Each person has files of their own.
+- Save classes work with no setup. A person's slot is named `Player 1` in a simulation, and a save is sealed with that name.
 
 ### Errors
 
-`sim.Errors` keeps every error and refusal the map's game reported, in order and whole, in every build. `sim.Errors[i]` has the `Label`, `Message`, `Exception`, `Where`, `IsRefusal`, and `Time`. `sim.Errors.From("Label.")` picks those of a label, and `Clear()` forgets them. `new StartOptions { FailOnError = true }` makes the start, `Run`, or `RunUntil` that an error came in throw at once.
+`sim.Errors` keeps every error and refusal the map's game reported, in order and whole, in every build. `sim.Errors[i]` has the `Label`, `Message`, `Exception`, `Where`, `IsRefusal`, and `Time`. `sim.Errors.From("Label.")` picks those of a label, and `Clear()` forgets them.
 
 ## Frames
 
@@ -128,11 +166,11 @@ sim.Click(button, Player.One);                     // a click on a button
 sim.TypeInChat(Player.One, "-go");                 // a chat line, as a person types it
 ```
 
-`RectOf(frame, aspect)` gives a `ScreenRect` with `Left`, `Bottom`, `Right`, `Top`, `Width`, `Height`, `Overlaps(other)`, and `Contains(other)`. The aspect is the window's width over height, 4:3 unless given. It follows the anchor and offset, `Fill`, `Attach` ties, the size, and the frame's own `Scale`. `ScreenRect.TopBar(aspect)` and `ScreenRect.Console()` are the boxes of the game's top bar and console. It throws for a frame with no size of its own here, such as a label's height, or one tied to a piece of the game's HUD. `Click(frame, player)` throws for a frame turned off for that player.
+`RectOf(frame, aspect)` gives a `ScreenRect` with `Left`, `Bottom`, `Right`, `Top`, `Width`, `Height`, `Overlaps(other)`, and `Contains(other)`. The aspect is the window's width over height, 4:3 unless given. It follows the anchor and offset, `Fill`, `Attach` ties, the size, and the frame's own `Scale`. `ScreenRect.TopBar(aspect)` and `ScreenRect.Console()` are the boxes of the game's top bar and console. It throws for a frame with no size of its own here, such as a label's height, or one tied to a piece of the game's HUD. `Click(frame, player)` throws when that player could not click the frame. `sim.Of(frame)` reads what a frame shows, such as its `Text` and `Shown`, and `sim.ShownTo(frame, player)` whether a player sees it.
 
 ## Input and cameras
 
-With [Input](/moonwell/input/) in the map, the simulation installs a fake input world before any `OnGameStart`. A test can then press keys, click the ground, and read each player's camera.
+With [Input](/moonwell/input/) in the map, a test can press keys and click the ground. With [Camera](/moonwell/camera/), it can read each player's camera.
 
 ```csharp
 sim.Press(Player.One, Key.Q, shift: true);
@@ -144,6 +182,6 @@ var camera = sim.CameraOf(Player.One);
 
 ## Things to know
 
-- The same simulation holds the physics and the spell templates. A missile, a push, or a knockback where nothing installed the ground reports "Moonwell.Terrain is not installed" in `sim.Errors`.
-- `sim.World.Advance` moves the fake's time without the play, so units neither walk nor fight. Use `Run`.
-- A removed unit's handle stays queued until the next clock advance. A test that checks a `WeakReference` after `Remove()` should run the simulation on before it collects.
+- With [Terrain](/moonwell/terrain/) or [Pathing](/moonwell/pathing/) in the map, a simulation has the map's own size, water, tiles, and pathing on flat ground. `sim.Ground` changes it, as in `sim.Ground!.Block(0f, 0f, 512f, 128f)`.
+- Missiles, pushes, knockbacks, walls, and the spell templates move and hit as in the game.
+- [Areas](/moonwell/areas/) hear units enter and leave, except one made from a World Editor region, which is not read.

@@ -8,7 +8,7 @@ description: Give a map the game's own melee start and melee victory, with a rac
 A melee game is the one the game's own melee maps play. Each player starts with a hall and workers by its race, builds and fights, a team with no building left loses, and the last players standing win. A map of your own gets the same rules from `Moonwell.Melee`: two game components and one class of data, with a race of the map's own where it has one.
 
 ```xml
-<PackageReference Include="Moonwell.Melee" Version="0.67.0" />
+<PackageReference Include="Moonwell.Melee" Version="0.70.0" />
 ```
 
 Its types are in the `Moonwell` namespace, and a map that does not reference it carries none of its code.

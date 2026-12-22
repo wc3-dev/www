@@ -82,7 +82,7 @@ Thresholds and timings are numbers to tune, so keep them in a `data` file and re
 `Moonwell.Json` reads and writes JSON in the game, as a tree with the names of .NET's `System.Text.Json.Nodes`. A map that does not reference it carries none of its code.
 
 ```xml
-<PackageReference Include="Moonwell.Json" Version="0.67.0" />
+<PackageReference Include="Moonwell.Json" Version="0.70.0" />
 ```
 
 Its types are in the `Moonwell.Json` namespace.
@@ -120,6 +120,6 @@ ReadFile(player, "settings.txt", text =>
 - The game reads a path once a game. Moonwell hides that for what the map writes, so a read of a path gives the text last written to it in this game.
 - A replay writes no files, so watching one leaves the players' files as they were. `Game.IsReplay` is true on the machine that watches one. Read it inside `Local.For`.
 - The player can open and change a file, so check what you read, or write it encrypted: `PlayerFile.Write(player, "unlocks.txt", text, encrypted: true)`, read back with `encrypted: true`. An encrypted file is sealed under the map's `SaveKey` for that player's name and file name. A file that was changed or copied reads as null. Leave a file plain when the player may edit it, as with settings.
-- Reading files needs the `Moonwell.Objects` package, because the game gives a file back through an ability Moonwell adds with the id `AMWf`. No object of the map may have that id.
+- The game gives a file back through an ability Moonwell adds with the id `AMWf`. No object of the map may have that id.
 
 `Share(player, () => value, value => ...)` on a scope hands every machine what one machine knows: a text, a whole number, a float, or a bool. See [Multiplayer](/moonwell/multiplayer/).

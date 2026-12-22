@@ -13,7 +13,7 @@ When Moonwell creates or wraps a unit of a registered type, it uses that type's 
 
 ### Creating and wrapping actors
 
-Create game objects with `Unit.Create<T>(player, x, y, scope)`, `Item.Create<T>(x, y, scope)`, or `Destructable.Create<T>(x, y, scope)`. You can use `Game.Instance` for a game-long lifetime or a shorter scope for a temporary object. A unit's `Owner` property is the Warcraft III player. Its `Parent` is the scope that controls its lifetime.
+Create game objects with `Unit.Create<T>(player, x, y, scope)`, `Item.Create<T>(x, y, scope)`, or `Destructable.Create<T>(x, y, scope)`. Wherever a place is asked for, you can give x and y or a `Vector2`. You can use `Game.Instance` for a game-long lifetime or a shorter scope for a temporary object. A unit's `Owner` property is the Warcraft III player. Its `Parent` is the scope that controls its lifetime.
 
 Given an existing game handle, use `Unit.Of(handle)`, `Item.Of(handle)`, or `Destructable.Of(handle)`. Moonwell can create and initialize the wrapper on first use, so do this in synchronized code.
 
@@ -56,7 +56,7 @@ Use `actor.Get<T>()` for the first attached match, `GetAll<T>()` for a list in a
 
 `OnAdded` can read `Actor` or the typed property such as `Unit`. Use `OnRemoved` to clean up. Both are `protected`, so write `protected override void OnAdded()`. `HasEnded` becomes true after the end finishes. A component ends with its actor and can also be held by a shorter-lived scope with `heldBy:`.
 
-For an item that grants a component while carried, use `carrierUnit.Add(new Haste(), heldBy: Carry)` inside that item's `OnPickedUp`. The carried item's scope handles cleanup. Removing by type during `OnDropped` can remove the gift of a different item and triggers MW0055.
+For an item that grants a component while carried, use `carrierUnit.Add(new Haste(), heldBy: Carry)` inside that item's `OnPickedUp`. The carried item's scope handles cleanup. Removing by type in `OnDropped` can take the gift of a different item, because `Remove<T>()` takes the first of the class.
 
 ## Reactions
 
@@ -85,7 +85,7 @@ A hook needs `override`, and only Moonwell calls it. A hook written without `ove
 
 ### Dispatch order
 
-For events delivered to all these layers, the affected object's hook runs first, followed by its attached components in order, then game components, then components of the players the event concerns. A game component can react to events for the whole map. For damage and death, player components can hear the victim's side and then the source or killer's side. Cast events go to the caster's player. See the [complete reactions guide](https://github.com/wc3-dev/moonwell/blob/v0.67.0/docs/guide/components.md#components-and-reactions) for event-specific details.
+For events delivered to all these layers, the affected object's hook runs first, followed by its attached components in order, then game components, then components of the players the event concerns. A game component can react to events for the whole map. For damage and death, player components can hear the victim's side and then the source or killer's side. Cast events go to the caster's player.
 
 The core damage hooks run after armor and expose `Damage.Amount`. For reactions at distinct damage stages, use [`Moonwell.Damage`](/moonwell/damage/). Reactions can trigger other reactions synchronously. An exception in one is reported with its source location and Moonwell continues dispatching.
 
@@ -99,7 +99,10 @@ A unit's death and the end of its lifetime are separate. A corpse can still exis
 | `unit.Teleport(x, y)` | Moves the unit at once through the game's pathing and ends its order. |
 | `unit.PlaceAt(x, y)` | Moves the unit at once with no pathing and keeps its order. |
 | `unit.OrderOn(Orders.Attack, target)` | Orders the unit to act on a target. |
+| `unit.QueueAt(Orders.Move, x, y)` | Puts an order last in the unit's queue, as Shift does. `Queue` and `QueueOn` take no target and a target. `QueueAt<T>(x, y)` queues a cast of the unit's own ability. |
 | `unit.Stop()` | Ends what the unit is doing. |
 | `item.PlaceAt(x, y)` | Moves an item to a pathable spot. |
 
-A unit, item, or destructable that the game has removed gives the last value you read or set, and changing it does nothing. Check `IsGone` when that matters.
+`unit.Position` gives a unit's place as a `Vector2`.
+
+A unit, item, or destructable that has left the game still answers. It gives 0, false, or nothing for what it could do, such as its life, orders, and inventory, and its last value for what it was, such as its name, type, owner, and place. Changing it does nothing. Check `IsGone` when that matters.

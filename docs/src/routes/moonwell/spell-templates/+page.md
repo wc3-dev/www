@@ -6,7 +6,7 @@ description: Ready spells to inherit, such as a bolt, a wave, a dash, a leap, a 
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Spells" Version="0.67.0" />
+<PackageReference Include="Moonwell.Spells" Version="0.70.0" />
 ```
 
 Its types are in the `Moonwell.Spells` namespace. It brings `Moonwell.Objects` and `Moonwell.Physics` with it. Each template is an ability class to inherit and set numbers on. It is built on a Channel ability, whose targeting the template sets.
@@ -68,10 +68,12 @@ Every template but `Summon<T>` deals `Damage` to each unit it hits, from the cas
 | Member | Use |
 | --- | --- |
 | `Affects` | Whose units the default `CanHit` takes: `Affected.Enemies` unless set, `Allies` (the caster's player's units, the caster among them, and allied players' units), or `Everyone`. |
-| `CanHit(cast, target)` | Override it to refuse units. By default it takes living units that are not invulnerable and have no Locust, and the unit the cast is ordered at. |
+| `CanHit(cast, target)` | Override it to refuse units. By default it takes living units that are not invulnerable, not immune to spells, and have no Locust. |
 | `OnHit(cast, target)` | Runs for each unit hit, after the damage and heal. |
 | `Hit(cast, target, scale, area)` | For a class that does its own work in `OnCast`: the damage and heal at the cast's level, then `OnHit`. `scale` is a share of both, and `area: true` marks the hit as an area's. |
 | `JumpNumber` | In a `Chain`'s `OnHit`: 0 for the unit the cast is ordered at, 1 for the first jump, and so on. The falloff is already worked out. |
+
+A template neither hurts nor heals a unit that is immune to spells, even one it is ordered at. Override `CanHit` in a spell that must reach one.
 
 Neutral Passive's units are no enemy and no ally, so an area and a jump leave them out, as the game's Chain Lightning does. A bolt or a chain ordered at one hits it. A `Bolt` flies on past a unit it cannot hit.
 

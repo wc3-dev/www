@@ -6,10 +6,10 @@ description: Fire missiles that fly, arc, bounce, and hit, knock units back, and
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Physics" Version="0.67.0" />
+<PackageReference Include="Moonwell.Physics" Version="0.70.0" />
 ```
 
-The types are in the `Moonwell` namespace. The package brings `Moonwell.Maths`, `Moonwell.Terrain`, and `Moonwell.Interactions` with it. A map that does not reference it carries none of its code. The [spell templates](/moonwell/spell-templates/) are built on it.
+The types are in the `Moonwell` namespace. The package brings `Moonwell.Terrain`, `Moonwell.Interactions`, and `Moonwell.Maths` with it. A map that does not reference it carries none of its code. The [spell templates](/moonwell/spell-templates/) are built on it.
 
 ## Fire a missile
 
@@ -194,7 +194,7 @@ var wall = Wall.Create(0f, 0f, 400f, 0f, scope, height: 200f, bounciness: 0.5f);
 Physics.Gravity = 600f;
 ```
 
-`Ballistics.Velocity(from, to, speed, high, gravity, out velocity)` finds the velocity that lands a shot on a point, and `Ballistics.Speed(from, to, angle, gravity, out speed)` finds the speed for a given angle. They return false when the point cannot be reached.
+`Ballistics` is in [`Moonwell.Maths`](/moonwell/maths/). `Ballistics.Velocity(from, to, speed, high, gravity, out velocity)` finds the velocity that lands a shot on a point, and `Ballistics.Speed(from, to, angle, gravity, out speed)` finds the speed for a given angle. They return false when the point cannot be reached.
 
 ## Things to know
 

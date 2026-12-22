@@ -137,7 +137,7 @@ A value is anything `System.Text.Json` writes: an anonymous object, a record, a 
 
 Build code uses .NET in full, `Moonwell.BuildTime`, and War3Net. It cannot name the game's classes, such as `Unit`, `Terrain`, your own, `Placed`, and `Data`, which are not compiled yet when it runs. Game code cannot name build code. Either is error MW0058 and stops the build. The rules about the game and its Lua do not apply in `buildtime`: a `Random`, the clock, and files are fine there. Reload the project in the editor after making the folder, so that it knows `BuildStep`.
 
-The build runs the steps when a file under `buildtime`, `map`, `assets`, or `data` has changed since the last run, and otherwise keeps the last run's results and prints its warnings again. A step that reads other files calls `Reads` in `Run` for each place. Write steps so that the same files give the same result: one that reads the clock or the network gives a map that differs from build to build.
+The build runs the steps when a file under `buildtime`, `map.w3x`, `assets`, or `data` has changed since the last run, and otherwise keeps the last run's results and prints its warnings again. A step that reads other files calls `Reads` in `Run` for each place. Write steps so that the same files give the same result: one that reads the clock or the network gives a map that differs from build to build.
 
 ## Test build code
 
@@ -163,7 +163,7 @@ MyMap\tests\BuildTime\CreepPathTests.cs
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Moonwell.BuildTime" Version="0.67.0" />
+    <PackageReference Include="Moonwell.BuildTime" Version="0.70.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
