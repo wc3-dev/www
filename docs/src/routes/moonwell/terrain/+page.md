@@ -6,7 +6,7 @@ description: Read the ground's height, slope, and pathing, cast rays against it,
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Terrain" Version="0.70.0" />
+<PackageReference Include="Moonwell.Terrain" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. A map that does not reference the package carries none of its code and no grid.

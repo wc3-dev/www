@@ -82,7 +82,7 @@ Thresholds and timings are numbers to tune, so keep them in a `data` file and re
 `Moonwell.Json` reads and writes JSON in the game, as a tree with the names of .NET's `System.Text.Json.Nodes`. A map that does not reference it carries none of its code.
 
 ```xml
-<PackageReference Include="Moonwell.Json" Version="0.70.0" />
+<PackageReference Include="Moonwell.Json" Version="0.70.1" />
 ```
 
 Its types are in the `Moonwell.Json` namespace.

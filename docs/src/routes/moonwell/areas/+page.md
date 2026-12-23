@@ -6,7 +6,7 @@ description: Run code when units enter, stay in, and leave a part of the map wit
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Areas" Version="0.70.0" />
+<PackageReference Include="Moonwell.Areas" Version="0.70.1" />
 ```
 
 It brings `Moonwell.Maths` with it. The types are in the `Moonwell` namespace.

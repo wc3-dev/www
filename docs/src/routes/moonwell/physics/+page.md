@@ -6,7 +6,7 @@ description: Fire missiles that fly, arc, bounce, and hit, knock units back, and
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Physics" Version="0.70.0" />
+<PackageReference Include="Moonwell.Physics" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. The package brings `Moonwell.Terrain`, `Moonwell.Interactions`, and `Moonwell.Maths` with it. A map that does not reference it carries none of its code. The [spell templates](/moonwell/spell-templates/) are built on it.

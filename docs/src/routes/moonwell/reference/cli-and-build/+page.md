@@ -72,7 +72,7 @@ When launching the built map, the CLI passes:
 
 With `--graphics`, it also passes the game's `-hd` option. The CLI rejects an archive path longer than 173 characters for a launch. Build from a shorter path if you hit this check.
 
-The build warns when the installed game is another version than the one Moonwell's natives and standard object values were made from, 3.0.1.24371 for 0.70.0.
+The build warns when the installed game is another version than the one Moonwell's natives and standard object values were made from, 3.0.1.24371 for 0.70.1.
 
 ## Exit codes
 

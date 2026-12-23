@@ -7,7 +7,7 @@ description: "All-in-one modding framework for Warcraft III: Reforged."
 import LinkCard from "#docs/LinkCard.svelte";
 </script>
 
-Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.70.0, the Public Beta.
+Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.70.1, the Public Beta.
 
 A project has a C# project file and a World Editor map saved as the `map.w3x/` folder. Keep terrain and placements in World Editor. Declare object data and gameplay in C#.
 

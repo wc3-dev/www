@@ -6,7 +6,7 @@ description: Make hills, tiles, blocked ground, trees, camps, and roads from a s
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Procgen" Version="0.70.0" />
+<PackageReference Include="Moonwell.Procgen" Version="0.70.1" />
 ```
 
 Its types are in the `Moonwell.Procgen` namespace. It brings `Moonwell.Terrain` and `Moonwell.Maths` with it. The package makes ground from a seed while the game runs: hills, the tiles on them, where units cannot walk, and trees.

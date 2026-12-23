@@ -6,7 +6,7 @@ description: Ready spells to inherit, such as a bolt, a wave, a dash, a leap, a 
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Spells" Version="0.70.0" />
+<PackageReference Include="Moonwell.Spells" Version="0.70.1" />
 ```
 
 Its types are in the `Moonwell.Spells` namespace. It brings `Moonwell.Objects` and `Moonwell.Physics` with it. Each template is an ability class to inherit and set numbers on. It is built on a Channel ability, whose targeting the template sets.

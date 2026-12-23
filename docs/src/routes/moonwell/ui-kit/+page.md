@@ -6,7 +6,7 @@ description: Windows, tabs, lists, icon slots, shops, talent trees, and unit fra
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Kit" Version="0.70.0" />
+<PackageReference Include="Moonwell.Kit" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. The kit builds on [Frames](/moonwell/frames/), so it brings `Moonwell.Frames` with it. Each part of the kit is a frame: set it, listen to its events, add frames to it, or inherit it. A part keeps one set of values for everyone, as frames do. A click on a tab changes every player's view of it, so give each player a window of their own with `shownTo:`.

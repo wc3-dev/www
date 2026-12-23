@@ -23,7 +23,7 @@ The reactions run inside the call. It returns the damage they saw, or null when 
 `Moonwell.Damage` adds the stages before and after armor, the lethal stage, the stages of a heal, and barriers. Use the same version as the other Moonwell packages in the project.
 
 ```xml
-<PackageReference Include="Moonwell.Damage" Version="0.70.0" />
+<PackageReference Include="Moonwell.Damage" Version="0.70.1" />
 ```
 
 Its types are in the `Moonwell` namespace. The build starts the package when the map's code uses one of them.
