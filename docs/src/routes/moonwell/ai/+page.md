@@ -6,8 +6,8 @@ description: Give units, players, and the game brains that think, choose by scor
 ## Add the packages
 
 ```xml
-<PackageReference Include="Moonwell.AI" Version="0.70.0" />
-<PackageReference Include="Moonwell.AI.Combat" Version="0.70.0" />
+<PackageReference Include="Moonwell.AI" Version="0.70.1" />
+<PackageReference Include="Moonwell.AI.Combat" Version="0.70.1" />
 ```
 
 `Moonwell.AI` gives brains and blackboards, scoring, behaviour trees, marches, and squads. `Moonwell.AI.Combat` builds on it for units that walk a lane, pick their targets, cast, and pull back. Both have a namespace of their own: `Moonwell.AI` and `Moonwell.AI.Combat`.

@@ -6,7 +6,7 @@ description: React to each player's mouse and keyboard with Moonwell.Input.
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Input" Version="0.70.0" />
+<PackageReference Include="Moonwell.Input" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. The package gives each player a `Mouse` and a `Keyboard`. Get them with `player.Mouse()` and `player.Keyboard()`. The camera is in a [package of its own](/moonwell/camera/).

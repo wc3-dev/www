@@ -56,7 +56,7 @@ hero.SetBase(Stats.Rage, 50);      // this unit
 hero.AddBase(Stats.Rage, 5);       // the base plus an amount, for a tome or a level
 ```
 
-`SetBase(typeId, value)` sets one for a type id, and `SetBases` takes a table of them, so a table of hundreds of types is one call at the start. A player has `SetBase`, `GetBase`, and `AddBase` too.
+When two classes have the same name, the name finds the map's own class before a standard one. `SetBase(typeId, value)` sets one for a type id, and `SetBases` takes a table of them, so a table of hundreds of types is one call at the start. A player has `SetBase`, `GetBase`, and `AddBase` too.
 
 ### Stacking
 
@@ -104,10 +104,10 @@ public override void OnStatChanged(Stat stat, float before)
 These stats are units' only, and change the unit in the game: `Damage`, `Armor`, `AttackSpeed`, `MaxLife`, `MaxMana`, `MoveSpeed`, `LifeRegen`, `ManaRegen`, `Strength`, `Agility`, `Intelligence`, and `AttackRange`.
 
 - A map that names `Stat.Damage`, `Stat.Armor`, or `Stat.AttackSpeed` gets three abilities in its object data to carry the bonus.
-- `Damage` and `Armor` show as the card's green bonus. `AttackSpeed` is in percent points, as an item's "+15% attack speed", with no base.
+- `Damage` and `Armor` show as the card's green bonus. `AttackSpeed` is in percent points, as an item's "+15% attack speed", with no base. A slow is a negative amount: `Modify(Stat.AttackSpeed, -50, heldBy: this)` halves the attack rate. The game stops at -80 and +400.
 - `MoveSpeed` is held to the map's least and most speed, 150 to 400 unless its gameplay constants say otherwise.
 - When a most life or most mana changes through a stat, the unit's current value keeps its percent of the most: 325 of 650 with +100 becomes 375 of 750. A unit alive keeps at least 1 life.
-- A game stat is held at 0 or more. To allow a drain, lower the floor: `building.SetLeast(Stat.ManaRegen, null)` for one unit, or `Stat.Armor.Least = null` for every unit. `ResetLeast` puts it back. The game really drains at a regeneration below 0.
+- A game stat is held at 0 or more, all but `AttackSpeed`, which goes down to -80. To allow a drain, lower the floor: `building.SetLeast(Stat.ManaRegen, null)` for one unit, or `Stat.Armor.Least = null` for every unit. `ResetLeast` puts it back. The game really drains at a regeneration below 0.
 
 Giving a game stat a base makes Moonwell own that stat on the unit from then on. The base is Moonwell's number, the total goes to the game, and `Get` is Moonwell's total, not what the game shows. Until then the base is the game's number less Moonwell's part, so what the game changes meanwhile, such as a tome, stays.
 
@@ -141,7 +141,7 @@ A step covers the stats the game keeps whole: the most life and mana, the attrib
 `Moonwell.Stats` adds the ready-made stats, on `CombatStats`. They act on every hit and heal, with no line in your map. The package needs `Moonwell.Damage`, which comes with it.
 
 ```xml
-<PackageReference Include="Moonwell.Stats" Version="0.70.0" />
+<PackageReference Include="Moonwell.Stats" Version="0.70.1" />
 ```
 
 ```csharp

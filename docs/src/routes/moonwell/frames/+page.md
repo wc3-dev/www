@@ -6,7 +6,7 @@ description: Make panels, text, images, buttons, and sliders on each player's sc
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Frames" Version="0.70.0" />
+<PackageReference Include="Moonwell.Frames" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. The package is for the map's own interface: panels, labels, images, and the controls on each player's screen. [UI kit](/moonwell/ui-kit/) builds ready-made windows on it.

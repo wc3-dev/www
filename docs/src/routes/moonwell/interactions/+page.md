@@ -6,7 +6,7 @@ description: Build auras and proximity effects, place gizmos, and find nearby un
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Interactions" Version="0.70.0" />
+<PackageReference Include="Moonwell.Interactions" Version="0.70.1" />
 ```
 
 It brings `Moonwell.Maths` with it. The types are in the `Moonwell` namespace.

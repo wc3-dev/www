@@ -6,7 +6,7 @@ description: Ask where a unit fits, find the nearest free spot, find routes by s
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Pathing" Version="0.70.0" />
+<PackageReference Include="Moonwell.Pathing" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. The package brings `Moonwell.Terrain`, `Moonwell.Maths`, and `Moonwell.Objects` with it.

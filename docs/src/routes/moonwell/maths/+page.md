@@ -11,7 +11,7 @@ description: Vectors, angles, and bounds in core Moonwell, and easing, polygons,
 | `Moonwell.Maths` | `Ease`, `Polygon`, `Raycast`, `RayHit`, `Route`, and `Ballistics`. |
 
 ```xml
-<PackageReference Include="Moonwell.Maths" Version="0.70.0" />
+<PackageReference Include="Moonwell.Maths" Version="0.70.1" />
 ```
 
 All the types are in the `Moonwell` namespace. A map that does not reference the package carries none of its code.

@@ -9,7 +9,7 @@ description: Install Moonwell 0.70, create a map with the CLI, and try the Champ
 - Warcraft III: Reforged on the current 3.0 patch. The build reads `common.j` and `Blizzard.j` from the install.
 - A C# editor and, for editing the terrain or placing objects, World Editor.
 
-The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.70.0.
+The generated project targets `net10.0` and uses C# 13 for code compiled to Lua. The examples below follow Moonwell 0.70.1.
 
 ## Installation
 

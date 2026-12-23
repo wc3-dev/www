@@ -40,7 +40,7 @@ Derive one class from `Map` and configure it in its constructor. Use a game comp
 | `SupportedGraphics`, `StockAssets` | The graphics modes the map supports, and whether stock objects use their Classic look in every mode. |
 | `LoadingEmblem` | The race whose emblem the game draws over a loading screen. It is always written and defaults to `HudRace.Selectable`, which draws none. |
 
-`DataSet` offers `Default`, `Custom`, and `Melee`. `DataVersion` offers `ReignOfChaos`, `FrozenThrone`, and `ForsakenKingdom`. These settings select object data within the supported Reforged game. The summaries of the [`Map` class](https://github.com/wc3-dev/moonwell/blob/v0.70.0/src/Moonwell/Actors/Map.cs) describe every setting.
+`DataSet` offers `Default`, `Custom`, and `Melee`. `DataVersion` offers `ReignOfChaos`, `FrozenThrone`, and `ForsakenKingdom`. These settings select object data within the supported Reforged game. The summaries of the [`Map` class](https://github.com/wc3-dev/moonwell/blob/v0.70.1/src/Moonwell/Actors/Map.cs) describe every setting.
 
 `ObjectTypes.IdOf<T>()` gives the ID of a class anywhere, also in the map's constructor and in a static field.
 

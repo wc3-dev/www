@@ -6,7 +6,7 @@ description: Move, limit, and shake each player's camera, follow a unit, and fin
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Camera" Version="0.70.0" />
+<PackageReference Include="Moonwell.Camera" Version="0.70.1" />
 ```
 
 The types are in the `Moonwell` namespace. `player.Camera()` is that player's camera.

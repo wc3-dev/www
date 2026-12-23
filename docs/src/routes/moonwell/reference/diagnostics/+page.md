@@ -7,7 +7,7 @@ The Moonwell analyzer runs during the C# build. It checks synchronized and machi
 
 ## Analyzer rules
 
-The table follows Moonwell 0.70.0. The examples marked **Rejected** illustrate the corresponding diagnostic. All the rules are errors. In the examples `p` is a player and `u` is a unit.
+The table follows Moonwell 0.70.1. The examples marked **Rejected** illustrate the corresponding diagnostic. All the rules are errors. In the examples `p` is a player and `u` is a unit.
 
 | Rule | Title | Rejected | Write instead |
 | --- | --- | --- | --- |
