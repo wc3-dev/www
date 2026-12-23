@@ -94,7 +94,7 @@ function back() {
 }
 
 // In a field, Escape clears what was typed.
-function escape(event: KeyboardEvent) {
+function onkeydown(event: KeyboardEvent) {
   if (event.key === "Escape" && !(event.target instanceof HTMLInputElement)) back();
 }
 
@@ -108,7 +108,7 @@ async function copy(text: string) {
 }
 </script>
 
-<svelte:window onkeydown={escape} />
+<svelte:window {onkeydown} />
 
 <div class="menu">
   <Footman />
