@@ -41,23 +41,29 @@ export async function loadSwarm(): Promise<Swarm> {
   return swarm;
 }
 
-/** How many peers have all of each resource, by its position. */
-export function countSeeds(resources: Resource[], swarm: Swarm): Uint16Array {
+/** Makes a function that tells how many peers have all of a resource. */
+export function seedCounter(swarm: Swarm): (resource: Resource) => number {
   const copies = new Uint16Array(Math.ceil(archive.size / archive.pieceLength));
   let at = 0;
   for (const [count, length] of swarm.partial) {
     copies.fill(count, at, at + length);
     at += length;
   }
-  const seeds = new Uint16Array(resources.length);
-  for (const { position, start, size } of resources) {
+  return ({ start, size }) => {
     const last = Math.floor((start + Math.max(size, 1) - 1) / archive.pieceLength);
     // The least of its pieces, so a peer that is still downloading it does not count as having it.
     let least = Number.POSITIVE_INFINITY;
     for (let piece = Math.floor(start / archive.pieceLength); piece <= last; piece++)
       least = Math.min(least, copies[piece]);
-    seeds[position] = swarm.seeds + least;
-  }
+    return swarm.seeds + least;
+  };
+}
+
+/** How many peers have all of each resource, by its position. */
+export function countSeeds(resources: Resource[], swarm: Swarm): Uint16Array {
+  const count = seedCounter(swarm);
+  const seeds = new Uint16Array(resources.length);
+  for (const resource of resources) seeds[resource.position] = count(resource);
   return seeds;
 }
 

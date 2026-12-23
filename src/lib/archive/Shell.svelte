@@ -18,7 +18,7 @@ const pages = [
 ];
 </script>
 
-<div class="archive">
+<div class="archive plain">
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="/"><img src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
@@ -39,7 +39,6 @@ const pages = [
   /* The homepage's plain side, in place of its game interface. */
   :global(html:has(.archive)) {
     background: #140e0b;
-    font-family: "Source Sans 3", system-ui, sans-serif;
     font-size: 17px;
   }
 
@@ -48,24 +47,10 @@ const pages = [
   }
 
   .archive {
-    --canvas: #140e0b;
-    --surface: #231914;
-    --sunken: #0f0a08;
-    --line: #463429;
-    --text: #f1e9dc;
-    --muted: #cbbfaf;
-    --gold: #f3c65a;
-    --ember: #45201a;
-    /* Green, gold, orange and red tell the states of the swarm apart, for the colour-blind too. */
-    --green: #5bb58f;
-    --orange: #e87d2e;
-    --red: #e0568a;
     --header-height: 61px;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
-    color: var(--text);
-    line-height: 1.5;
   }
 
   /* The glow. */

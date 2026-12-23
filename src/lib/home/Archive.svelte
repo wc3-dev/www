@@ -1,14 +1,17 @@
 <!--
-  The asset archive as a wall of previews, newest first, which goes on as it is scrolled. It starts with those built
-  into the page. The whole index is fetched once the visitor scrolls, searches or picks a type.
+  The asset archive as a wall of previews, newest first, which goes on as it is scrolled. Each opens in the archive's
+  panel, over the homepage. It starts with those built into the page. The whole index is fetched once the visitor
+  scrolls, searches or picks a type.
 -->
 <script lang="ts">
 import { SvelteSet } from "svelte/reactivity";
 import { archive, byNewest, loadIndex, type Resource } from "#lib/archive/catalog.ts";
+import Panel from "#lib/archive/Panel.svelte";
 import { previews } from "#lib/archive/previews.ts";
+import { loadSwarm, type Swarm, seedCounter } from "#lib/archive/swarm.ts";
 import Side from "./Side.svelte";
 
-let { newest }: { newest: Pick<Resource, "id" | "title" | "thumb">[] } = $props();
+let { newest }: { newest: Resource[] } = $props();
 
 const batch = 48;
 const types = ["All", "Models", "Textures", "Icons"];
@@ -21,6 +24,8 @@ let query = $state("");
 let type = $state("All");
 let shown = $state(batch);
 let wall = $state<HTMLElement>();
+let panel = $state<Panel>();
+let swarm = $state.raw<Swarm>();
 // The previews that did not load, shown by name.
 const broken = new SvelteSet<string>();
 
@@ -56,6 +61,21 @@ function changed() {
   shown = batch;
   wall?.scrollTo(0, 0);
   load();
+}
+
+// The links are to the resource on the archive's page, for when they are opened in a new tab or without scripts.
+function open(event: MouseEvent, resource: Resource) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  panel?.show(resource);
+  if (swarm) return;
+  // Without an answer the panel is the same but for the seeds.
+  loadSwarm().then(
+    (loaded) => {
+      swarm = loaded;
+    },
+    () => {},
+  );
 }
 
 const preview = previews(broken, ".wall");
@@ -117,7 +137,11 @@ function end(node: HTMLElement) {
       {#each found.slice(0, shown) as resource (resource.id)}
         {@const pictured = resource.thumb && !broken.has(resource.id)}
         <li>
-          <a href="/archive#{resource.id}" class:bare={!pictured}>
+          <a
+            href="/archive#{resource.id}"
+            class:bare={!pictured}
+            onclick={(event) => open(event, resource)}
+          >
             {#if pictured}
               <img alt="" decoding="async" {@attach preview(resource.id)} />
             {/if}
@@ -141,6 +165,8 @@ function end(node: HTMLElement) {
     {/if}
   </div>
 </Side>
+
+<Panel bind:this={panel} {broken} seedsOf={swarm && seedCounter(swarm)} />
 
 <style>
   search {

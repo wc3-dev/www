@@ -15,6 +15,9 @@ export const contents = summary.contents;
 /** The folders of the torrent's first level, each a source the resources were gathered from. */
 export const collections = Object.keys(summary.collections);
 
+/** The label of a collection. */
+export const sourceOf = (collection: string) => collection[0].toUpperCase() + collection.slice(1);
+
 /**
  * Where the previews are served from, as <id>.webp. They are too many for the site's own files and live in an R2
  * bucket; VITE_ARCHIVE_THUMBS names another place, such as a local folder while developing.
@@ -138,7 +141,7 @@ export async function loadIndex(get = fetch): Promise<Resource[]> {
   const origins = index.origins.map(([name, medium]) => ({ name: one(name), medium: one(medium) }));
   const styles = index.styles.map(one);
   const settings = index.settings.map(one);
-  const sources = collections.map((name) => one(name[0].toUpperCase() + name.slice(1)));
+  const sources = collections.map((name) => one(sourceOf(name)));
   const tags = index.tags.map(one);
   // The rows are in the torrent's order, so each starts where the one before ended, past any unlisted files.
   const gaps = [...summary.gaps];

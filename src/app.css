@@ -48,3 +48,22 @@ body {
   min-height: 100dvh;
   background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgb(0 0 0 / 0.75) 100%);
 }
+
+/* The site's plain side, in place of the game's interface: the archive, the lobbies and the panel over either. */
+.plain {
+  --canvas: #140e0b;
+  --surface: #231914;
+  --sunken: #0f0a08;
+  --line: #463429;
+  --text: #f1e9dc;
+  --muted: #cbbfaf;
+  --gold: #f3c65a;
+  --ember: #45201a;
+  /* Green, gold, orange and red tell the states of the swarm apart, for the colour-blind too. */
+  --green: #5bb58f;
+  --orange: #e87d2e;
+  --red: #e0568a;
+  color: var(--text);
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  line-height: 1.5;
+}

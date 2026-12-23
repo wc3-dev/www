@@ -4,24 +4,21 @@
   labelled with is a tag to pick: its category, the work it is from, its style, its setting and more.
 -->
 <script lang="ts">
-import { onMount, tick } from "svelte";
+import { onMount } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import {
   archive,
   byNewest,
-  type Details,
   formatSize,
-  loadDetails,
   loadIndex,
-  magnet,
   type Resource,
   short,
-  thumbs,
+  sourceOf,
 } from "#lib/archive/catalog.ts";
+import Panel from "#lib/archive/Panel.svelte";
 import { previews } from "#lib/archive/previews.ts";
 import Shell from "#lib/archive/Shell.svelte";
-import { countSeeds, health, healthNames, loadSwarm, type Swarm } from "#lib/archive/swarm.ts";
-import Drawer from "#lib/finder/Drawer.svelte";
+import { countSeeds, health, loadSwarm, type Swarm } from "#lib/archive/swarm.ts";
 import Filters from "#lib/finder/Filters.svelte";
 import Button from "#lib/ui/Button.svelte";
 
@@ -61,9 +58,9 @@ let picked = $state<string[]>([]);
 let sort = $state("added");
 let shown = $state(pageSize);
 
-let open = $state.raw<Resource>();
-let details = $state.raw<Details>();
-let drawer = $state<Drawer>();
+// The resource in the panel.
+let open: Resource | undefined;
+let panel = $state<Panel>();
 // The previews that did not load, shown as resources without one.
 const broken = new SvelteSet<string>();
 const preview = previews(broken);
@@ -179,7 +176,7 @@ function clear() {
 function only(label: string) {
   clear();
   picked = [label];
-  drawer?.close();
+  panel?.close();
   scrollTo(0, 0);
 }
 
@@ -189,44 +186,12 @@ $effect(() => {
   shown = pageSize;
 });
 
-const sourceOf = (collection: string) => collection[0].toUpperCase() + collection.slice(1);
-
-function inside(held: Details["held"]): string {
-  const names = {
-    models: "model",
-    textures: "texture",
-    icons: "icon",
-    maps: "map",
-    other: "other file",
-  };
-  return Object.entries(held)
-    .map(([kind, n]) => `${n} ${names[kind as keyof typeof names]}${n === 1 ? "" : "s"}`)
-    .join(", ");
-}
-
 const plural = (n: number, noun: string) =>
   `${n.toLocaleString("en")} ${noun}${n === 1 ? "" : "s"}`;
 
-function date(day: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-async function show(resource: Resource) {
+function show(resource: Resource) {
   open = resource;
-  details = undefined;
-  loadDetails(resource).then(
-    (loaded) => {
-      if (open === resource) details = loaded;
-    },
-    () => {},
-  );
-  await tick();
-  drawer?.show();
+  panel?.show(resource);
   history.replaceState(history.state, "", `#${resource.id}`);
 }
 
@@ -236,6 +201,12 @@ function closed() {
 }
 
 onMount(async () => {
+  // A link to /archive?tag=<label> picks that tag.
+  const linked = new URLSearchParams(location.search).getAll("tag");
+  if (linked.length) {
+    picked = linked;
+    history.replaceState(history.state, "", location.pathname + location.hash);
+  }
   try {
     const collator = new Intl.Collator("en", { sensitivity: "base", numeric: true });
     const loaded = await loadIndex();
@@ -276,12 +247,6 @@ function follow() {
 }
 </script>
 <svelte:window onhashchange={follow} />
-
-{#snippet label(name: string)}
-  <button class="label" type="button" title="Show all of these" onclick={() => only(name)}
-    >{name}</button
-  >
-{/snippet}
 
 <svelte:head>
   <title>Asset Archive · wc3.dev</title>
@@ -377,109 +342,13 @@ function follow() {
     {/if}
   </main>
 
-  <Drawer title={open?.title} onclose={closed} bind:this={drawer}>
-    {#if open}
-      {#if open.thumb && !broken.has(open.id)}
-        <img
-          class="preview"
-          src="{thumbs}/{open.id}.webp"
-          width={open.thumb[0]}
-          height={open.thumb[1]}
-          alt="Preview of {open.title}"
-        />
-      {/if}
-
-      <dl>
-        {#if open.author}
-          <div>
-            <dt>{(details?.authors?.length ?? 1) > 1 ? "Authors" : "Author"}</dt>
-            <dd>
-              {#each details?.authors ?? [{ name: open.author }] as { name, url }, i}
-                {i ? ", " : ""}{#if url}<a href={url} rel="noopener noreferrer">{name}</a>{:else}{name}{/if}
-              {/each}
-            </dd>
-          </div>
-        {/if}
-        <div><dt>Category</dt><dd>{@render label(open.category)}</dd></div>
-        {#if open.origin}
-          <div><dt>From</dt><dd>{@render label(open.origin.name)}</dd></div>
-        {/if}
-        {#if open.style}
-          <div><dt>Style</dt><dd>{@render label(open.style)}</dd></div>
-        {/if}
-        {#if open.setting.length}
-          <div>
-            <dt>Setting</dt>
-            <dd>
-              {#each open.setting as setting, i (setting)}
-                {i ? ", " : ""}{@render label(setting)}
-              {/each}
-            </dd>
-          </div>
-        {/if}
-        <div><dt>Contains</dt><dd>{open.holds.join(", ")}</dd></div>
-        <div><dt>Size</dt><dd>{formatSize(open.size)}</dd></div>
-        <div><dt>Added</dt><dd>{date(open.added)}</dd></div>
-        <div><dt>Collection</dt><dd>{@render label(sourceOf(open.collection))}</dd></div>
-        {#if seeds}
-          {@const n = seeds[open.position]}
-          <div>
-            <dt>Seeds</dt>
-            <dd class={health(n)}>{n.toLocaleString("en")} · {healthNames[health(n)][0]}</dd>
-          </div>
-        {/if}
-        {#if details && inside(details.held)}
-          <div class="wide"><dt>Files</dt><dd>{inside(details.held)}</dd></div>
-        {/if}
-        {#if open.tags.length}
-          <div class="wide">
-            <dt>Tags</dt>
-            <dd class="tags">
-              {#each open.tags as tag}
-                <button type="button" onclick={() => only(tag)}>{tag}</button>
-              {/each}
-            </dd>
-          </div>
-        {/if}
-        <div class="wide">
-          <dt>In the torrent</dt>
-          <dd><code>{archive.name}/{open.collection}/{open.folder}</code></dd>
-        </div>
-      </dl>
-
-      <Button href={magnet(open.first, open.count)} autofocus>
-        Download {open.count === 1 ? "File" : `${open.count} Files`}
-      </Button>
-
-      {#if details?.description}
-        <p class="description">{details.description}</p>
-      {/if}
-
-      {#if details}
-        <table>
-          <caption class="sr-only">Files</caption>
-          <thead>
-            <tr>
-              <th scope="col">File</th>
-              <th scope="col" class="number">Size</th>
-              <th scope="col"><span class="sr-only">Download</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each details.files as [name, size], i}
-              <tr>
-                <td class="name">{name}</td>
-                <td class="number">{formatSize(size)}</td>
-                <td class="number">
-                  <a href={magnet(open.first + i)} aria-label="Download {name} alone">Only this</a>
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      {/if}
-    {/if}
-  </Drawer>
+  <Panel
+    bind:this={panel}
+    {broken}
+    seedsOf={seeds && (({ position }) => seeds[position])}
+    onlabel={only}
+    onclose={closed}
+  />
 </Shell>
 
 <style>
@@ -493,6 +362,11 @@ function follow() {
 
   a {
     color: var(--gold);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
   }
 
   .small {
@@ -679,109 +553,6 @@ function follow() {
     flex: none;
     height: 2.6rem;
     font: 1rem "Friz Quadrata", serif;
-  }
-
-  .preview {
-    align-self: center;
-    flex: none;
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 21rem;
-    border-radius: 0.75rem;
-    background: #2a201b;
-  }
-
-  .label {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--gold);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .label:hover {
-    text-decoration: underline;
-  }
-
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-top: 0.25rem;
-  }
-
-  .tags button {
-    padding: 0.2rem 0.6rem;
-    border: 0;
-    border-radius: 0.45rem;
-    background: #ffffff14;
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .tags button:hover {
-    background: #ffffff2b;
-  }
-
-  /* Its line breaks are the author's own. */
-  .description {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-size: 0.95rem;
-    white-space: pre-line;
-  }
-
-  code {
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 0.8rem;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-  }
-
-  th {
-    padding: 0 0.5rem 0.4rem 0;
-    color: var(--muted);
-    font-weight: 400;
-    text-align: left;
-  }
-
-  td {
-    padding: 0.45rem 0.5rem 0.45rem 0;
-    border-top: 1px solid var(--line);
-    vertical-align: top;
-  }
-
-  .name {
-    overflow-wrap: anywhere;
-  }
-
-  .number {
-    padding-right: 0;
-    padding-left: 0.5rem;
-    text-align: right;
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-
-  td a,
-  dd a,
-  p a {
-    color: var(--gold);
-    text-decoration: none;
-  }
-
-  td a:hover,
-  dd a:hover,
-  p a:hover {
-    text-decoration: underline;
   }
 
   @media (max-width: 52rem) {

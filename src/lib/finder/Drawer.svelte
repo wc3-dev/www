@@ -36,6 +36,7 @@ function outside(event: PointerEvent): boolean {
 </script>
 
 <dialog
+  class="plain"
   bind:this={dialog}
   aria-labelledby={id}
   {onclose}
