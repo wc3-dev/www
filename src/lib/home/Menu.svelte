@@ -109,7 +109,7 @@ async function copy(text: string) {
 <svelte:window {onkeydown} />
 
 <div class="menu">
-  <img class="wordmark" src="/wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV" />
+  <img class="wordmark" src="/wc3-dev-text.svg" width="192" height="59" alt="WC3.DEV" />
   <nav aria-label={name} bind:this={nav}>
     {#key name}
       {#each menus[name] as group}
@@ -169,7 +169,7 @@ async function copy(text: string) {
   }
 
   .wordmark {
-    width: 8rem;
+    width: 12rem;
     height: auto;
   }
 
