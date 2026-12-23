@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wall of packages</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.wall{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.tile{display:flex;flex-direction:column;justify-content:flex-end;min-height:150px;padding:16px;border-radius:14px;color:var(--ink);text-decoration:none;background:linear-gradient(155deg,hsl(var(--h) 48% 26%/.85),#1d1310d9 75%);box-shadow:inset 0 1px #ffffff30,inset 0 0 0 1px #ffffff14}.tile:hover{filter:brightness(1.25)}.tile b{font-size:20px;font-weight:600}.tile span{color:var(--soft);font-size:15.5px;line-height:1.35;margin-top:3px}.tile.big{grid-column:span 2}.wide h1{font-size:44px;padding-top:44px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:12px 24px;border-bottom:1px solid var(--line);scrollbar-width:thin}.strip a,.strip select{flex:none;padding:8px 13px;border:0;border-radius:9px;color:var(--soft);background:#ffffff0f;text-decoration:none;font:inherit}.strip select{color:var(--gold);background:#2c1b15}.strip a:hover{color:var(--ink)}.strip [aria-current]{color:var(--gold);background:#45201a}.shell{grid-template-columns:215px minmax(0,1fr)}.shell>.out{display:block!important}
+@media(max-width:1000px){.wall{grid-template-columns:1fr 1fr}}@media(max-width:800px){.shell>.out{position:static;max-height:190px;padding:16px 0 0}}@media(max-width:520px){.wall{grid-template-columns:1fr}.tile.big{grid-column:auto}.tile{min-height:0}}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+docs({
+  home(view) {
+    view.append(el("main", "wide", `<h1>Moonwell</h1>${D.groups.map((g, i) => `<h2>${g.title}</h2><div class="wall">${g.pages.map((p, j) => link(p.href, `<b>${esc(p.title)}</b><span>${esc(short(D.pages[p.href].about))}</span>`, i + j ? "tile" : "tile big", `style="--h:${(i * 97 + j * 23 + 8) % 360}"`)).join("")}</div>`).join("")}`));
+  },
+  page(view, here) {
+    const mine = D.groups.find((g) => g.pages.some((p) => p.href === here));
+    if (mine) {
+      const strip = el("nav", "strip", `<select aria-label="Section">${D.groups.map((g) => `<option ${g === mine ? "selected" : ""}>${g.title}</option>`).join("")}</select>${mine.pages.map((p) => link(p.href, esc(p.title), "", p.href === here ? 'aria-current="page"' : "")).join("")}`);
+      $("select", strip).onchange = (e) => { location.hash = D.groups[e.target.selectedIndex].pages[0].href; };
+      view.append(strip);
+      $("[aria-current]", strip).scrollIntoView({ inline: "center", block: "nearest" });
+    }
+    const s = el("div", "shell"), m = el("main", "main");
+    m.append(article(here));
+    s.append(outline(here), m);
+    view.append(s);
+  },
+});
+</script>
+</body>
+</html>

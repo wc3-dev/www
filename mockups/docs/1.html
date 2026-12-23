@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search first</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.hero .find{width:min(720px,100%);margin:26px auto 0}.hero input{height:66px;padding:0 24px;border-radius:16px;font-size:21px}.hero .hits{width:100%}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:18px}.chips a{padding:9px 15px;border-radius:10px;background:#ffffff14;color:var(--soft);text-decoration:none}.chips a:hover{color:var(--ink);background:#ffffff22}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+docs({ home(view) {
+  const hero = el("section", "hero", "<h1>Moonwell Docs</h1>");
+  hero.append(finder("Search the documentation"), el("div", "chips", [["/moonwell/getting-started/", "Make your first map"], ["/moonwell/objects/", "Custom units"], ["/moonwell/spell-templates/", "Spells"], ["/moonwell/damage/", "Damage"], ["/moonwell/ui-kit/", "Windows and buttons"], ["/moonwell/reference/diagnostics/", "Build errors"]].map(([h, t]) => link(h, t)).join("")));
+  view.append(hero, el("main", "wide", D.groups.map((g) => `<h2>${g.title}</h2><div class="grid">${g.pages.map(card).join("")}</div>`).join("")));
+} });
+</script>
+</body>
+</html>

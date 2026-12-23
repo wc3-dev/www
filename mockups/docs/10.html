@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do you want to make?</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.make{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;width:min(1240px,100%);margin:auto;padding:56px 24px 20px}.make h1{grid-column:1/-1;font-size:46px}.tasks a{display:block;padding:13px 16px;border-radius:11px;color:var(--soft);font-size:20px;text-decoration:none}.tasks a:hover,.tasks a.on{color:var(--ink);background:#ffffff17}.show{position:sticky;top:84px;align-self:start;padding:18px;border-radius:16px}.show h2{font-size:22px;margin-bottom:12px}.show .prose pre{max-height:400px}.show p{margin:14px 0 0}.wide details{border-top:1px solid var(--line);padding:4px 0}.wide summary{padding:12px 0;font-size:21px;font-weight:600;cursor:pointer}.wide details .grid{padding-bottom:16px}
+@media(max-width:800px){.make{display:block;padding:26px 16px}.show{margin-top:18px;position:static}}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+const tasks = [["Start a new map", "/moonwell/getting-started/"], ["Make a unit of my own", "/moonwell/objects/"], ["Give a hero a spell", "/moonwell/spell-templates/"], ["React when something is hit", "/moonwell/damage/"], ["Fire a missile", "/moonwell/physics/"], ["Put a window on the screen", "/moonwell/ui-kit/"], ["Make units think", "/moonwell/ai/"], ["Follow a unit with the camera", "/moonwell/camera/"], ["Shape the ground", "/moonwell/terrain/"], ["Test my map", "/moonwell/simulation/"]];
+docs({ home(view) {
+  const box = el("section", "make", `<h1>What do you want to make?</h1><nav class="tasks" aria-label="Tasks">${tasks.map(([t, h]) => link(h, t)).join("")}</nav><div class="show glass"></div>`);
+  const show = (i) => {
+    const [t, h] = tasks[i], code = el("div", "", D.pages[h].html).querySelector("pre");
+    $(".show", box).innerHTML = `<h2>${t}</h2><div class="prose">${code?.outerHTML ?? ""}</div><p>${esc(short(D.pages[h].about))}</p><p>${red(h, "Read the Page")}</p>`;
+    [...$(".tasks", box).children].forEach((a, j) => a.classList.toggle("on", i === j));
+  };
+  $(".tasks", box).onmouseover = $(".tasks", box).onfocusin = (e) => { const i = [...$(".tasks", box).children].indexOf(e.target); if (i >= 0) show(i); };
+  for (const [i, a] of [...$(".tasks", box).children].entries()) a.addEventListener("focus", () => show(i));
+  show(1);
+  view.append(box, el("main", "wide", `<h2>Everything</h2>${D.groups.map((g) => `<details><summary>${g.title}</summary><div class="grid">${g.pages.map(card).join("")}</div></details>`).join("")}`));
+} });
+</script>
+</body>
+</html>

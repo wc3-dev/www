@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV ten documentation sites</title>
+<meta name="claude:search" content="Ten working concepts for the documentation site of WC3.DEV, docs.wc3.dev, which covers Moonwell, a C# framework for Warcraft III maps: search first, familiar, code beside the text, one quiet column, a wall of packages, a learning path, glass panes, type to jump, one section at a time, and what do you want to make. All hold the 34 real pages.">
+<link rel="icon" href="../homepage/ten/ui/wc3-dev.svg">
+<style>@font-face { font-family: "Source Sans 3"; src: url("../archive/fonts/SourceSans3-latin.woff2"); font-weight: 200 900; }</style>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<style>.shots img { height: auto !important; aspect-ratio: 16 / 10; }</style>
+<style>
+html{background:#171412;font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px}body{background:none}main{display:block;width:min(1400px,100%);margin:auto;padding:34px 24px 60px}
+h1,h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,4vw,46px)}.intro{max-width:68ch;margin-top:10px;color:#cfc3b1}
+section{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}section h2{font-size:32px}section p{max-width:74ch;margin-top:8px}section .button{height:42px;font-family:"Friz Quadrata",serif}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.shots a{position:relative;display:block;color:#fff;text-decoration:none}.shots img{width:100%;border-radius:6px;box-shadow:0 0 0 1px #4a4037}.shots a:hover img{box-shadow:0 0 0 2px var(--gold)}.shots span{display:block;padding-top:6px;color:#cfc3b1}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#2b2521}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#one header a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one header a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:640px){main{padding-inline:16px}section{grid-template-columns:minmax(0,1fr)}section .button{justify-self:start}.shots span{font-size:15px}}
+</style>
+</head>
+<body>
+<main><h1>Ten ways to show the docs</h1><p class="intro">All ten have the site’s new look and hold today’s 34 pages. The text is unchanged, but 1, 3, 4, 5, 6 and 10 have a new start page in place of the Moonwell overview. In each you can search, follow links, step to the next page and copy code. The first picture is the Moonwell start page, the second is the Objects page.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-ten">All ten</a><h2></h2><a id="next">Next</a></header></div>
+<script>
+{
+  const list = [
+    ["Search first", "The same start as your archive and lobbies: a large search in the glow with common questions under it, then every page as a card. Reading pages keep the contents on the left and the page’s headings on the right."],
+    ["Familiar", "Today’s layout in the new look. Nothing moves, so nobody has to learn it again."],
+    ["Code beside the text", "The explanation on the left, its code on the right, staying in view while you read. The start page shows how to install it."],
+    ["One quiet column", "Only the text, a little larger. The contents and the page’s headings open from two buttons at the top."],
+    ["Wall of packages", "Every page is a coloured tile. While you read, the other pages of that section run along the top."],
+    ["Learning path", "The six guides as numbered steps. The site remembers which ones you have read and offers the next."],
+    ["Glass panes", "Contents, text and headings are three panes that scroll on their own, like an editor. Everything stays within reach."],
+    ["Type to jump", "The contents are the search. Type a few letters and the list narrows to the pages and headings that match. The / key goes there."],
+    ["One section at a time", "Long pages are cut at their headings, and you read one part at a time with a button to the next."],
+    ["What do you want to make?", "The start page lists things to make, and shows the code for each as you point at it."],
+  ];
+  document.getElementById("all").innerHTML = list
+    .map(([name, text], i) => {
+      const n = i + 1;
+      const shot = (file, label) => `<a href="#${n}"><img src="shots/${file}.webp" width="1280" height="800" alt="${name}, ${label}" loading="lazy"><span>${label}</span></a>`;
+      return `<section><div><h2>${n}. ${name}</h2><p>${text}</p></div><a class="button" href="#${n}"><span>Open Concept ${n}</span></a><div class="shots">${shot(n, "Start page")}${shot(`${n}-use`, "Reading")}</div></section>`;
+    })
+    .join("");
+  const one = document.getElementById("one");
+  const route = () => {
+    const id = Number(location.hash.match(/^#([1-9]|10)$/)?.[1]);
+    one.querySelector("iframe")?.remove();
+    one.hidden = !id;
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) return;
+    one.querySelector("h2").textContent = `${id}. ${list[id - 1][0]}`;
+    document.getElementById("next").href = `#${(id % 10) + 1}`;
+    const frame = document.createElement("iframe");
+    frame.src = `${id}.html`;
+    frame.title = list[id - 1][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>

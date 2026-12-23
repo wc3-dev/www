@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One quiet column</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.crumbs{position:sticky;top:61px;z-index:9;display:flex;justify-content:center;gap:8px;padding:10px 16px;background:#160e0be6;border-bottom:1px solid var(--line)}.crumbs button{min-height:40px;padding:0 15px;border:0;border-radius:9px;background:#ffffff14;color:var(--ink);font:inherit;cursor:pointer}.crumbs button:hover{background:#ffffff24}.prose{max-width:70ch;font-size:19px;padding:44px 20px 70px}
+dialog{margin:auto;width:min(980px,calc(100vw - 32px));max-height:82vh;overflow:auto;padding:26px;border:0;border-radius:18px;color:var(--ink);--pane:#1c110df7}dialog::backdrop{background:#0009}.cols{columns:3;column-gap:30px}.cols section{break-inside:avoid;margin-bottom:20px}.cols h2{font-size:19px;margin:0 0 6px}.cols a{display:block;padding:5px 0;color:var(--soft);text-decoration:none}.cols a:hover{color:var(--gold)}
+.book{max-width:820px;margin:auto;padding:60px 20px}.book h1{font-size:50px;text-align:center}.book h2{margin:44px 0 8px}.entry{display:grid;grid-template-columns:230px 1fr;gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--soft);text-decoration:none}.entry b{color:var(--ink);font-weight:600}.entry:hover b{color:var(--gold)}html{scroll-padding-top:140px}
+@media(max-width:800px){.cols{columns:1}.entry{grid-template-columns:1fr}.crumbs{top:0}}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+const cols = () => `<div class="cols">${D.groups.map((g) => `<section><h2>${g.title}</h2>${g.pages.map((p) => link(p.href, esc(p.title))).join("")}</section>`).join("")}</div>`;
+docs({
+  home(view) {
+    view.append(el("main", "book", `<h1>Moonwell</h1>${D.groups.map((g) => `<h2>${g.title}</h2>${g.pages.map((p) => link(p.href, `<b>${esc(p.title)}</b><span>${esc(short(D.pages[p.href].about))}</span>`, "entry")).join("")}`).join("")}`));
+  },
+  page(view, here) {
+    const bar = el("div", "crumbs", "<button>All pages</button><button>On this page</button>"), box = el("dialog", "glass");
+    const [all, on] = bar.children;
+    const anchors = D.pages[here].anchors;
+    on.hidden = !anchors.length;
+    const open = (html) => { box.innerHTML = html; box.showModal(); };
+    all.onclick = () => open(cols() + link("/projects/", "All projects"));
+    on.onclick = () => open(`<div class="cols" style="columns:2">${anchors.map((a) => link(`${here}::${a.id}`, esc(a.title), "", a.deep ? 'style="padding-left:16px"' : "")).join("")}</div>`);
+    box.onclick = (e) => (e.target === box || e.target.closest("a")) && box.close();
+    view.append(bar, article(here), box);
+  },
+});
+</script>
+</body>
+</html>

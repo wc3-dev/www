@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One section at a time</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.shell{grid-template-columns:240px 250px minmax(0,1fr);gap:0 34px}.parts{position:sticky;top:61px;align-self:start;padding:36px 0;max-height:calc(100dvh - 61px);overflow:auto;scrollbar-width:thin}.parts button{display:block;width:100%;padding:11px 14px;border:0;border-left:3px solid #ffffff1f;background:none;color:var(--soft);font:inherit;text-align:left;cursor:pointer}.parts button:hover{color:var(--ink);background:#ffffff0f}.parts [aria-pressed=true]{border-color:var(--gold);color:var(--ink);background:#ffffff14}.prose h1{font-size:34px;color:var(--soft)}.prose .about{font-size:17px;margin-bottom:20px}.text>h2:first-child,.text>h2{margin-top:6px;font-size:36px}.step{display:flex;gap:12px;margin-top:34px}
+@media(max-width:1100px){.shell{grid-template-columns:220px minmax(0,1fr)}.shell>.side{display:none}}@media(max-width:800px){.shell>.side{display:block}.parts{position:static;max-height:none;padding:14px 0 0;display:flex;overflow-x:auto}.parts button{flex:none;width:auto;border-left:0;border-bottom:3px solid #ffffff1f}}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+docs({ page(view, here) {
+  const s = el("div", "shell"), m = el("main", "main"), a = article(here), text = $(".text", a), parts = [["Introduction", []]];
+  for (const n of [...text.childNodes]) {
+    if (n.nodeName === "H2") parts.push([n.textContent, []]);
+    parts.at(-1)[1].push(n);
+  }
+  if (!parts[0][1].some((n) => n.textContent.trim())) parts.shift();
+  const list = el("nav", "parts", parts.map(([t]) => `<button>${esc(t)}</button>`).join(""), { ariaLabel: "On this page" }), step = el("div", "step"), end = $(".ends", a);
+  text.after(step);
+  let now = 0;
+  const show = (i, move = true) => {
+    now = i;
+    text.replaceChildren(...parts[i][1]);
+    [...list.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+    step.innerHTML = parts[i + 1] ? `<button class="button"><span>Next: ${esc(parts[i + 1][0])}</span></button>` : "";
+    if (step.firstChild) step.firstChild.onclick = () => show(i + 1);
+    if (end) end.hidden = Boolean(parts[i + 1]);
+    if (move) scrollTo(0, 0);
+  };
+  list.onclick = (e) => e.target.closest("button") && show([...list.children].indexOf(e.target));
+  const seek = () => { const [h, id] = at(); const i = parts.findIndex(([, ns]) => ns.some((n) => n.id === id)); if (h === here && id && i >= 0 && i !== now) show(i, false); };
+  addEventListener("hashchange", seek, true);
+  show(0, false);
+  seek();
+  m.append(a);
+  s.append(side(here), list, m);
+  view.append(s);
+} });
+</script>
+</body>
+</html>

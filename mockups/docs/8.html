@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Type to jump</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="docs.css">
+<style>
+.shell{grid-template-columns:330px minmax(0,1fr);gap:0 54px}.jump{position:sticky;top:61px;align-self:start;display:flex;flex-direction:column;height:calc(100dvh - 61px);padding:24px 0}.jump input{flex:none}.tree{flex:1;overflow:auto;margin-top:12px;scrollbar-width:thin}.tree h2{margin:18px 11px 4px;font-size:16px}.tree a{display:block;padding:6px 11px;border-radius:7px;color:var(--soft);text-decoration:none}.tree a:hover,.tree a:focus-visible{background:#ffffff14;color:var(--ink)}.tree a.deep{padding-left:28px;font-size:15.5px}.tree [aria-current]{color:var(--gold)}.tree .now{color:var(--gold)}.tree mark{background:none;color:var(--gold)}
+@media(max-width:1100px){.shell{grid-template-columns:270px minmax(0,1fr);gap:0 30px}}@media(max-width:800px){.jump{position:static;height:auto}.tree{max-height:40vh}}
+</style>
+</head>
+<body>
+<script src="docs.js"></script>
+<script>
+let typed = "";
+docs({ find: false, page(view, here) {
+  const s = el("div", "shell"), m = el("main", "main"), j = el("nav", "jump", '<input type="search" placeholder="Type a page or a heading" aria-label="Type a page or a heading"><div class="tree"></div>', { ariaLabel: "Documentation contents" });
+  const input = $("input", j), tree = $(".tree", j);
+  const draw = () => {
+    typed = input.value;
+    const q = typed.trim().toLowerCase(), hit = (t) => t.toLowerCase().includes(q), show = (t) => (q ? mark(t, q) : esc(t));
+    const row = (p) => {
+      const a = D.pages[p.href].anchors.filter((x) => (q ? hit(x.title) : p.href === here && !x.deep));
+      return !q || a.length || hit(p.title) ? link(p.href, show(p.title), "", p.href === here ? 'aria-current="page"' : "") + a.map((x) => link(`${p.href}::${x.id}`, show(x.title), "deep", p.href === here ? `data-id="${x.id}"` : "")).join("") : "";
+    };
+    const groups = [{ title: "Projects", pages: [...projects.map(([title, href]) => ({ title, href })), { title: "All projects", href: "/projects/" }] }, ...D.groups];
+    tree.innerHTML = groups.map((g) => [g.title, g.pages.map(row).join("")]).filter(([, r]) => r).map(([t, r]) => `<h2>${t}</h2>${r}`).join("") || `<p style="padding:0 11px">No page or heading is called that. In the text:</p>${hitList(q)}`;
+  };
+  input.value = typed;
+  input.oninput = draw;
+  j.onkeydown = (e) => {
+    if (e.key === "Escape") { input.value = ""; draw(); input.focus(); }
+    const all = [input, ...tree.querySelectorAll("a")], i = all.indexOf(document.activeElement);
+    if (/^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length].focus(); }
+    if (e.key === "Enter" && document.activeElement === input) tree.querySelector(typed.trim() ? "a:has(mark)" : "a")?.click();
+  };
+  draw();
+  m.append(article(here));
+  s.append(j, m);
+  view.append(s);
+  requestAnimationFrame(() => $("[aria-current]", tree)?.scrollIntoView({ block: "center" }));
+} });
+addEventListener("keydown", (e) => { if (e.key === "/" && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $(".jump input").select(); } });
+</script>
+</body>
+</html>
