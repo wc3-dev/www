@@ -164,11 +164,21 @@ export function followLobbies(tell: (followed: Followed) => void): () => void {
 /** How many players a lobby has room for. */
 export const room = (lobby: Lobby) => Math.max(0, lobby.numSlots - lobby.numPlayers);
 
-/** How long ago a time was, as "4 min". */
+/** Whether a lobby is about to start: one or two more would fill it, or it is three quarters full. */
+export const nearlyFull = (lobby: Lobby) =>
+  room(lobby) > 0 &&
+  lobby.numPlayers > 1 &&
+  (room(lobby) <= 2 || lobby.numPlayers / lobby.numSlots >= 0.75);
+
+/** How long ago a time was, as "4 min", "2 h 5 min" or "3 d 1 h". */
 export function age(time: number, now: number): string {
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
   if (minutes < 1) return "now";
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 24
+    ? `${hours} h ${minutes % 60} min`
+    : `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
 /** The maps being hosted, those with the most lobbies first. */
@@ -195,8 +205,9 @@ export function groupByMap(lobbies: Lobby[]): MapGroup[] {
   return [...groups.values()].sort((a, b) => b.lobbies - a.lobbies || b.players - a.players);
 }
 
-/** A lobby's slots by team. Where each player is a team of their own, all of them together. */
+/** A lobby's slots by team, or none if wc3stats has not read them. Where each player is a team of their own, all of them together. */
 export function teams(slots: Slot[]): { name: string; slots: Slot[] }[] {
+  if (!slots.length) return [];
   const players = slots.filter((slot) => !slot.isObserver);
   const observers = slots.filter((slot) => slot.isObserver);
   const numbers = [...new Set(players.map((slot) => slot.team))].sort((a, b) => a - b);
