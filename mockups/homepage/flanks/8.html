@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet drawers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* At rest only a slim edge shows on each side. The rest slides out from under the menu. */
+.side{background:#201a17;box-shadow:0 0 0 1px #4b3e33;border-radius:10px;filter:none!important}#left{transform:translateX(284px)}#right{transform:translateX(-284px)}#left:not(.forward){clip-path:inset(-2px 75px -2px -2px)}#right:not(.forward){clip-path:inset(-2px -2px -2px 75px)}#left.forward{transform:translateX(-8px)}#right.forward{transform:translateX(8px)}.side.forward{z-index:1}
+.side>*{transition:opacity .2s}.side:not(.forward)>*{pointer-events:none}.side:not(.forward)>:not(.edge){opacity:0}.edge{position:absolute;inset:0 auto 0 0;width:62px;display:flex;align-items:center;justify-content:space-between;writing-mode:vertical-rl;padding:22px 0;font-weight:600;font-size:20px;color:var(--ink)!important}#left .edge{rotate:180deg}#right .edge{inset:0 0 0 auto}.edge span{color:var(--gold)}.forward .edge{opacity:0;pointer-events:none}#left{padding-right:36px}#right{padding-left:36px}
+@media(max-width:1120px){.edge{display:none}#left,#right{clip-path:none!important}.side>*{opacity:1!important;pointer-events:auto!important}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<p class="edge" aria-hidden="true">Lobbies <span>9 open</span></p><div class="top"><h2>Lobbies</h2><p>9 open</p></div><div>${games(5)}</div>${red("All Lobbies", live)}`,
+  right: () => `<p class="edge" aria-hidden="true">Archive <span>21,089</span></p><div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("elf", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand of cards</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* No panel: every game and asset is a card of its own, tucked under the menu until dealt out. */
+.side{--in:24px;--out:0px;gap:8px;justify-content:center;filter:none!important;padding-block:0!important}.side .top{padding:0 4px 4px}.side .cards,.hits{display:grid;gap:8px}
+.row,.side input{border:0;border-radius:9px;background:#2b2420;box-shadow:0 0 0 1px #4d4036,0 6px 16px #0008;transition:transform .32s cubic-bezier(.2,.8,.3,1),padding .32s cubic-bezier(.2,.8,.3,1),background-color .2s}.row{padding:10px 14px}.row:last-child{border:0}.row:hover{background:#5c0f0b}.side input{height:48px;background:#0e0b0a}.side .button{margin-top:4px}
+#left .row:nth-child(1){transform:translateX(12px)}#left .row:nth-child(2){transform:translateX(34px)}#left .row:nth-child(3){transform:translateX(46px)}#left .row:nth-child(4){transform:translateX(34px)}#left .row:nth-child(5){transform:translateX(12px)}
+#right .row:nth-child(1){transform:translateX(-24px)}#right .row:nth-child(2){transform:translateX(-46px)}#right .row:nth-child(3){transform:translateX(-34px)}#right .row:nth-child(4){transform:translateX(-12px)}
+#left .row{padding-right:64px}#right .row{padding-left:64px}.side.forward .row{transform:none!important;padding-inline:14px!important}@media(max-width:1120px){.side{padding:0!important}.side .row{transform:none!important;padding-inline:14px!important}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div class="cards">${games(5)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("mage", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

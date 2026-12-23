@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoked glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* Frosted panes with a low fire behind the menu for them to catch. */
+body{background:radial-gradient(ellipse 620px 420px at 50% 52%,#a8290f73,transparent),radial-gradient(ellipse at 50% 40%,transparent 30%,#000c 100%)}
+.side{background:#1c0f0a8c;backdrop-filter:blur(18px) saturate(1.3);border-radius:18px;box-shadow:inset 0 1px #ffffff3d,inset 0 0 0 1px #ffffff17,0 20px 50px #0008;--soft:#d0c5b6}.side.forward{background:#3a1a12a6}.side input{background:#0005;border-radius:10px}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div>${games(5)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("dragon", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV ten side panels</title>
+<meta name="claude:search" content="Ten homepage concepts for WC3.DEV, a Warcraft III modding tools site. The game-style menu stays in the centre while the Lobbies and Archive panels on each side use modern web design: cards, glass, red banners, cut corners, a wide band, doors, dealt cards, drawers, paper and tiles. Each is shown at rest and stepped forward, and opens live.">
+<link rel="icon" href="../ten/ui/wc3-dev.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<style>
+html{background:#171412;font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px}body{background:none}main{display:block;width:min(1400px,100%);margin:auto;padding:34px 24px 60px}
+h1,h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,4vw,46px)}.intro{max-width:68ch;margin-top:10px;color:#cfc3b1}
+section{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}section h2{font-size:32px}section p{max-width:74ch;margin-top:8px}section .button{height:42px;font-family:"Friz Quadrata",serif}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.shots a{position:relative;display:block;color:#fff;text-decoration:none}.shots img{width:100%;border-radius:6px;box-shadow:0 0 0 1px #4a4037}.shots a:hover img{box-shadow:0 0 0 2px var(--gold)}.shots span{display:block;padding-top:6px;color:#cfc3b1}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#2b2521}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#one header a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one header a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:640px){main{padding-inline:16px}section{grid-template-columns:minmax(0,1fr)}section .button{justify-self:start}.shots span{font-size:15px}}
+</style>
+</head>
+<body>
+<main><h1>Ten ways to flank the menu</h1><p class="intro">The centre dialog is the same in all ten. The panels beside it use none of the game’s frames or textures, only your red buttons. Each pair of pictures shows the panels at rest, then with Lobbies stepped forward. Open one to try it.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-ten">All ten</a><h2></h2><a id="next">Next</a></header></div>
+<script>
+{
+  const list = [
+    ["Charcoal cards", "Plain dark cards with thin gold meters that show how full each map’s games are. The safest choice."],
+    ["Smoked glass", "Frosted panes over a low red glow behind the menu. The softest look, and the menu stands out strongly."],
+    ["Red banners", "Flat red with one huge gold number on each side. Reads in a second, but leaves out the archive search."],
+    ["Cut corners", "The red buttons’ clipped corners drawn large in a thin gold line. The line lights up when a side steps forward."],
+    ["One wide band", "No boxes. A dark band runs behind the menu to both edges of the screen, and the side you point at turns red."],
+    ["Open doors", "The panels stand at an angle, like doors the menu holds open, and swing flat when you point at them."],
+    ["Hand of cards", "Every game and asset is its own small card, tucked under the menu and dealt out when you point at a side."],
+    ["Quiet drawers", "Only a slim edge shows on each side until you point at it. Closest to the homepage you have now."],
+    ["Warm paper", "Light parchment-coloured panels against the black menu. The strongest contrast of the ten."],
+    ["Tiles", "Each side is a few tiles with one job each: a count, a game to join, a list, a search."],
+  ];
+  document.getElementById("all").innerHTML = list
+    .map(([name, text], i) => {
+      const n = i + 1;
+      const shot = (file, label) => `<a href="#${n}"><img src="shots/${file}.webp" width="1280" height="800" alt="${name}, ${label}" loading="lazy"><span>${label}</span></a>`;
+      return `<section><div><h2>${n}. ${name}</h2><p>${text}</p></div><a class="button" href="#${n}"><span>Open Concept ${n}</span></a><div class="shots">${shot(n, "At rest")}${shot(`${n}-forward`, "Lobbies stepped forward")}</div></section>`;
+    })
+    .join("");
+  const one = document.getElementById("one");
+  const route = () => {
+    const id = Number(location.hash.match(/^#([1-9]|10)$/)?.[1]);
+    one.querySelector("iframe")?.remove();
+    one.hidden = !id;
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) return;
+    one.querySelector("h2").textContent = `${id}. ${list[id - 1][0]}`;
+    document.getElementById("next").href = `#${(id % 10) + 1}`;
+    const frame = document.createElement("iframe");
+    frame.src = `${id}.html`;
+    frame.title = list[id - 1][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>

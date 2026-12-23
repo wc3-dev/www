@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut corners</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* The red buttons' clipped corners, drawn large in a thin gold line. */
+.side{isolation:isolate}.side::before,.side::after{content:"";position:absolute;z-index:-1;inset:0;--c:20px;background:#80693a;clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));transition:background-color .28s}.side::after{inset:1.5px;--c:19.4px;background:#14110f}.side.forward::before{background:#f3c65a}
+.side h2{font:30px/1.1 Marcellus,serif;color:var(--gold)}.lead{padding-bottom:14px;border-bottom:1px solid #80693a}.lead .row{padding-bottom:0;border:0}.lead .row b{font-size:20px}.side input{border-radius:0;border-width:0 0 1px;border-color:#80693a;background:none;padding:0 2px;font-size:20px}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<h2>Lobbies</h2><div class="lead"><p>Newest</p>${games(1, seats)}</div><div>${games(3, undefined, 1)}</div>${red("All Lobbies", live)}`,
+  right: () => `<h2>Archive</h2>${search("orc", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

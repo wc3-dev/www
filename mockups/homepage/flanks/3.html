@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red banners</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* Solid colour from the buttons, one huge number each. */
+.side{background:#650d09;--soft:#f0c9bd;--line:#ffffff26;--gold:#ffd76a;border-radius:4px}.side:not(.forward){filter:brightness(.72)}.side.forward{background:#7a120c}.big{color:var(--gold);font-size:104px}.side p{font-size:18px}.row{padding:9px 0}.row small{display:none}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="big">9</div><p>games waiting for players</p><div>${maps(3)}</div>${red("Find a Game", live)}`,
+  right: () => `<div class="big">21,089</div><p>assets for your next map</p><div>${kindsOf.map(([a, b]) => row(links.archive, a, b, "", "")).join("")}</div>${red("Open the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

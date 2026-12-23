@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One wide band</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* No boxes: a dark band runs behind the menu to both edges of the screen. */
+#home{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);--h:410px;padding-inline:0}
+.side{background:#0c0a09d9;box-shadow:inset 0 1px #6b5636,inset 0 -1px #6b5636}#left,#right{transform:none!important}#left{margin-right:-208.5px;padding-right:236.5px;align-items:flex-end}#right{margin-left:-208.5px;padding-left:236.5px;align-items:flex-start}.side>*{width:min(300px,100%);transition:transform .28s cubic-bezier(.2,.8,.3,1)}#left.forward>*{transform:translateX(-26px)}#right.forward>*{transform:translateX(26px)}.side.forward{background:#4b0c08e6;z-index:1}
+.side h2{font-size:32px}.side .button,.side input{width:min(300px,100%)}
+@media(max-width:1120px){#left,#right{margin:0;align-items:stretch;padding-inline:16px!important}.side>*,.side .button,.side input{width:100%;transform:none!important}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<h2>Lobbies</h2><p>9 games are waiting for players</p><div>${maps(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<h2>Archive</h2><p>21,089 models, textures and icons</p>${search("naga", 3)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

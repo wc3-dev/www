@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warm paper</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* Light panels against the black dialog, in the colour of old parchment but flat. */
+.side{background:#e9dec6;--ink:#241a11;--soft:#665440;--gold:#8c140d;--line:#b9a784;border-radius:5px;box-shadow:0 18px 36px #0009}.side:not(.forward){filter:brightness(.74)}.side h2{font:32px/1.1 Marcellus,serif}.side .top{padding-bottom:8px;border-bottom:2px solid #241a11}.side input{background:#fffaf0;border-color:#8d7a5d;color:#241a11;color-scheme:light}.side p{color:var(--soft)}.row em{font-weight:600}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div>${maps(5)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("knight", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

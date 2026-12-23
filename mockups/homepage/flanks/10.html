@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* Each side is a small set of tiles, each with one job. */
+.side{--in:44px;--out:0px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:132px minmax(0,1fr) 42px;gap:10px;padding-block:0!important}.tile{padding:16px;border-radius:10px;background:#28211d;overflow:hidden;color:inherit;text-decoration:none}.tile.hot{background:#6a0f0a;--soft:#f0c9bd}.tile.wide{grid-column:1/3;padding-block:10px}.tile .big{font-size:58px;color:var(--gold)}#right .big{font-size:46px;padding-top:6px}.tile p{margin-top:8px}.tile b{font-weight:600;font-size:18px;line-height:1.2;display:block}.side .button{grid-column:1/3;margin:0}.side input{margin:4px 0 2px}
+@media(max-width:1120px){.side{padding:0!important;grid-template-rows:auto}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="tile hot"><div class="big">9</div><p>games open</p></div><a class="tile" href="${live}"><b>${lobbies[3].name}</b><p>needs 4 more</p>${seats(lobbies[3])}</a><div class="tile wide">${maps(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<a class="tile" href="${links.archive}"><b>20,401 models</b><p>330 textures<br>253 icons</p></a><div class="tile hot"><div class="big">21,089</div><p>assets</p></div><div class="tile wide">${search("undead", 3)}</div>${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>

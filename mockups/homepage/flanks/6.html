@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open doors</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="flanks.css">
+<style>
+/* Panels stand at an angle, like doors held open by the menu, and swing flat. */
+#left{transform:translateX(24px) perspective(1100px) rotateY(27deg);transform-origin:100% 50%}#right{transform:translateX(-24px) perspective(1100px) rotateY(-27deg);transform-origin:0 50%}
+#left.forward{transform:translateX(-14px) perspective(1100px) rotateY(0deg)}#right.forward{transform:translateX(14px) perspective(1100px) rotateY(0deg)}
+.side{--h:480px;background:linear-gradient(90deg,#2d2520,#181412);border-radius:6px;box-shadow:0 0 0 1px #57483a}#right{background:linear-gradient(270deg,#2d2520,#181412)}.side h2{font:30px/1.1 Marcellus,serif}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div>${games(5)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("tower", 4)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="flanks.js"></script>
+</body>
+</html>
