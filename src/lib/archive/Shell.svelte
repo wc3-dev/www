@@ -1,25 +1,37 @@
-<!-- What the archive's pages share: the docs site's colours and type, the header with its links, and the footer. -->
+<!-- What the archive's pages and the lobbies share: the docs site's colours and type, the header with its links, and the footer. -->
 <script lang="ts">
 import type { Snippet } from "svelte";
 
 interface Props {
-  /** Which of the archive's pages this is, for its link in the header. */
-  current: "archive" | "network";
+  /** Which page this is, for its link in the header. */
+  current: "archive" | "network" | "lobbies";
   children: Snippet;
 }
 
 let { current, children }: Props = $props();
+
+// The header links to the pages of the same part of the site.
+const parts = [
+  {
+    name: "Asset archive",
+    pages: [
+      { id: "archive", href: "/archive", text: "Asset Archive" },
+      { id: "network", href: "/archive/network", text: "Network Summary" },
+    ],
+  },
+  { name: "Lobbies", pages: [{ id: "lobbies", href: "/lobbies", text: "Live Lobbies" }] },
+];
+let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === current)) ?? parts[0]);
 </script>
 
 <div class="archive">
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="/">WC3<span>.DEV</span></a>
-      <nav class="sites" aria-label="Asset archive">
-        <a href="/archive" aria-current={current === "archive" ? "page" : undefined}>Asset Archive</a>
-        <a href="/archive/network" aria-current={current === "network" ? "page" : undefined}>
-          Network Summary
-        </a>
+      <nav class="sites" aria-label={part.name}>
+        {#each part.pages as { id, href, text }}
+          <a {href} aria-current={current === id ? "page" : undefined}>{text}</a>
+        {/each}
       </nav>
     </div>
   </header>
