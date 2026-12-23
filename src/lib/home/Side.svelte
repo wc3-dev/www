@@ -113,24 +113,10 @@ const id = $props.id();
       --width: 540px;
     }
 
-    /* The light on the side that is pointed at. */
-    .side::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      opacity: 0;
-      background: linear-gradient(90deg, transparent, #ffffff17 45% 55%, transparent);
-      transition: opacity 0.28s;
-    }
-
     .side:is(:hover, :focus-within) {
       filter: none;
     }
 
-    .side:is(:hover, :focus-within)::before {
-      opacity: 1;
-    }
   }
 
   @media (min-width: 1121px) and (max-width: 1279px) {
@@ -147,8 +133,7 @@ const id = $props.id();
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .side,
-    .side::before {
+    .side {
       transition: none;
     }
   }

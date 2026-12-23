@@ -140,7 +140,6 @@ async function copy(text: string) {
   .menu {
     position: relative;
     z-index: 2;
-    isolation: isolate;
     display: grid;
     justify-items: center;
     gap: 22px;
@@ -148,16 +147,6 @@ async function copy(text: string) {
     width: 288px;
     padding: 0 32px;
     zoom: 1.25;
-  }
-
-  /* A soft shadow in place of a box. */
-  .menu::before {
-    content: "";
-    position: absolute;
-    inset: -50px -30px;
-    z-index: -1;
-    background: radial-gradient(closest-side, #0a0403cc, #0a040380 55%, transparent);
-    pointer-events: none;
   }
 
   nav {
