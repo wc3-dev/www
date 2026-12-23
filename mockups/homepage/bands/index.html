@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV ten glass bands</title>
+<meta name="claude:search" content="Ten homepage concepts for WC3.DEV, a Warcraft III modding tools site. One band of smoked glass runs from edge to edge behind the game-style menu, with Lobbies on the left and the Asset Archive on the right. The ten vary the light, the glass and the shape of the band. Each is shown at rest and with Lobbies stepped forward, and opens live.">
+<link rel="icon" href="../ten/ui/wc3-dev.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<style>
+html{background:#171412;font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px}body{background:none}main{display:block;width:min(1400px,100%);margin:auto;padding:34px 24px 60px}
+h1,h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,4vw,46px)}.intro{max-width:68ch;margin-top:10px;color:#cfc3b1}
+section{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}section h2{font-size:32px}section p{max-width:74ch;margin-top:8px}section .button{height:42px;font-family:"Friz Quadrata",serif}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.shots a{position:relative;display:block;color:#fff;text-decoration:none}.shots img{width:100%;border-radius:6px;box-shadow:0 0 0 1px #4a4037}.shots a:hover img{box-shadow:0 0 0 2px var(--gold)}.shots span{display:block;padding-top:6px;color:#cfc3b1}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#2b2521}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#one header a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one header a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:640px){main{padding-inline:16px}section{grid-template-columns:minmax(0,1fr)}section .button{justify-self:start}.shots span{font-size:15px}}
+</style>
+</head>
+<body>
+<main><h1>Ten bands of smoked glass</h1><p class="intro">All ten have the layout of One wide band and the look of Smoked glass: a single pane from edge to edge behind the menu, with Lobbies on the left and the Archive on the right. Each pair of pictures shows the band at rest, then with Lobbies pointed at. Open one to try it, as several of them move.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-ten">All ten</a><h2></h2><a id="next">Next</a></header></div>
+<script>
+{
+  const list = [
+    ["Ember glow", "The direct mix of the two. A low red light sits behind the menu and slides toward the side you point at."],
+    ["Gold shafts", "Light falls from above in gold shafts. They are sharp on the stone and melt where they pass behind the glass."],
+    ["Stained glass", "The pane is red on the Lobbies side and amber on the Archive side, and the two colours blend behind the menu."],
+    ["Slim strip", "A much lower band that the menu towers over. One line for each game or asset, with the red button beside the heading."],
+    ["Spread wings", "The band is narrow behind the menu and opens out toward the edges of the screen, with a fine gold line along it."],
+    ["Drifting sparks", "Sparks rise through the scene. They are crisp on the stone and turn into soft blurs of light as they pass behind the glass."],
+    ["Lantern", "The light follows your pointer, as if you carried a lantern behind the glass."],
+    ["Ribbed glass", "Fine upright ribs catch the red light, like an old tavern window. They fade out behind the text."],
+    ["Fog bank", "No edges at all. The glass is thickest behind the menu and thins out to nothing on every side."],
+    ["Glass on glass", "Every game and asset is a small clear pane resting on the band. The one you point at turns red."],
+  ];
+  document.getElementById("all").innerHTML = list
+    .map(([name, text], i) => {
+      const n = i + 1;
+      const shot = (file, label) => `<a href="#${n}"><img src="shots/${file}.webp" width="1280" height="800" alt="${name}, ${label}" loading="lazy"><span>${label}</span></a>`;
+      return `<section><div><h2>${n}. ${name}</h2><p>${text}</p></div><a class="button" href="#${n}"><span>Open Concept ${n}</span></a><div class="shots">${shot(n, "At rest")}${shot(`${n}-forward`, "Lobbies stepped forward")}</div></section>`;
+    })
+    .join("");
+  const one = document.getElementById("one");
+  const route = () => {
+    const id = Number(location.hash.match(/^#([1-9]|10)$/)?.[1]);
+    one.querySelector("iframe")?.remove();
+    one.hidden = !id;
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) return;
+    one.querySelector("h2").textContent = `${id}. ${list[id - 1][0]}`;
+    document.getElementById("next").href = `#${(id % 10) + 1}`;
+    const frame = document.createElement("iframe");
+    frame.src = `${id}.html`;
+    frame.title = list[id - 1][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stained glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="bands.css">
+<style>
+#home{--pane:linear-gradient(90deg,#560c06b8,#5e0d07a3 25%,#1a0e0a99 50%,#4a320aa3 75%,#432d09b8);--edge:#ffffff4d;--light:radial-gradient(ellipse 34% 40% at 24% 50%,#d1341999,transparent),radial-gradient(ellipse 34% 40% at 76% 50%,#d0932e99,transparent);--shift:0px!important}
+.side{--gold:#ffdf8c}#left{--soft:#f0cfc4}#right{--soft:#eeddbb}.side:not(.forward){filter:brightness(.9)}#home::after{width:1500px;margin-inline:-750px}
+@media(max-width:1120px){#left{background:#5e0d07b3}#right{background:#4a320ab3}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div class="list">${maps(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("knight", 3)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+</body>
+</html>

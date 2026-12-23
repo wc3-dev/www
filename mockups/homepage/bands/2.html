@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold shafts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="bands.css">
+<style>
+#home{--pane:#1a130a6b;--edge:#f3c65a80;--lit:#f3c65a1f}
+#home::after{top:-60px;width:2400px;height:1100px;margin:0 -1200px;background:conic-gradient(from 118deg at 50% 0,transparent 8deg,#d99a2f66 15deg,transparent 19deg,transparent 33deg,#d99a2f59 41deg,transparent 46deg,#d99a2f80 57deg,transparent 66deg,transparent 74deg,#d99a2f59 84deg,transparent 88deg,transparent 103deg,#d99a2f66 110deg,transparent 118deg);mask:linear-gradient(#000,transparent 90%);transform:translateX(calc(var(--shift)*.35))}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div class="list">${maps(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("gryphon", 3)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+</body>
+</html>

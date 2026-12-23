@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass on glass</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="bands.css">
+<style>
+#home{--pane:#140b08a6}.list,.hits{display:grid;gap:7px}.row,.row:last-child{padding:7px 13px;border:0;border-radius:9px;background:#ffffff14;box-shadow:inset 0 1px #ffffff33,inset 0 0 0 1px #ffffff12;transition:background-color .2s}.row:hover{background:#8a170e99}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div class="list">${games(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("crystal", 3)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+</body>
+</html>

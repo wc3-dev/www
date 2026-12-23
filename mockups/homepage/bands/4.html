@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slim strip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="bands.css">
+<style>
+#home{--pane:#1c0f0a99}.side{gap:6px}.side .top{align-items:center}.row small{display:none}.row{padding:7px 0}.side .top .button{width:128px;height:36px;margin:0;font-size:15px}
+@media(min-width:1121px){#home{--h:236px}#left,#right{padding-block:14px}.side>*,.side input{width:min(320px,100%)}#left.forward>*{transform:translateX(-16px)}#right.forward>*{transform:translateX(16px)}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2>${red("All 9", live)}</div><div class="list">${games(4)}</div>`,
+  right: () => `<div class="top"><h2>Archive</h2>${red("Browse", links.archive)}</div>${search("wolf", 3)}`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+</body>
+</html>

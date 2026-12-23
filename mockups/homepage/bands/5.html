@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spread wings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Marcellus&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="bands.css">
+<style>
+#wings{display:none}
+@media(min-width:1121px){#home{--h:520px}#home::before{box-shadow:none;clip-path:polygon(0 0,50% 19%,100% 0,100% 100%,50% 81%,0 100%)}#left,#right{height:374px;padding-block:10px}.side::before{display:none}
+#wings{display:block;grid-area:1/1/2/-1;width:100%;height:520px;overflow:visible;pointer-events:none}#wings path{fill:none;stroke:#c99a45;stroke-width:1.5;vector-effect:non-scaling-stroke}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p></div><div class="list">${games(4)}</div>${red("All Lobbies", live)}`,
+  right: () => `<div class="top"><h2>Archive</h2><p>21,089 assets</p></div>${search("drake", 3)}${red("Browse the Archive", links.archive)}`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+<script>
+$("#home").insertAdjacentHTML("afterbegin", `<svg id="wings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 50 19 100 0M0 100 50 81 100 100"/></svg>`);
+</script>
+</body>
+</html>
