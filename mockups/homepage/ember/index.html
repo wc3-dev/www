@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV Ember glow</title>
+<meta name="claude:search" content="Working homepage mockup for WC3.DEV, a Warcraft III modding tools site. A band of smoked glass with an ember glow runs behind the game-style menu, with open lobbies on the left and, on the right, the Asset Archive as a wall of thumbnails that loads more as you scroll, with search and type filters.">
+<link rel="icon" href="../ten/ui/wc3-dev.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="../flanks/flanks.css">
+<link rel="stylesheet" href="../bands/bands.css">
+<link rel="stylesheet" href="ember.css">
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<div class="top"><h2>Lobbies</h2><p>9 open</p>${red("View All", live)}</div><div class="list">${games(7)}</div>`,
+  right: () => `<div class="top"><h2>Archive</h2><p id="count" role="status"></p>${red("View All", links.archive)}</div>
+    <div class="ask"><input id="find" type="search" aria-label="Search the Asset Archive" placeholder="Search the archive" autocomplete="off"><div id="types" role="group" aria-label="Type"></div></div>
+    <div id="wall" tabindex="0" role="region" aria-label="Assets"><div id="tiles"></div><p id="end"></p></div>`,
+};
+</script>
+<script src="../flanks/flanks.js"></script>
+<script src="ember.js"></script>
+</body>
+</html>
