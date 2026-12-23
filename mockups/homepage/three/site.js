@@ -74,7 +74,7 @@ const seats = (l) =>
 const rosterOf = (l) =>
   l.roster
     ? `<ul class="roster">${l.roster.map((n) => `<li>${esc(n)}</li>`).join("")}${l.slots > l.players ? `<li class="free">${l.slots - l.players} open</li>` : ""}</ul>`
-    : `<p class="soft">Player names are not known for this lobby yet.</p>`;
+    : `<p class="soft">wc3stats has not read who is in this lobby.</p>`;
 
 // The menu in the middle: direction 2, without the archive, which has its own dialog.
 const menus = {
@@ -156,24 +156,58 @@ const home = `
   <section class="frame titled side" id="right"><h2 class="plate">Archive</h2>${concept.right()}</section>
 </main>`;
 
-const guides = [
-  ["Getting Started", 1],
-  ["Project & World Editor", "project-and-editor"],
-  ["Objects", "objects"],
-  ["Actors & Components", "components-and-reactions"],
-  ["Abilities, Buffs & Timers", "abilities-buffs-and-timers"],
-  ["Multiplayer", "multiplayer"],
-];
-const packages = [
-  ["Damage & Healing", "damage"],
-  ["Interactions & Finding", "interactions"],
-  ["Areas", "areas"],
-  ["Maths", "maths"],
-];
-const reference = [
-  ["CLI & Build", "reference/cli-and-build"],
-  ["Runtime API", "reference/runtime-api"],
-  ["Diagnostics & Errors", "reference/diagnostics"],
+// The docs' own navigation, as in docs/src/lib/nav.ts.
+const sections = [
+  [
+    "Guides",
+    [
+      ["Getting Started", 1],
+      ["Project & World Editor", "project-and-editor"],
+      ["Objects", "objects"],
+      ["Actors & Components", "components-and-reactions"],
+      ["Abilities, Buffs & Timers", "abilities-buffs-and-timers"],
+      ["Multiplayer", "multiplayer"],
+    ],
+  ],
+  [
+    "Core packages",
+    [
+      ["Damage & Healing", "damage"],
+      ["Interactions & Finding", "interactions"],
+      ["Areas", "areas"],
+      ["Maths", "maths"],
+    ],
+  ],
+  [
+    "Packages in development",
+    [
+      ["Frames", "frames"],
+      ["UI kit", "ui-kit"],
+      ["Input", "input"],
+      ["Camera", "camera"],
+      ["Spell templates", "spell-templates"],
+      ["Stats", "stats"],
+      ["Missiles & Physics", "physics"],
+      ["Terrain", "terrain"],
+      ["Pathing", "pathing"],
+      ["Procedural Maps", "procedural-maps"],
+      ["AI", "ai"],
+      ["Data Files & JSON", "data-files"],
+      ["Melee Maps", "melee"],
+      ["Simulated Tests", "simulation"],
+      ["Code at Build Time", "build-time"],
+    ],
+  ],
+  [
+    "Reference",
+    [
+      ["C# in the Game", "csharp-in-the-game"],
+      ["CLI & Build", "reference/cli-and-build"],
+      ["Runtime API", "reference/runtime-api"],
+      ["Objects & Natives API", "reference/objects-and-natives"],
+      ["Diagnostics & Errors", "reference/diagnostics"],
+    ],
+  ],
 ];
 const group = (title, pages) =>
   `<div><h2>${title}</h2>${pages.map(([name, to]) => `<a ${to === 1 ? 'href="#docs" aria-current="page"' : `href="${doc(`moonwell/${to}`)}"`}>${esc(name)}</a>`).join("")}</div>`;
@@ -181,7 +215,7 @@ const code = (text) =>
   `<div class="code"><pre><code>${esc(text)}</code></pre><button type="button" class="copy">Copy</button></div>`;
 const pages = {
   docs: `
-<aside class="nav">${group("Guides", guides)}${group("Core packages", packages)}${group("Reference", reference)}</aside>
+<aside class="nav">${sections.map(([title, pages]) => group(title, pages)).join("")}</aside>
 <article>
   <h1>Getting Started</h1>
   <p class="lead">Install Moonwell, create a map with the command line, and try the Champion template.</p>
@@ -202,11 +236,11 @@ const pages = {
 <div class="filters" id="kinds" role="group" aria-label="Type"></div>
 <div class="body"><div><p class="soft" id="found" role="status">Opening the archive…</p><div class="results" id="assets"></div></div>${concept.detail ? '<aside class="detail" id="asset"></aside>' : ""}</div>`,
   lobbies: `
-<div class="head"><div><h1>Lobbies</h1><p>Custom games waiting for players on Battle.net.</p></div><input id="lq" type="search" placeholder="Game, map or host" aria-label="Search lobbies" autocomplete="off"></div>
-<div class="filters" id="regions" role="group" aria-label="Region"></div>
+<div class="head"><div><h1>Live Lobbies</h1><p>The custom games waiting for players on Battle.net, from <a href="https://wc3stats.com/gamelist">wc3stats.com</a>.</p></div><input id="lq" type="search" placeholder="Game, map or host" aria-label="Search lobbies" autocomplete="off"></div>
+<div class="tools"><div class="filters" id="regions" role="group" aria-label="Region"></div><label><input type="checkbox" id="room"> Has room</label><label>Sort <select id="sort"><option value="newest">Newest</option><option value="players">Most players</option><option value="needed">Fewest needed</option></select></label></div>
 <div class="maps" id="maps"></div>
 <div class="body"><div><p class="soft" id="open" role="status"></p><div class="results" id="games"></div></div>${concept.cards ? "" : '<aside class="detail" id="game"></aside>'}</div>
-<p class="soft">Sample lobbies.</p>`,
+<p class="soft note">Sample lobbies. The real ones are at <a href="https://wc3.dev/lobbies">wc3.dev/lobbies</a>.</p>`,
 };
 const tabs = [
   ["Docs", "docs"],
@@ -310,12 +344,19 @@ let map = "";
 let at = 0;
 function drawLobbies() {
   const words = $("#lq").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const inRegion = lobbies.filter((l) => region === "All" || l.region === region);
+  const left = (l) => l.slots - l.players;
+  const inRegion = lobbies.filter(
+    (l) => (region === "All" || l.region === region) && (!$("#room").checked || left(l)),
+  );
   const found = inRegion.filter(
     (l) =>
       (!map || l.map === map) &&
       words.every((w) => `${l.name} ${l.map} ${l.host}`.toLowerCase().includes(w)),
   );
+  if ($("#sort").value === "players") found.sort((a, b) => b.players - a.players || a.age - b.age);
+  // Those that are full need nobody, so they go last.
+  if ($("#sort").value === "needed")
+    found.sort((a, b) => (left(a) || 99) - (left(b) || 99) || a.age - b.age);
   const set = (change) => () => {
     change();
     at = 0;
@@ -365,7 +406,11 @@ function drawLobbies() {
     : "";
   if ($("#name")) $("#name").onclick = () => copy($("#name"), l.name);
 }
-$("#lq").oninput = drawLobbies;
+for (const id of ["#lq", "#room", "#sort"])
+  $(id).oninput = () => {
+    at = 0;
+    drawLobbies();
+  };
 
 function route() {
   const view = pages[location.hash.slice(1)] ? location.hash.slice(1) : "home";
