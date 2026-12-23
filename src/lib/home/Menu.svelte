@@ -5,9 +5,7 @@
 <script lang="ts">
 import { tick } from "svelte";
 import Button from "#lib/ui/Button.svelte";
-import Footman from "#lib/ui/Footman.svelte";
 import Frame from "#lib/ui/Frame.svelte";
-import Grunt from "#lib/ui/Grunt.svelte";
 
 interface Item {
   text: string;
@@ -111,7 +109,6 @@ async function copy(text: string) {
 <svelte:window {onkeydown} />
 
 <div class="menu">
-  <Footman />
   <Frame variant="silver" subtitle={name}>
     {#snippet title()}
       <img class="wordmark" src="/wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV" />
@@ -141,7 +138,6 @@ async function copy(text: string) {
       {/key}
     </nav>
   </Frame>
-  <Grunt />
 </div>
 
 <style>
@@ -171,7 +167,7 @@ async function copy(text: string) {
   }
 
   .wordmark {
-    /* Keep the plate aligned with the figures on either side despite the SVG's transparent margins. */
+    /* The SVG has transparent margins, which would widen the plate. */
     width: 8rem;
     max-width: none;
     height: auto;
