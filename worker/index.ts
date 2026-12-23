@@ -1,5 +1,8 @@
-// The site is static files. The one thing worked out on request is /archive/swarm.json: who is sharing the asset
-// archive's torrent right now, which the archive page shows as its network summary.
+// The site is static files, but for two answers worked out on request:
+// - /archive/swarm.json: who is sharing the asset archive's torrent right now, which the archive page shows as its
+//   network summary.
+// - /lobbies/list.json: the custom games waiting for players on Battle.net, as wc3stats.com lists them. It is passed on
+//   from here so that wc3stats is asked once for all visitors.
 
 import { connect } from "cloudflare:sockets";
 import archive from "../src/lib/archive/summary.json";
@@ -222,6 +225,28 @@ async function swarm() {
   };
 }
 
+/** Every open lobby with its slots. The plain /gamelist has no slots. */
+const lobbyList = "https://api.wc3stats.com/gamelist/all";
+/** How long the list is kept, in seconds. The page asks again every 30. */
+const keptLobbies = 20;
+
+async function lobbies(): Promise<unknown> {
+  const response = await fetch(lobbyList, {
+    headers: { accept: "application/json", "user-agent": "wc3.dev" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`wc3stats: ${response.status}`);
+  const list: { body?: unknown } = await response.json();
+  if (!Array.isArray(list.body)) throw new Error("wc3stats: no list");
+  return { body: list.body };
+}
+
+/** What each path is answered with, how long that is kept, and what is said when it could not be had. */
+const answers: Record<string, { find(): Promise<unknown>; kept: number; failed: string }> = {
+  "/archive/swarm.json": { find: swarm, kept, failed: "The tracker did not answer" },
+  "/lobbies/list.json": { find: lobbies, kept: keptLobbies, failed: "wc3stats did not answer" },
+};
+
 export default {
   async fetch(
     request: Request,
@@ -229,7 +254,8 @@ export default {
     context: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname !== "/archive/swarm.json") return env.ASSETS.fetch(request);
+    const wanted = Object.hasOwn(answers, url.pathname) ? answers[url.pathname] : undefined;
+    if (!wanted) return env.ASSETS.fetch(request);
     if (request.method !== "GET") return new Response(null, { status: 405 });
 
     const cache = (caches as unknown as { default: Cache }).default;
@@ -238,18 +264,22 @@ export default {
     const known = await cache.match(key);
     if (known) return known;
 
-    const answer = await swarm().then(
+    const answer = await wanted.find().then(
       (found) =>
         Response.json(found, {
-          headers: { "cache-control": `public, max-age=60, s-maxage=${kept}` },
+          headers: {
+            "cache-control": `public, max-age=${Math.min(60, wanted.kept)}, s-maxage=${wanted.kept}`,
+          },
         }),
       (error) => {
         console.error(error);
         return Response.json(
-          { error: "The tracker did not answer" },
+          { error: wanted.failed },
           {
             status: 502,
-            headers: { "cache-control": `public, max-age=0, s-maxage=${keptFailed}` },
+            headers: {
+              "cache-control": `public, max-age=0, s-maxage=${Math.min(keptFailed, wanted.kept)}`,
+            },
           },
         );
       },
