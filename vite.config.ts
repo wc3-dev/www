@@ -7,7 +7,17 @@ import { defineConfig } from "vite";
 export default defineConfig({
   // The archive's previews are kept out of the site's files (see scripts/archive.mjs). The dev server may serve
   // them from where they are written, for a VITE_ARCHIVE_THUMBS that points there.
-  server: { fs: { allow: [".archive"] } },
+  // The list of lobbies comes from the Worker, which the dev server does not run, so it asks wc3stats itself.
+  server: {
+    fs: { allow: [".archive"] },
+    proxy: {
+      "/lobbies/list.json": {
+        target: "https://api.wc3stats.com",
+        changeOrigin: true,
+        rewrite: () => "/gamelist/all",
+      },
+    },
+  },
   plugins: [
     UnoCSS(),
     sveltekit({

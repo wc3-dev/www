@@ -15,11 +15,13 @@ description: Moonwell CLI commands, build inputs and outputs, launch options, an
 | `moonwell watch [folder] [--run]` | Builds initially and rebuilds on project changes until Ctrl+C. With `--run`, starts the game after each successful build and closes the one it started before. |
 | `moonwell resize [folder] <width> <height>` | Gives the map's ground another size in tiles. |
 | `moonwell import <map> <name>` | Creates a new project from an existing map. |
-| `moonwell import <map> --terrain [folder]` | Previews importing another map's terrain. `--doodads` includes doodads and destructables. `--write` applies the import. |
+| `moonwell import <map> --terrain [folder]` | Previews importing another map's terrain. `--doodads` includes doodads and destructables, and `--stock` makes custom ones their stock objects. `--area <x>,<y>,<w>x<h>` takes one rectangle and `--to <x>,<y>` says where it goes. `--write` applies the import. |
+| `moonwell convert <file or folder> --to <png\|dds\|blp>` | Converts a texture, or every texture in a folder. |
 | `moonwell objects [folder] [--to-map]` | Lists declared object classes and their IDs. `--to-map` builds and writes object files and assets back into the World Editor source folder. |
-| `moonwell migrate objects [folder] [--write]` | Lists the changes that move object classes from 0.42.0 or earlier to `Default`. `--write` makes them. |
+| `moonwell objects show <class or id>` | Prints the values a class of a stock object starts with, under the names a map writes them by. |
+| `moonwell objects list --kind <kind>` | Lists the stock objects of one kind, with the values you ask for. |
 | `moonwell clean [folder]` | Deletes the project's generated `build/` folder. |
-| `moonwell mdx <model>` | Shows the files a model uses, its size, and its animations. |
+| `moonwell mdx <model>` | Shows the files a model uses, its size, its animations, and the sounds and effects they play. |
 | `moonwell game find <path>` | Looks up a game file, folder, or wildcard pattern. |
 | `moonwell game extract <path> [--out <path>]` | Extracts game files, to the current directory by default. |
 | `moonwell game scripts [--out <folder>]` | Writes the game's `common.j` and `Blizzard.j` where the build reads them. Use it when the build cannot write there itself. |
@@ -32,6 +34,7 @@ A project `[folder]` defaults to the current directory. `moonwell <command> --he
 | --- | --- |
 | `--packages <names>` | Turns on the named packages, such as `AI,Kit`, or `all`. |
 | `--size <width> <height>` | Sets the ground's size in tiles, 32 to 480 in steps of 32. |
+| `--tileset <name>` | Sets the map's base tileset, such as `Ashenvale`. Not with `--melee`. |
 | `--melee` | Makes a melee map with four starts. |
 | `--namespace <name>` | Sets the namespace of the code. |
 
@@ -42,17 +45,18 @@ A project `[folder]` defaults to the current directory. `moonwell <command> --he
 | `--release` | Makes the release build. |
 | `--verbose` | Shows every line of the build. |
 | `--out <path>` | Writes the built map to this path. |
+| `--check-unused` | Warns for each class of the map that nothing uses, for `build`. |
 | `--game <folder>` | Names the game's install folder, for `run` and `watch --run`. It wins over `MOONWELL_WAR3`. |
 | `--exe <path>` | Names the game's executable, for `run` and `watch --run`. |
-| `--graphics classic\|reforged` | Starts the game in this graphics mode, for `run` and `watch --run`. The game keeps the mode as its setting. |
+| `--graphics classic\|reforged\|definitive` | Starts the game in this graphics mode, for `run` and `watch --run`. The game keeps the mode as its setting. |
 
 ### Game folder and graphics
 
 `--game` is the game's **install folder** on every command that takes it. Set `MOONWELL_WAR3` to the same folder to avoid repeating it.
 
-`mdx` and the `game` commands take `--graphics classic|hd|reforged` for the art they look files up in. The default is `hd` for `mdx` and `classic` for `game find` and `game extract`. Add `--strict` to `game find` or `game extract` to refuse a file from another graphics mode.
+Every `--graphics` option takes the same three names: `classic`, `reforged` for the Reforged art, and `definitive` for the Definitive Edition's. For `mdx` and the `game` commands it is the art they look files up in. The default is `reforged` for `mdx` and `classic` for `game find` and `game extract`. Add `--strict` to `game find` or `game extract` to refuse a file from another graphics mode.
 
-Before 0.67.0, `--game` named the executable on `run` and `watch --run`, and the graphics option was `--mode`. Update scripts and editor tasks that use either.
+Before 0.70.0, `--graphics reforged` meant what is now `definitive`, and `hd` meant what is now `reforged`. Update scripts and editor tasks that use either.
 
 ### The version a map builds with
 
@@ -68,6 +72,8 @@ When launching the built map, the CLI passes:
 
 With `--graphics`, it also passes the game's `-hd` option. The CLI rejects an archive path longer than 173 characters for a launch. Build from a shorter path if you hit this check.
 
+The build warns when the installed game is another version than the one Moonwell's natives and standard object values were made from, 3.0.1.24371 for 0.70.0.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -78,7 +84,7 @@ With `--graphics`, it also passes the game's `-hd` option. The CLI rejects an ar
 
 ## Build pipeline
 
-1. **Find the project and source map.** The CLI expects one project file in the supplied directory and `map.w3x/war3map.w3i` or `map/war3map.w3i` beside it. Builds of the same project run one at a time.
+1. **Find the project and source map.** The CLI expects one project file in the supplied directory and `map.w3x/war3map.w3i` beside it. Builds of the same project run one at a time.
 2. **Generate inputs and compile C#.** The build reads `data/` and runs optional build-time code. The C# build runs the Moonwell analyzer.
 3. **Read the map and object classes.** The build evaluates the map settings and object constructors, resolves explicit IDs and replacements, and validates fields and referenced assets.
 4. **Compile to Lua.** Moonwell produces the entry point, runtime registrations, and source-location information, then uses CSharp.lua to compile the map and its Moonwell packages. The build checks that Lua can load the generated script.

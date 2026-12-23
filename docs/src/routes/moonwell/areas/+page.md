@@ -6,7 +6,7 @@ description: Run code when units enter, stay in, and leave a part of the map wit
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Areas" Version="0.67.0" />
+<PackageReference Include="Moonwell.Areas" Version="0.70.0" />
 ```
 
 It brings `Moonwell.Maths` with it. The types are in the `Moonwell` namespace.
@@ -106,5 +106,3 @@ A timer made with plain `After` or `Every` belongs to the area. Make one on `Gam
 | `Bounds` | The smallest `Bounds` around the shape. |
 
 Adding an area looks through every unit in the game once to find those already inside. On a map with thousands of units, reuse an area where you can. For something that reacts to a moving unit, such as an aura, use an [interaction](/moonwell/interactions/).
-
-[Areas in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#areas)

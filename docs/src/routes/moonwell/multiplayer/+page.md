@@ -13,7 +13,7 @@ Use `Local.For(player, action)` for work unique to one player's machine. For exa
 Local.For(unit.Owner, () => unit.Owner.Print("Selected: " + unit.Name));
 ```
 
-Typical local work includes local UI presentation, camera reads, and immediate reads of player files. Create game objects and change shared state outside this block. Moonwell and its packages mark which members may be called inside it.
+Typical local work includes local UI presentation, camera reads, and immediate reads of player files. A frame's `Visible` and a label's `Text` can be set there to change what one player sees. Create game objects and change shared state outside this block. Moonwell and its packages mark which members may be called inside it.
 
 ### Local attributes
 
@@ -26,9 +26,8 @@ Typical local work includes local UI presentation, camera reads, and immediate r
 | Rule | What Moonwell checks |
 | --- | --- |
 | `MW0001` | Game changes or APIs without a local-safe contract inside `Local.For`. |
-| `MW0002` | Machine-local reads outside local code, including localized names and the local clock. |
+| `MW0002` | Machine-local reads outside local code. These include localized names, the local clock, icons, and what the game keeps for each graphics mode, such as a unit type's own scale. |
 | `MW0003` | `Natives.GetHandleId`. Use the object or handle itself as a key where appropriate. |
-| `MW0004` | Iterating a `HashSet`, whose order may differ between machines. Use `OrderedSet`. It also covers a `Dictionary` when the map sets `OrderedDictionaries = false`. |
 | `MW0005` | Number types the game cannot carry: `long`, `ulong`, `uint`, `double`, and `decimal`. Use `int`, `float`, and `MathF`. |
 | `MW0006` | Blizzard helpers that change game state within their own local-player blocks. |
 | `MW0038` | An unseeded `new Random()`. Use `Game.Random` or a `Dice` with a shared seed. |
@@ -40,9 +39,10 @@ Development builds can also report some local game changes at runtime. A report 
 
 ### Deterministic iteration
 
-A `Dictionary` lists its entries in the order they were added, as it does in .NET. A map can turn that off with `OrderedDictionaries = false` in its `Map` class. A `HashSet` has no fixed order.
+Every `Dictionary` and `HashSet` lists its entries in the order they were added, on every machine and in a .NET test. A loop over one is safe in synchronized code.
 
-`OrderedMap` and `OrderedSet` always iterate in insertion order. If you need to change a set during a loop, iterate its `Snapshot()`. For maps, `KeyAt` and `ValueAt` let you traverse by index.
+- The place of a removed entry goes to the next new one. Use a `List` or a `Queue` when the order of arrival matters after removals.
+- `Remove`, `Clear`, and a new value for a key that is there are fine during a `foreach` over the collection. Adding a key throws, as in .NET.
 
 ## Sharing a machine-local value
 
@@ -55,4 +55,4 @@ Game.Instance.Share(player, () => RealTime.LocalNow.Hour, hour =>
 });
 ```
 
-See the [Moonwell guide to files and sharing](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/multiplayer.md#files-and-sharing) for file paths, replay behavior, and save data.
+See [Data files and JSON](/moonwell/data-files/#files) for file paths, encrypted files, and replay behavior.

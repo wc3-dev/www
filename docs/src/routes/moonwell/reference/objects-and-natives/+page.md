@@ -28,8 +28,8 @@ Some objects share an in-game name. Generated names use the raw ID suffix to dis
 | `[Replaces]` | Use the standard object's ID and replace its data and behavior. |
 | `[BeyondLimits(nameof(Fields.MaxLife))]` | Opt a declared field out of applicable editor limits. |
 | `[Pooled]` | Keep a unit class's units for reuse when they are removed alive. |
-| `[AllowClash]`, `[AllowUnused]` | Silence the warnings for command-card clashes and for a class nothing uses. |
-| `ObjectTypes.IdOf<T>()` | Resolve a registered object's type ID. Call from `OnGameStart` or later in runtime code. |
+| `[Allow("MWB0001")]` | Silence a [build warning](/moonwell/reference/diagnostics/#build-errors-and-warnings) by its code, on a class or a namespace. |
+| `ObjectTypes.IdOf<T>()` | Resolve a registered object's type ID. Call it anywhere, also in the map's constructor and in a static field. |
 | `ObjectTypes.FourCC(code)`, `ObjectTypes.IdText(id)` | Convert four characters to the game's integer ID, and back. |
 | `ObjectTypes.TrainsOf(id)` | List the unit types a type trains. |
 | `ObjectTypes.NameOf(id)`, `ObjectTypes.IconOf(id)` | Ask the game for a name or icon by ID where the engine provides one. Read these inside `Local.For`. |
@@ -37,6 +37,7 @@ Some objects share an in-game name. Generated names use the raw ID suffix to dis
 ## Field APIs
 
 - Set declared fields on `Default` in the constructor. Use `Levels(...)` and `PerLevel(...)` for values that change by level.
+- `Default.CopyFrom<Human.Units.Rifleman>(CopyParts.Attack | CopyParts.Look)` takes the attack, look, or sounds of another unit or hero class.
 - Use typed list operations such as `Default.HeroAbilities.Replace<TOld, TNew>()` and `Default.Trains.Add<T>()`. Use `Set<T>()` on a single-object reference. `Add("tec1")` and `Set("tec1")` name an object no class stands for.
 - `Default.Set` sets a field by its ID, for fields with no generated property. For example, `Default.Set("ua1b", 15)` sets an integer field. MW0049 flags incompatible types for recognized fields.
 - `Unit.DefaultOf<T>()`, `Hero.DefaultOf<T>()`, and `Item.DefaultOf<T>()` read the declared values that a live object also has. `StandardUnit.DefaultOf<T>()`, `StandardHero.DefaultOf<T>()`, and `StandardItem.DefaultOf<T>()` read every declared field.

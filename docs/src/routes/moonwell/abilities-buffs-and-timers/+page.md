@@ -20,10 +20,10 @@ Read the class's declared numbers from `Default`. For example, `Default.Damage[c
 
 ### Retrieving an ability on a unit
 
-`unit.AbilityOf<T>()` gets the ability wrapper. Use `HasAbility<T>()` when you need to check whether the unit has it. `LiveAbilities` lists the unit's current abilities.
+`unit.AbilityOf<T>()` gets the ability wrapper. Use `HasAbility<T>()` when you need to check whether the unit has it. `unit.Abilities` lists the unit's current abilities.
 
 - `CooldownLeft` reads the time remaining. Use `StartCooldown(seconds)` or `ResetCooldown()` to change the active cooldown.
-- `LiveCooldown`, `LiveManaCost`, and `LiveRange` read and set values at the current level. The declared `Default.Cooldown`, `Default.ManaCost`, and other object fields configure the ability type.
+- `Cooldown`, `ManaCost`, and `Range` read and set this unit's values at the ability's current level. The declared `Default.Cooldown`, `Default.ManaCost`, and other object fields configure the ability type.
 - `CanTarget(target)` checks the ability's target list. Check readiness separately with `unit.CanCast<T>()`.
 - `Disable()` greys the button and stops the ability from being cast until `Enable()`.
 
@@ -31,7 +31,7 @@ Read the class's declared numbers from `Default`. For example, `Default.Damage[c
 
 `unit.Order<T>()`, `unit.OrderAt<T>(x, y)`, and `unit.OrderOn<T>(target)` order a unit to cast its own ability. Pick the one that fits the ability's target. They return false when the unit lacks the ability or the game refuses the order.
 
-`unit.CastOn<T>(target, scope)` and `unit.CastAt<T>(x, y, scope)` cast a real spell through a hidden dummy. The unit does not need the ability and spends no mana, and the spell's damage and kills are credited to it.
+`unit.CastOn<T>(target, scope)` and `unit.CastAt<T>(x, y, scope)` cast a real spell through a hidden dummy. The unit does not need the ability and spends no mana, and the spell's damage and kills are credited to it. A spell the game aims at a unit only, such as Storm Bolt, needs `CastOn`. `CastAt` of one returns false.
 
 ## Buffs
 
@@ -68,6 +68,7 @@ A buff listed by a spell, such as with `Default.Buffs.Set<Frozen>()`, follows a 
 | `Tick` | Seconds between ticks. `0f` disables ticks. |
 | `EndsOnDeath` | Defaults to true for scripted buffs. |
 | `Stacking.Refresh` | Refreshes the existing instance with the new duration and source. Its other state stays intact. The application hook runs again. |
+| `Stacking.Replace` | Ends the old instance and puts the new one on. |
 | `Stacking.Separate` | Keeps an independent instance for every apply. |
 | `Stacking.PerSource` | Keeps one instance per source and refreshes within that source. |
 | `Stacking.Strongest` | Uses the strongest outstanding application and falls back when it ends. Set `Strength` in the buff's constructor. |
@@ -82,9 +83,11 @@ A buff's `Source` is null once that unit has left the game, so check it before u
 
 The game's own dispels and spell immunity do not affect a buff put on with `Apply`. To remove the game's buffs from code, use `unit.RemoveGameBuffs(GameBuffs.Positive | GameBuffs.Magic)`.
 
-### Stuns and roots
+### Stuns, roots, and disarms
 
-`unit.Stun(seconds)` and `unit.Root(seconds)` hold a unit from code. Each takes an optional source and `heldBy:` scope. A stunned unit does nothing. A rooted unit can still attack and cast. Several stuns do not add up, and the unit is held until the last one ends.
+`unit.Stun(seconds)`, `unit.Root(seconds)`, and `unit.Disarm(seconds)` hold a unit from code. Each takes an optional source and `heldBy:` scope. A stunned unit does nothing. A rooted unit can still attack and cast. A disarmed unit cannot attack. Several stuns do not add up, and the unit is held until the last one ends.
+
+`unit.IsStunned` is true for a stun of yours, a stun of the game's such as Storm Bolt's, and a sleeping unit.
 
 ```csharp
 target.Stun(2f, caster);

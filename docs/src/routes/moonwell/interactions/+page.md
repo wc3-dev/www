@@ -6,7 +6,7 @@ description: Build auras and proximity effects, place gizmos, and find nearby un
 ## Add the package
 
 ```xml
-<PackageReference Include="Moonwell.Interactions" Version="0.67.0" />
+<PackageReference Include="Moonwell.Interactions" Version="0.70.0" />
 ```
 
 It brings `Moonwell.Maths` with it. The types are in the `Moonwell` namespace.
@@ -146,7 +146,7 @@ Without the package, core has `Unit.InRange`, `Item.InRange`, and `Destructable.
 
 ## Trees that regrow
 
-`Regrow` is a destructable component that brings a destructable back after each death.
+`Regrow` is a destructable component that brings a destructable back after each death. It is in core, so a map that finds its trees another way needs no package for it.
 
 ```csharp
 Find.ClosestTree(x, y, 600f)?.Add(new Regrow(30f));
@@ -161,5 +161,3 @@ Find.ClosestTree(x, y, 600f)?.Add(new Regrow(30f));
 - `Find` is allowed inside `Local.For`. It only finds objects Moonwell already knows, so run the same kind of search once outside the block first.
 
 For parts of the map that units enter and leave, see [Areas](/moonwell/areas/).
-
-[Interactions in the Moonwell guide](https://github.com/wc3-dev/moonwell/blob/main/docs/guide/simulation.md#interactions-and-finding)
