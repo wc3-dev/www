@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map wall</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+.wall{display:flex;flex-wrap:wrap;gap:8px}.wall::after{content:"";flex:99 0 0}.wall button{display:flex;flex-direction:column;justify-content:end;gap:3px;flex:var(--n) 1 calc(130px + var(--n)*9px);max-width:460px;min-width:0;height:138px;padding:13px;border:0;border-radius:14px;background:linear-gradient(160deg,hsl(var(--hue) 46% 32%),hsl(var(--hue) 48% 14%));box-shadow:inset 0 0 0 1px #ffffff26;color:#fff;font:inherit;text-align:left;cursor:pointer}.wall button:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--gold)}.wall b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:calc(17px + var(--n)*.35px);font-weight:600;line-height:1.1;overflow-wrap:anywhere}.wall span{color:#ffffffd9;font-size:15px}.in{padding:18px 10px 10px;border-radius:16px;margin-bottom:16px}.in h2{padding:0 10px 8px}
+@media(max-width:700px){.wall button{height:112px;flex-basis:calc(100px + var(--n)*4px)}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+page(({ found, matching }, view) => {
+  const wall = el("div", "wall");
+  wall.append(...group(matching).sort((a, b) => b.players - a.players).map((g) => {
+    const b = el("button", "", "", { type: "button", ariaPressed: String(state.map === g.key), onclick: () => { choose(state.map === g.key ? undefined : g.key); scrollTo({ top: 0, behavior: "smooth" }); } });
+    b.style.setProperty("--n", Math.min(g.players, 24));
+    b.style.setProperty("--hue", mark(g.title).style.getPropertyValue("--hue"));
+    b.append(el("b", "", g.title), el("span", "", `${plural(g.players, "player")}, ${lobbies(g.list.length)}`));
+    return b;
+  }));
+  const box = el("section", "in glass");
+  if (state.map || state.text) box.append(el("h2", "", state.map ? found[0].title : "Lobbies found"), ...found.map((l) => row(l, state.map ? `${regions[l.region]}, ${l.host.name}` : undefined)));
+  view.replaceChildren(...(box.children.length ? [box] : []), wall);
+});
+</script>
+</body>
+</html>

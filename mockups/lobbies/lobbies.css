@@ -1,0 +1,247 @@
+/* What the ten lobbies concepts share, on top of the archive's look. */
+body {
+  font-size: 17px;
+}
+.page {
+  width: min(1360px, 100%);
+  padding-top: 34px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 40px;
+}
+.head p {
+  margin: 6px 0 0;
+  color: var(--soft);
+}
+.head input {
+  flex: 0 1 380px;
+}
+.filters {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 20px;
+  padding: 8px;
+  border-radius: 15px;
+  --pane: #231713e6;
+}
+.filters .right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  align-items: center;
+}
+.types small {
+  margin-left: 7px;
+  opacity: 0.75;
+}
+.toggle[aria-pressed="true"] {
+  color: var(--gold);
+  background: #ffffff24;
+}
+.toggle::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.toggle[aria-pressed="true"]::before {
+  background: currentColor;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin: 14px 2px;
+  color: var(--soft);
+}
+.status p {
+  margin: 0;
+}
+.chosen {
+  color: var(--gold);
+}
+/* A map has no picture here, so it goes by its letters. */
+.mark {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: linear-gradient(150deg, hsl(var(--hue) 45% 34%), hsl(var(--hue) 50% 17%));
+  box-shadow: inset 0 0 0 1px #ffffff2b;
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.fill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fill i {
+  width: 58px;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--c, #8bc06a) calc(var(--p) * 1%), #ffffff22 0);
+}
+.fill.near {
+  --c: var(--gold);
+}
+.fill.full {
+  --c: #8d7d70;
+  color: var(--soft);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.row:hover,
+.row[aria-current="true"] {
+  background: #ffffff14;
+}
+.row[aria-current="true"] {
+  box-shadow: inset 3px 0 var(--gold);
+}
+.row > span:not(.mark, .fill) {
+  flex: 1;
+  min-width: 0;
+}
+.row b,
+.row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row b {
+  font-weight: 600;
+}
+.row small {
+  color: var(--soft);
+  font-size: 15px;
+}
+.row time {
+  flex: none;
+  width: 62px;
+  text-align: right;
+  color: var(--soft);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.card {
+  padding: 16px;
+  border-radius: 16px;
+}
+.none {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--soft);
+}
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.seats i {
+  width: 15px;
+  height: 15px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px #ffffff4a;
+}
+.seats i.on {
+  background: #8bc06a;
+  box-shadow: none;
+}
+.seats.near i.on {
+  background: var(--gold);
+}
+.about .top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.about .top h2 {
+  margin: 0;
+}
+.about h3 {
+  margin: 18px 0 8px;
+  font-size: 18px;
+}
+.about ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about li i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.about .chip {
+  width: 100%;
+  margin-top: 10px;
+}
+.about dl {
+  margin: 18px 0;
+}
+@media (max-width: 700px) {
+  .page {
+    padding-top: 20px;
+  }
+  .filters {
+    position: static;
+  }
+  .filters .right {
+    margin: 0;
+    flex: 1;
+  }
+  .filters .right select {
+    flex: 1;
+  }
+  .head input {
+    flex: 1 1 100%;
+  }
+  .row time {
+    width: auto;
+  }
+  .fill i {
+    width: 34px;
+  }
+  .types button {
+    padding: 0 9px;
+  }
+}

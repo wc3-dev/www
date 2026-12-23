@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seats</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+#view{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px}.seat{display:flex;flex-direction:column;gap:14px;width:100%;padding:16px;border:0;border-radius:16px;color:inherit;font:inherit;text-align:left;cursor:pointer}.seat:hover{outline:2px solid var(--gold)}.seat .top{display:flex;gap:12px;align-items:center;width:100%}.seat .top>span:last-child{min-width:0}.seat b,.seat small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seat b{font-size:19px;font-weight:600}.seat small{color:var(--soft);font-size:15px}.seat .seats{min-height:35px;align-content:start}.seat .foot{display:flex;justify-content:space-between;width:100%;margin-top:auto;color:var(--soft)}.seat .foot strong{color:var(--ink);font-weight:600}.seat .foot .near{color:var(--gold)}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+page(({ found }, view) => view.replaceChildren(...found.map((l) => {
+  const b = el("button", "seat glass", "", { type: "button", onclick: () => open(l) }), top = el("span", "top"), t = el("span"), foot = el("span", "foot");
+  t.append(el("b", "", l.name), el("small", "", l.title));
+  top.append(mark(l.title), t);
+  foot.append(el("strong", near(l) ? "near" : "", room(l) ? `Room for ${room(l)}` : "Full"), `${regions[l.region]}, ${age(l)}`);
+  b.append(top, seats(l), foot);
+  return b;
+})));
+</script>
+</body>
+</html>

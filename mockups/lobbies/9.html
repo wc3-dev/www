@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find me a game</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:36px;border-radius:22px}.pick .big{font-size:clamp(30px,4vw,52px);font-weight:600;line-height:1.05;overflow-wrap:anywhere}.pick p{margin:12px 0 22px;color:var(--soft);font-size:19px}.pick .seats i{width:26px;height:26px;border-radius:8px}.pick .go{display:flex;gap:12px;margin-top:28px}.pick .go .button{min-width:170px}.pick .about .top,.pick .about .seats,.pick .about .button,.pick .about .button+.how{display:none}.maps{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}.maps [aria-pressed=true]{color:var(--gold);background:#ffffff2b}.maps small{margin-left:8px;color:var(--soft)}h3{font-size:22px;margin-bottom:8px}.rest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 24px}
+@media(max-width:900px){.pick{grid-template-columns:minmax(0,1fr);gap:14px;padding:20px}.pick .seats i{width:19px;height:19px}.rest{grid-template-columns:minmax(0,1fr)}.pick .go{gap:6px}.pick .go .button{min-width:0;flex:1 1 auto}.maps button{flex:none}.maps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+let at = 0, last = "";
+page(({ found, matching }, view) => {
+  const key = JSON.stringify(state); if (key !== last) at = 0; last = key;
+  const good = found.filter(room).sort((a, b) => near(b) - near(a) || b.numPlayers / b.numSlots - a.numPlayers / a.numSlots || b.created - a.created);
+  const maps = el("div", "maps");
+  maps.append(...group(matching).slice(0, 10).map((g) => { const b = el("button", "chip", g.title, { type: "button", ariaPressed: String(state.map === g.key), onclick: () => choose(state.map === g.key ? undefined : g.key) }); b.append(el("small", "", g.list.length)); return b; }));
+  const l = good[at % good.length], box = el("section", "pick glass");
+  if (l) {
+    const left = el("div"), go = el("div", "go"), copy = $(".button", about(l)), next = el("button", "button", "", { type: "button", onclick: () => { at++; draw(); } });
+    next.append(el("span", "", "Next")); copy.style.margin = 0;
+    left.append(el("div", "big", l.name), el("p", "", `${l.title}. ${near(l) ? `Needs only ${room(l)} more.` : `Room for ${room(l)} more.`}`), seats(l), go);
+    go.append(copy, next);
+    box.append(left, about(l));
+  } else box.append(el("p", "", "Every lobby found is full."));
+  const rest = el("div", "rest"); rest.append(...found.filter((o) => o !== l).map((l) => row(l)));
+  view.replaceChildren(maps, box, el("h3", "", "All the others", { style: "margin-top:30px" }), rest);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search first</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+.head{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:18px;padding:min(8vh,70px) 0 0}.head p{display:none}main .head h1{font-size:clamp(32px,5vw,54px);text-align:center}.head input{width:min(765px,100%);height:66px;padding:0 24px;border-radius:16px;font-size:22px}.also{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:960px;margin:18px auto 34px}.also button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 15px 0 6px;border-radius:12px}.also .mark{width:36px;font-size:14px}.also [aria-pressed=true]{color:var(--gold);background:#ffffff2b}.also small{color:var(--soft)}
+#view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}.row{min-height:62px;border-radius:0;border-bottom:1px solid var(--line)}.row .mark{width:40px;font-size:14px}
+@media(max-width:900px){#view{grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.also{flex-wrap:nowrap;justify-content:start;overflow-x:auto;margin-inline:-14px;padding-inline:14px;scrollbar-width:none}.also button{flex:none}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+const also = el("div", "also");
+page(({ found, matching }, view) => {
+  also.replaceChildren(...group(matching).slice(0, 9).map((g) => { const b = el("button", "chip", "", { type: "button", ariaPressed: String(state.map === g.key), onclick: () => choose(state.map === g.key ? undefined : g.key) }); b.append(mark(g.title), g.title, el("small", "", g.list.length)); return b; }));
+  view.replaceChildren(...found.map((l) => { const r = row(l); r.prepend(mark(l.title)); return r; }));
+});
+$(".head").after(also);
+</script>
+</body>
+</html>

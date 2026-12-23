@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>List and lobby</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+#view{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:18px;align-items:start}.side{position:sticky;top:84px;padding:24px;border-radius:18px;max-height:calc(100dvh - 100px);overflow-y:auto}.side .seats i{width:22px;height:22px;border-radius:7px}.row .mark{width:40px;font-size:14px}.list .row{min-height:60px}
+@media(max-width:1000px){#view{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+let on;
+const list = el("div", "list"), side = el("aside", "side glass", "", { ariaLabel: "Lobby" });
+const wide = () => innerWidth > 1000;
+const pick = (l) => { on = l; side.replaceChildren(about(l)); for (const r of list.children) r.ariaCurrent = String(wide() && r.lobby === l); };
+page(({ found }, view) => {
+  list.replaceChildren(...found.map((l) => { const r = row(l, undefined, (l) => (wide() ? pick(l) : open(l))); r.prepend(mark(l.title)); return r; }));
+  view.replaceChildren(list, side);
+  pick(found.includes(on) ? on : found[0]);
+});
+addEventListener("keydown", (e) => {
+  const by = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!by || !wide() || e.target.matches("input,select")) return;
+  const next = list.children[[...list.children].findIndex((r) => r.lobby === on) + by];
+  if (next) { e.preventDefault(); pick(next.lobby); next.focus({ preventScroll: true }); next.scrollIntoView({ block: "center" }); }
+});
+</script>
+</body>
+</html>

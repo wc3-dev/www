@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>By map</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+#view{columns:3;column-gap:16px}.card{break-inside:avoid;margin-bottom:16px;padding:14px 8px 8px}.card header{display:flex;align-items:center;gap:12px;width:100%;padding:0 8px 8px}.card h2{font-size:20px;overflow-wrap:anywhere}.card header p{margin:3px 0 0;color:var(--soft);font-size:15px}
+@media(max-width:1100px){#view{columns:2}}@media(max-width:700px){#view{columns:1}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+page(({ found }, view) => view.replaceChildren(...group(found).map((g) => {
+  const c = el("section", "card glass"), h = el("header"), t = el("div");
+  t.append(el("h2", "", g.title), el("p", "", `${lobbies(g.list.length)}, ${plural(g.players, "player")}`));
+  h.append(mark(g.title), t);
+  c.append(h, ...g.list.map((l) => row(l, `${regions[l.region]}, ${l.host.name}`)));
+  return c;
+})));
+</script>
+</body>
+</html>

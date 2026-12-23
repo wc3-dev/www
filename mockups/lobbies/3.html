@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Departures board</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+table{width:100%;border-collapse:collapse;table-layout:fixed}th{padding:0 14px 8px;color:var(--soft);font-weight:400;text-align:left}td{height:60px;padding:0 14px;border-top:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td:first-child{font-size:20px;font-weight:600}td button{width:100%;min-height:58px;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis}tbody tr{cursor:pointer}tbody tr:hover td{background:#ffffff12}td:nth-child(n+3){color:var(--soft)}td .fill{color:var(--ink);font-size:19px}td .fill i{width:110px;height:9px;border-radius:5px}
+@media(max-width:1000px){td:nth-child(3),th:nth-child(3),col:nth-child(3){display:none}td .fill i{width:60px}}@media(max-width:700px){td:is(:nth-child(2),:nth-child(4),:nth-child(6)),th:is(:nth-child(2),:nth-child(4),:nth-child(6)),col:is(:nth-child(2),:nth-child(4),:nth-child(6)){display:none}col:nth-child(5){width:130px!important}td:first-child{font-size:17px}td,th{padding-inline:6px}td .fill i{width:44px}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+page(({ found }, view) => {
+  view.innerHTML = '<table><colgroup><col><col style="width:26%"><col style="width:14%"><col style="width:110px"><col style="width:210px"><col style="width:100px"></colgroup><thead><tr><th>Game</th><th>Map</th><th>Host</th><th>Region</th><th>Players</th><th>Open for</th></tr></thead><tbody></tbody></table>';
+  $("tbody", view).append(...found.map((l) => {
+    const tr = el("tr", "", "", { onclick: () => open(l) }), a = el("td"), p = el("td");
+    a.append(el("button", "", l.name, { type: "button" }));
+    p.append(fill(l));
+    tr.append(a, el("td", "", l.title), el("td", "", l.host.name), el("td", "", regions[l.region]), p, el("td", "", age(l)));
+    return tr;
+  }));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three regions</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="../archive/archive.css">
+<link rel="stylesheet" href="lobbies.css">
+<style>
+#view{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.lane{padding:18px 8px 8px;border-radius:16px}.lane header{display:flex;align-items:baseline;justify-content:space-between;padding:0 10px 10px}.lane header p{margin:0;color:var(--soft)}.one #view{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1000px){#view{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<script src="lobbies.js"></script>
+<script>
+page(({ found }, view) => {
+  document.body.classList.toggle("one", state.region !== "All");
+  view.replaceChildren(...Object.entries(regions).filter(([r]) => found.some((l) => l.region === r)).map(([r, name]) => {
+    const list = found.filter((l) => l.region === r), s = el("section", "lane glass"), h = el("header");
+    h.append(el("h2", "", name), el("p", "", `${lobbies(list.length)}, ${plural(list.reduce((n, l) => n + l.numPlayers, 0), "player")}`));
+    s.append(h, ...list.map((l) => row(l, l.title)));
+    return s;
+  }));
+});
+</script>
+</body>
+</html>
