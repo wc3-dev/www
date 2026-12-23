@@ -8,7 +8,7 @@ interface Props {
   /** What the search is called to those who cannot see it. */
   label: string;
   value: string;
-  /** The suggestions, as list items with a button each. */
+  /** The suggestions, as list items with a button or a link each. */
   children: Snippet;
 }
 
@@ -33,7 +33,7 @@ export function focus() {
       bind:this={input}
     />
   </search>
-  <ul class="suggestions" aria-label="Suggested searches">
+  <ul class="suggestions" aria-label="Suggestions">
     {@render children()}
   </ul>
 </div>
@@ -104,7 +104,7 @@ export function focus() {
     min-height: 3rem;
   }
 
-  .suggestions :global(button) {
+  .suggestions :global(:is(a, button)) {
     display: flex;
     align-items: center;
     gap: 0.55rem;
@@ -115,10 +115,11 @@ export function focus() {
     background: #ffffff12;
     color: var(--muted);
     font: inherit;
+    text-decoration: none;
     cursor: pointer;
   }
 
-  .suggestions :global(button:hover) {
+  .suggestions :global(:is(a, button):hover) {
     background: #ffffff24;
     color: var(--text);
   }
@@ -146,7 +147,7 @@ export function focus() {
       scrollbar-width: none;
     }
 
-    .suggestions :global(button) {
+    .suggestions :global(:is(a, button)) {
       white-space: nowrap;
     }
   }

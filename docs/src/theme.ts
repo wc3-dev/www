@@ -22,7 +22,7 @@ const shikiTheme = {
     settings: {
       ...settings,
       foreground: settings.foreground
-        ? syntaxColors[settings.foreground.toLowerCase()] ?? settings.foreground
+        ? (syntaxColors[settings.foreground.toLowerCase()] ?? settings.foreground)
         : undefined,
     },
   })),
@@ -35,11 +35,12 @@ const shiki = await createHighlighter({
 // Shiki leaves braces as they are, and Svelte would read them as code. Its background goes too: prose.css sets one.
 function highlight(code: string, lang: string) {
   const known = shiki.getLoadedLanguages().includes(lang);
-  return shiki
+  const html = shiki
     .codeToHtml(code, { lang: known ? lang : "text", theme: shikiTheme.name })
     .replace(/background-color:[^;"]*;?/, "")
     .replaceAll("{", "&#123;")
     .replaceAll("}", "&#125;");
+  return `<div class="code">${html}<button class="copy" type="button" data-pagefind-ignore>Copy</button></div>`;
 }
 
 type Node = { type: string; depth?: number; value?: string; children?: Node[]; data?: object };

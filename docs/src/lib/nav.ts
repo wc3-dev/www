@@ -4,6 +4,16 @@ export const projects = [
   { title: "MirrorImaged", href: "/mirror-imaged/" },
 ];
 
+/** What the start page suggests under its search. */
+export const moonwellSuggestions = [
+  { title: "Make your first map", href: "/moonwell/getting-started/" },
+  { title: "Custom units", href: "/moonwell/objects/" },
+  { title: "Spells", href: "/moonwell/spell-templates/" },
+  { title: "Damage", href: "/moonwell/damage/" },
+  { title: "Windows and buttons", href: "/moonwell/ui-kit/" },
+  { title: "Build errors", href: "/moonwell/reference/diagnostics/" },
+];
+
 export const moonwellSections = [
   {
     title: "Guides",

@@ -5,72 +5,134 @@
   overflow-wrap: anywhere;
 }
 
-.prose h1, .prose h2, .prose h3, .prose h4 {
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
   color: var(--text);
-  font-weight: 650;
-  line-height: 1.25;
+  font-weight: 600;
+  line-height: 1.2;
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
 
 .prose h1 {
-  font-size: clamp(2rem, 4vw, 3.25rem);
-  font-weight: 750;
-  letter-spacing: -.04em;
+  font-size: clamp(2rem, 4vw, 2.8rem);
 }
 
 .prose h2 {
-  margin: 2rem 0 .8rem;
-  padding-bottom: .45rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 1.55rem;
-  letter-spacing: -.02em;
+  margin: 2.5rem 0 0.8rem;
+  font-size: 1.65rem;
 }
 
-.prose h3 { margin: 1.6rem 0 .6rem; font-size: 1.2rem; }
-.prose h4 { margin: 1.25rem 0 .45rem; font-size: 1.05rem; }
-.prose p, .prose ul, .prose ol, .prose table, .prose pre { margin: 0 0 1rem; }
-.prose ul, .prose ol { padding-left: 1.5rem; }
-.prose ul { list-style: disc; }
-.prose ol { list-style: decimal; }
-.prose li { margin-bottom: .3rem; }
-.prose a { color: var(--gold); text-underline-offset: .18em; }
-.prose a:hover { color: #ffe4a8; }
+.prose h3 {
+  margin: 1.6rem 0 0.6rem;
+  font-size: 1.2rem;
+}
+.prose h4 {
+  margin: 1.25rem 0 0.45rem;
+  font-size: 1.05rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose table,
+.prose .code {
+  margin: 0 0 1rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li {
+  margin-bottom: 0.3rem;
+}
+.prose a {
+  color: var(--gold);
+  text-underline-offset: 0.18em;
+}
+.prose a:hover {
+  color: #ffe4a8;
+}
 
 .prose code {
-  padding: .1em .3em;
-  background: #ffffff10;
-  border-radius: .2rem;
+  padding: 0.1em 0.3em;
+  background: #ffffff14;
+  border-radius: 0.3rem;
   font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
-  font-size: .9em;
+  font-size: 0.9em;
 }
 
 .prose pre {
   padding: 1rem 1.15rem;
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: .5rem;
-  background: var(--sunken);
-  line-height: 1.6;
+  border-radius: 0.75rem;
+  background: #0c0706d9;
+  box-shadow: inset 0 0 0 1px #ffffff17;
+  line-height: 1.55;
   overflow-wrap: normal;
 }
-.prose pre code { padding: 0; background: none; }
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose .code {
+  position: relative;
+}
+.prose .copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 0.45rem;
+  background: #35231c;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.prose .copy:hover {
+  color: var(--gold);
+}
+/* Out of the way of the code until it is pointed at, where there is something to point with. */
+@media (hover: hover) {
+  .prose .code:not(:hover) .copy:not(:focus-visible) {
+    opacity: 0;
+  }
+}
 
 .prose table {
   display: block;
   max-width: 100%;
   overflow-x: auto;
   border-collapse: collapse;
-  font-size: .9rem;
+  font-size: 0.95rem;
   overflow-wrap: normal;
 }
 
-.prose th { text-align: left; background: var(--surface); }
-.prose th, .prose td { padding: .5rem .75rem; border: 1px solid var(--line); }
-.prose tbody tr:nth-child(even) { background: #ffffff04; }
-.prose .card { text-decoration: none; }
+.prose th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+}
+.prose th,
+.prose td {
+  padding: 0.55rem 1.1rem 0.55rem 0;
+  border-bottom: 1px solid #ffffff1f;
+  vertical-align: top;
+}
+.prose .card {
+  text-decoration: none;
+}
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: .75rem;
+  gap: 0.75rem;
   margin-bottom: 1rem;
 }
