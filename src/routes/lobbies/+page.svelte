@@ -1,23 +1,23 @@
 <!--
-  The custom games waiting for players on Battle.net, asked for again while the page is in view. A concept: nothing
-  links here yet, and search engines are asked to leave it out.
+  The custom games waiting for players on Battle.net, asked for again while the page is in view. The
+  homepage links here. Search engines are asked to leave it out.
 -->
 <script lang="ts">
 import { onMount } from "svelte";
 import Shell from "#lib/archive/Shell.svelte";
 import {
+  age,
+  followLobbies,
   groupByMap,
   type List,
   type Lobby,
-  loadLobbies,
   regionName,
   regionNames,
+  room,
   type Slot,
   teams,
 } from "#lib/lobbies/lobbies.ts";
 
-/** How often the list is asked for, in milliseconds. */
-const every = 30000;
 const topMaps = 6;
 const sorts = { newest: "Newest", players: "Most players", needed: "Fewest needed" };
 
@@ -32,15 +32,13 @@ let onlyOpen = $state(false);
 let map = $state<string>();
 let sort = $state<keyof typeof sorts>("newest");
 
-const left = (lobby: Lobby) => Math.max(0, lobby.numSlots - lobby.numPlayers);
-
 // Everything but the map, so that the maps to choose from are those of the lobbies found.
 let matching = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return (list?.lobbies ?? []).filter(
     (lobby) =>
       (region === "All" || lobby.region === region) &&
-      (!onlyOpen || left(lobby) > 0) &&
+      (!onlyOpen || room(lobby) > 0) &&
       words.every((word) => lobby.key.includes(word)),
   );
 });
@@ -57,7 +55,7 @@ let found = $derived(
       // Those that are full need nobody, so they go last.
       if (sort === "needed")
         return (
-          (left(a) || Number.MAX_SAFE_INTEGER) - (left(b) || Number.MAX_SAFE_INTEGER) ||
+          (room(a) || Number.MAX_SAFE_INTEGER) - (room(b) || Number.MAX_SAFE_INTEGER) ||
           b.created - a.created
         );
       return b.created - a.created;
@@ -73,16 +71,10 @@ const inRegion = (name: string) =>
 const plural = (n: number, noun: string, many = `${noun}s`) =>
   `${n.toLocaleString("en")} ${n === 1 ? noun : many}`;
 
-function age(time: number): string {
-  const minutes = Math.max(0, Math.floor((now - time) / 60000));
-  if (minutes < 1) return "now";
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
-}
-
 function seenAgo(time: number): string {
   const seconds = Math.max(0, Math.floor((now - time) / 1000));
   if (seconds < 60) return "less than a minute ago";
-  return `${age(time)} ago`;
+  return `${age(time, now)} ago`;
 }
 
 function occupant(slot: Slot): string {
@@ -98,36 +90,11 @@ function clear() {
   map = undefined;
 }
 
-onMount(() => {
-  let asked = 0;
-  let busy = false;
-  async function refresh() {
-    if (busy) return;
-    busy = true;
-    asked = Date.now();
-    try {
-      list = await loadLobbies();
-      failed = false;
-    } catch {
-      // The last list stays up, with its age.
-      failed = true;
-    }
-    busy = false;
-    now = Date.now();
-  }
-  const tick = () => {
-    if (document.hidden) return;
-    now = Date.now();
-    if (now - asked >= every) refresh();
-  };
-  refresh();
-  const timer = setInterval(tick, 5000);
-  document.addEventListener("visibilitychange", tick);
-  return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", tick);
-  };
-});
+onMount(() =>
+  followLobbies((followed) => {
+    ({ list, failed, now } = followed);
+  }),
+);
 </script>
 
 <svelte:head>
@@ -233,12 +200,12 @@ onMount(() => {
                 <span class="map">{lobby.title} <small>{lobby.version}</small></span>
                 <span class="host">{lobby.host.name}</span>
                 <span class="region">{regionName(lobby.region)}</span>
-                <span class="players" class:full={!left(lobby)}>
+                <span class="players" class:full={!room(lobby)}>
                   <meter min="0" max={lobby.numSlots} value={lobby.numPlayers} aria-hidden="true"
                   ></meter>
                   <span>{lobby.numPlayers}/{lobby.numSlots}<span class="sr-only"> players</span></span>
                 </span>
-                <span class="age"><span class="sr-only">Open for </span>{age(lobby.created)}</span>
+                <span class="age"><span class="sr-only">Open for </span>{age(lobby.created, now)}</span>
               </summary>
               <div class="roster">
                 {#each teams(lobby.slots) as team}

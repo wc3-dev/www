@@ -8,6 +8,7 @@ import { onMount, tick } from "svelte";
 import { SvelteSet } from "svelte/reactivity";
 import {
   archive,
+  byNewest,
   type Category,
   categories,
   collections,
@@ -70,8 +71,7 @@ let found = $derived.by(() => {
       (seeding === "All" || !seeds || health(seeds[resource.position]) === seeding) &&
       words.every((word) => resource.key.includes(word)),
   );
-  if (sort === "added")
-    matches.sort((a, b) => (a.added < b.added ? 1 : a.added > b.added ? -1 : 0));
+  if (sort === "added") matches.sort(byNewest);
   if (sort === "size") matches.sort((a, b) => b.size - a.size);
   if (sort === "seeds" && seeds) {
     const counts = seeds;

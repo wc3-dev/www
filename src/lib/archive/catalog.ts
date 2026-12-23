@@ -72,8 +72,9 @@ type Row = [
   tags?: string[],
 ];
 
-export async function loadIndex(): Promise<Resource[]> {
-  const response = await fetch("/archive/index.json");
+/** Every resource. While the site is built, SvelteKit's own fetch reads the index from its file. */
+export async function loadIndex(get = fetch): Promise<Resource[]> {
+  const response = await get("/archive/index.json");
   if (!response.ok) throw new Error(`index.json: ${response.status}`);
   const rows: Row[] = await response.json();
   // The rows are in the torrent's order, so each starts where the one before ended, past any unlisted files.
@@ -107,6 +108,10 @@ export async function loadIndex(): Promise<Resource[]> {
     },
   );
 }
+
+/** Puts the newest first. Those of one day keep their order. */
+export const byNewest = (a: Resource, b: Resource) =>
+  a.added < b.added ? 1 : a.added > b.added ? -1 : 0;
 
 const shards = new Map<number, Promise<Details[]>>();
 
