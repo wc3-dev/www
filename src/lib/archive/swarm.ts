@@ -67,15 +67,3 @@ export function countHealth(seeds: Iterable<number>): Record<Health, number> {
   for (const n of seeds) counts[health(n)]++;
   return counts;
 }
-
-/** The fewest copies any piece has, and the share of pieces that have more. */
-export function spread(swarm: Swarm): { fewest: number; more: number } {
-  const fewest = Math.min(...swarm.partial.map(([copies]) => copies));
-  let more = 0;
-  let all = 0;
-  for (const [copies, length] of swarm.partial) {
-    all += length;
-    if (copies > fewest) more += length;
-  }
-  return { fewest: swarm.seeds + fewest, more: more / all };
-}

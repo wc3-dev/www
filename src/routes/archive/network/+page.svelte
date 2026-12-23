@@ -1,6 +1,6 @@
 <!--
-  How well seeded the archive's torrent is: the swarm as the Worker last found it, how many of the archive's resources
-  that leaves well or badly seeded, and how many copies there are of the archive's parts.
+  How well seeded the archive's torrent is: the swarm as the Worker last found it, and how many of the archive's resources
+  that leaves well or badly seeded.
 -->
 <script lang="ts">
 import { onMount } from "svelte";
@@ -19,7 +19,6 @@ import {
   healths,
   loadSwarm,
   type Swarm,
-  spread,
 } from "#lib/archive/swarm.ts";
 
 const total = archive.resources.toLocaleString("en");
@@ -28,25 +27,11 @@ const total = archive.resources.toLocaleString("en");
 let resources = $state.raw<Resource[]>();
 let swarm = $state.raw<Swarm>();
 let swarmFailed = $state(false);
-let now = $state(Date.now());
-
-let copies = $derived(swarm && spread(swarm));
 
 let healthCounts = $derived(resources && swarm && countHealth(countSeeds(resources, swarm)));
 
-const plural = (n: number, noun: string, many = `${noun}s`) =>
-  `${n.toLocaleString("en")} ${n === 1 ? noun : many}`;
-
-function ago(time: string): string {
-  const minutes = Math.max(0, Math.floor((now - Date.parse(time)) / 60000));
-  if (minutes < 1) return "Just now";
-  return minutes < 60
-    ? `${plural(minutes, "minute")} ago`
-    : `${plural(Math.floor(minutes / 60), "hour")} ago`;
-}
-
-const percent = (share: number) =>
-  share > 0 && share < 0.01 ? "less than 1%" : `${Math.round(share * 100)}%`;
+const plural = (n: number, noun: string) =>
+  `${n.toLocaleString("en")} ${noun}${n === 1 ? "" : "s"}`;
 
 const clock = (time: string, timeZone?: string) =>
   new Date(time).toLocaleTimeString(timeZone && "en-GB", { timeZone });
@@ -62,17 +47,12 @@ onMount(() => {
   // A new check of the peers can take some seconds.
   loadSwarm().then(
     (loaded) => {
-      now = Date.now();
       swarm = loaded;
     },
     () => {
       swarmFailed = true;
     },
   );
-  const timer = setInterval(() => {
-    now = Date.now();
-  }, 30000);
-  return () => clearInterval(timer);
 });
 </script>
 
@@ -87,16 +67,10 @@ onMount(() => {
 
 <Shell current="network">
   <main>
-    <h1>Network Summary</h1>
-    <p class="checked" aria-live="polite">
-      {#if swarm}
-        Checked {ago(swarm.checked).toLowerCase()}
-      {:else if swarmFailed}
-        The check did not work. Reload the page to try again.
-      {:else}
-        Checking the network
-      {/if}
-    </p>
+    <h1 class="sr-only">Network Summary</h1>
+    {#if swarmFailed}
+      <p role="alert">The check of the network did not work. Reload the page to try again.</p>
+    {/if}
 
     <dl class="figures">
       <div><dt>Seeds</dt><dd>{swarm?.seeds.toLocaleString("en") ?? "–"}</dd></div>
@@ -138,16 +112,6 @@ onMount(() => {
           </div>
         {/each}
       </dl>
-      <p class="copies">
-        {#if !copies}
-          –
-        {:else if copies.fewest}
-          Every part of the archive has at least {plural(copies.fewest, "copy", "copies")}.
-          {#if copies.more}{percent(copies.more)} of it has more.{/if}
-        {:else}
-          {percent(1 - copies.more)} of the archive has no copy right now.
-        {/if}
-      </p>
     </section>
 
     <div class="pair">
@@ -174,7 +138,6 @@ onMount(() => {
             </dd>
           </div>
         </dl>
-        <p class="note">Only peers that answered count toward the copies.</p>
       </section>
     </div>
   </main>
@@ -190,20 +153,12 @@ onMount(() => {
     box-sizing: border-box;
     width: min(100%, 64rem);
     margin: 0 auto;
-    padding: min(11vh, 6rem) 1.5rem 3rem;
+    padding: 1.5rem 1.5rem 3rem;
   }
 
-  h1 {
+  p {
     margin: 0;
-    font-size: clamp(1.9rem, 5vw, 3.2rem);
-    font-weight: 600;
-    line-height: 1.1;
-    text-align: center;
-  }
-
-  .checked {
-    margin: 0 0 1.25rem;
-    color: var(--muted);
+    color: var(--orange);
     text-align: center;
   }
 
@@ -221,11 +176,6 @@ onMount(() => {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 600;
-  }
-
-  p {
-    margin: 0.3rem 0 0;
-    color: var(--muted);
   }
 
   dl,
@@ -317,12 +267,6 @@ onMount(() => {
     font-weight: 600;
   }
 
-  .copies {
-    margin-top: 1rem;
-    padding-top: 0.8rem;
-    border-top: 1px solid #ffffff14;
-  }
-
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -349,13 +293,9 @@ onMount(() => {
     font-variant-numeric: tabular-nums;
   }
 
-  .note {
-    font-size: 0.85rem;
-  }
-
   @media (max-width: 52rem) {
     main {
-      padding: 2rem 1rem 3rem;
+      padding: 1rem 1rem 3rem;
     }
 
     .health,
