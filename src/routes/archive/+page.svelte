@@ -1,7 +1,7 @@
 <!--
   The asset archive: every resource of every collection, each downloaded from the one torrent by a magnet link that
-  selects only its files. The lists and the torrent are written by scripts/archive.mjs. The page starts from its
-  search, which suggests the authors and tags that match what is typed.
+  selects only its files. The lists and the torrent are written by scripts/archive.mjs. Each choice shows how many resources it
+  would leave, given the search and the other choices.
 -->
 <script lang="ts">
 import { onMount, tick } from "svelte";
@@ -9,8 +9,6 @@ import { SvelteSet } from "svelte/reactivity";
 import {
   archive,
   byNewest,
-  type Category,
-  categories,
   collections,
   type Details,
   formatSize,
@@ -23,7 +21,6 @@ import {
 import { previews } from "#lib/archive/previews.ts";
 import Shell from "#lib/archive/Shell.svelte";
 import {
-  countHealth,
   countSeeds,
   type Health,
   health,
@@ -32,18 +29,57 @@ import {
   loadSwarm,
   type Swarm,
 } from "#lib/archive/swarm.ts";
-import Ask from "#lib/finder/Ask.svelte";
 import Drawer from "#lib/finder/Drawer.svelte";
 import Filters from "#lib/finder/Filters.svelte";
 import Button from "#lib/ui/Button.svelte";
 
 const pageSize = 60;
 const sorts = { added: "Newest", name: "Name", size: "Largest", seeds: "Most seeds" };
-// What is suggested before anything is typed.
-const starters = "undead human orc naga demon building sfx weapon fire skeleton".split(" ");
 const total = archive.resources.toLocaleString("en");
-const listed = categories.filter((name) => archive.categories[name]);
-const label = (collection: string) => collection[0].toUpperCase() + collection.slice(1);
+
+// The types to choose from, by what a resource holds. One that holds several has each of them.
+const types = [
+  ["Model", "Model"],
+  ["Skin", "Skin"],
+  ["Textures", "Texture"],
+  ["Icons", "Icon"],
+];
+function typesOf({ holds }: Resource): string[] {
+  const held = types.filter(([content]) => holds.includes(content)).map(([, type]) => type);
+  return held.length ? held : ["Other"];
+}
+
+// What the resources can be narrowed by. Each gives the values that a resource has.
+const facets = {
+  type: typesOf,
+  category: (r: Resource) => [r.category],
+  // A work, or every work of its kind.
+  origin: (r: Resource) => (r.origin ? [r.origin.name, kind(r.origin.medium)] : []),
+  style: (r: Resource) => (r.style ? [r.style] : []),
+  setting: (r: Resource) => r.setting,
+  collection: (r: Resource) => [r.collection],
+  seeding: (r: Resource) => (seeds ? [health(seeds[r.position])] : []),
+  tag: (r: Resource) => r.tags,
+};
+type Facet = keyof typeof facets;
+const facetNames = Object.keys(facets) as Facet[];
+/** Nothing chosen: of each facet, any value will do. */
+const anything = Object.fromEntries(facetNames.map((name) => [name, ""])) as Record<Facet, string>;
+const kind = (medium: string) => `kind:${medium}`;
+
+// The menus after that of the works.
+const facetMenus: [facet: Facet, name: string][] = [
+  ["style", "Style"],
+  ["setting", "Setting"],
+  ["collection", "Collection"],
+  ["seeding", "Seeding"],
+];
+
+const tagsShown = 24;
+// The most used tags that say little of what a resource shows. They can still be searched for.
+const dull = new Set(
+  "fully animated,not animated,pack,unit,hero,creep,wc3c,a.r.,eow,grendel".split(","),
+);
 
 // The index is some megabytes, so it is fetched once the page is up rather than built into it. It is kept in the
 // order of the titles, which the other orders fall back on.
@@ -54,40 +90,44 @@ let failed = $state(false);
 let swarm = $state.raw<Swarm>();
 
 let query = $state("");
-let category = $state<Category | "All">("All");
-let collection = $state("All");
-let seeding = $state<Health | "All">("All");
+let chosen = $state({ ...anything });
 let sort = $state<keyof typeof sorts>("added");
 let shown = $state(pageSize);
 
 let open = $state.raw<Resource>();
 let details = $state.raw<Details>();
 let drawer = $state<Drawer>();
-let ask = $state<Ask>();
 // The previews that did not load, shown as resources without one.
 const broken = new SvelteSet<string>();
 const preview = previews(broken);
 
 let seeds = $derived(resources && swarm && countSeeds(resources, swarm));
-let healthCounts = $derived(countHealth(seeds ?? []));
 
-// What the filters leave, whatever is searched for.
-let pool = $derived(
-  (resources ?? []).filter(
-    (resource) =>
-      (category === "All" || resource.category === category) &&
-      (collection === "All" || resource.collection === collection) &&
-      (seeding === "All" || !seeds || health(seeds[resource.position]) === seeding),
-  ),
-);
-
-function matching(text: string): Resource[] {
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  return pool.filter((resource) => words.every((word) => resource.key.includes(word)));
-}
+// The resources that match, and how many there would be with each other choice of one facet.
+let results = $derived.by(() => {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const active = facetNames.filter((name) => chosen[name]);
+  const counts = Object.fromEntries(
+    facetNames.map((name) => [name, new Map<string, number>()]),
+  ) as Record<Facet, Map<string, number>>;
+  const add = (name: Facet, resource: Resource) => {
+    for (const value of ["", ...facets[name](resource)])
+      counts[name].set(value, (counts[name].get(value) ?? 0) + 1);
+  };
+  const found: Resource[] = [];
+  for (const resource of resources ?? []) {
+    if (!words.every((word) => resource.key.includes(word))) continue;
+    const missed = active.filter((name) => !facets[name](resource).includes(chosen[name]));
+    if (!missed.length) {
+      found.push(resource);
+      for (const name of facetNames) add(name, resource);
+    } else if (missed.length === 1) add(missed[0], resource);
+  }
+  return { found, counts };
+});
 
 let found = $derived.by(() => {
-  const matches = matching(query);
+  const matches = [...results.found];
   if (sort === "added") matches.sort(byNewest);
   if (sort === "size") matches.sort((a, b) => b.size - a.size);
   if (sort === "seeds" && seeds) {
@@ -97,52 +137,89 @@ let found = $derived.by(() => {
   return matches;
 });
 
-// Every author and tag, those of the most resources first.
-let terms = $derived.by(() => {
-  const counts = new Map<string, number>();
-  for (const { author, tags } of resources ?? [])
-    for (const term of new Set([...tags, author ?? ""].map((name) => name.toLowerCase())))
-      if (term) counts.set(term, (counts.get(term) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1]).map(([term]) => term);
+const count = (facet: Facet, value: string) => results.counts[facet].get(value) ?? 0;
+
+// A facet's values, those of the most resources first. The chosen one stays when nothing has it any more.
+function values(facet: Facet): string[] {
+  const all = new Set([...results.counts[facet].keys(), chosen[facet]].filter(Boolean));
+  if (facet === "seeding") return healths.filter((name) => all.has(name));
+  return [...all].sort((a, b) => count(facet, b) - count(facet, a) || (a < b ? -1 : 1));
+}
+
+function named(facet: Facet, value: string): string {
+  if (facet === "collection") return value[0].toUpperCase() + value.slice(1);
+  if (facet === "seeding") return healthNames[value as Health].join(", ");
+  return value;
+}
+
+let typeChoices = $derived(
+  ["", ...types.map(([, type]) => type), "Other"].map((value) => ({
+    value,
+    text: value || "All",
+    n: resources ? count("type", value) : value ? undefined : archive.resources,
+  })),
+);
+
+// The works by their kind, each kind's by name.
+let works = $derived.by(() => {
+  const kinds = new Map<string, Set<string>>();
+  for (const { origin } of resources ?? []) {
+    if (!origin) continue;
+    const names = kinds.get(origin.medium) ?? new Set();
+    kinds.set(origin.medium, names.add(origin.name));
+  }
+  const compare = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
+  return [...kinds]
+    .map(([medium, names]) => ({ medium, names: [...names].sort(compare) }))
+    .sort((a, b) => b.names.length - a.names.length);
 });
 
-// Each with how many resources searching for it finds, and one of them for its picture.
-let suggestions = $derived.by(() => {
-  const text = query.trim().toLowerCase();
-  const names = text
-    ? terms.filter((term) => term !== text && term.includes(text)).slice(0, 8)
-    : starters;
-  if (!resources) return names.map((name) => ({ name, n: undefined, resource: undefined }));
-  const used = new Set<Resource>();
-  return names
-    .map((name) => {
-      const matches = matching(name);
-      const pictured = matches
-        .filter((resource) => resource.thumb && !broken.has(resource.id) && !used.has(resource))
-        .sort(byNewest);
-      // One that is tagged with it shows it better than one that only has it in its title.
-      const tagged = pictured.filter(({ tags }) => tags.includes(name));
-      const resource = tagged.find((r) => r.category === "Model") ?? tagged[0] ?? pictured[0];
-      if (resource) used.add(resource);
-      return { name, n: matches.length, resource };
-    })
-    .filter(({ n }) => n);
-});
+let tags = $derived(
+  values("tag")
+    .filter((tag) => !dull.has(tag) || tag === chosen.tag)
+    .filter((tag, i) => i < tagsShown || tag === chosen.tag)
+    .map((tag) => ({ value: tag, text: tag, n: count("tag", tag), resource: pictured(tag) })),
+);
 
-function look(text: string) {
-  query = text;
+// Each tag keeps the first picture it is given: that of its newest model which is not another tag's already.
+const pictures = new Map<string, Resource | undefined>();
+let newest = $derived([...(resources ?? [])].sort(byNewest));
+function pictured(tag: string): Resource | undefined {
+  if (!pictures.has(tag)) {
+    const used = new Set(pictures.values());
+    let picture: Resource | undefined;
+    for (const resource of newest) {
+      if (!resource.thumb || !resource.tags.includes(tag)) continue;
+      picture ??= resource;
+      if (!resource.holds.includes("Model") || used.has(resource)) continue;
+      picture = resource;
+      break;
+    }
+    pictures.set(tag, picture);
+  }
+  return pictures.get(tag);
+}
+
+function clear() {
+  query = "";
+  chosen = { ...anything };
+}
+
+// Every resource with one label of the open one.
+function only(facet: Facet, value: string) {
+  clear();
+  chosen[facet] = value;
   drawer?.close();
   scrollTo(0, 0);
-  ask?.focus();
 }
 
 // A changed search starts from the first page again.
 $effect(() => {
-  void [query, category, collection, seeding, sort];
+  void [query, sort, ...Object.values(chosen)];
   shown = pageSize;
 });
 
-function holds(held: Details["held"]): string {
+function inside(held: Details["held"]): string {
   const names = {
     models: "model",
     textures: "texture",
@@ -228,6 +305,26 @@ function follow() {
 </script>
 <svelte:window onhashchange={follow} />
 
+{#snippet label(facet: Facet, value: string)}
+  <button class="label" type="button" title="Show all of these" onclick={() => only(facet, value)}
+    >{named(facet, value)}</button
+  >
+{/snippet}
+
+{#snippet menu(facet: Facet, name: string)}
+  <select
+    aria-label={name}
+    class:set={chosen[facet]}
+    disabled={!resources || (facet === "seeding" && !seeds)}
+    bind:value={chosen[facet]}
+  >
+    <option value="">{name}</option>
+    {#each values(facet) as value (value)}
+      <option {value}>{named(facet, value)} ({count(facet, value).toLocaleString("en")})</option>
+    {/each}
+  </select>
+{/snippet}
+
 <svelte:head>
   <title>Asset Archive · wc3.dev</title>
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
@@ -239,107 +336,78 @@ function follow() {
 
 <Shell current="archive">
   <main>
-    <Ask
-      title="Asset Archive"
-      placeholder="Search by name, author or tag"
+    <h1 class="sr-only">Asset Archive</h1>
+    <Filters
+      placeholder="Search by name, work, author or tag"
       label="Search the Asset Archive"
-      bind:value={query}
-      bind:this={ask}
+      bind:query
+      choicesLabel="Type"
+      choices={typeChoices}
+      bind:choice={chosen.type}
+      tagsLabel="Tags"
+      {tags}
+      bind:tag={chosen.tag}
     >
-        {#each suggestions as { name, n, resource } (name)}
-          <li>
-            <button class="suggestion" type="button" onclick={() => look(name)}>
-              <span class="picture">
-                {#if resource}
-                  {#key resource.id}
-                    <img alt="" decoding="async" {@attach preview(resource.id)} />
-                  {/key}
+      {#snippet menus()}
+        {@render menu("category", "Category")}
+        <select
+          aria-label="From"
+          class:set={chosen.origin}
+          disabled={!resources}
+          bind:value={chosen.origin}
+        >
+          <option value="">From</option>
+          {#each works as { medium, names } (medium)}
+            <optgroup label={medium}>
+              {#if names.length > 1}
+                <option value={kind(medium)}>
+                  All {medium} ({count("origin", kind(medium)).toLocaleString("en")})
+                </option>
+              {/if}
+              {#each names as name (name)}
+                {#if count("origin", name) || chosen.origin === name}
+                  <option value={name}>
+                    {name} ({count("origin", name).toLocaleString("en")})
+                  </option>
                 {/if}
-              </span>
-              {name}
-              <small>{n?.toLocaleString("en") ?? ""}</small>
-            </button>
-          </li>
+              {/each}
+            </optgroup>
+          {/each}
+        </select>
+        {#each facetMenus as [facet, name] (facet)}
+          {@render menu(facet, name)}
         {/each}
-    </Ask>
-
-    <Filters>
-      <fieldset>
-        <legend class="sr-only">Type</legend>
-        {#each ["All", ...listed] as const as name}
-          <label>
-            <input
-              class="sr-only"
-              type="radio"
-              name="category"
-              value={name}
-              bind:group={category}
-            />
-            {name}
-            <small>
-              {(name === "All" ? archive.resources : archive.categories[name]).toLocaleString("en")}
-            </small>
-          </label>
-        {/each}
-      </fieldset>
-      <div class="selects">
-        {#if collections.length > 1}
-          <select aria-label="Collection" bind:value={collection}>
-            <option value="All">All collections</option>
-            {#each collections as name}
-              <option value={name}>
-                {label(name)} ({archive.collections[
-                  name as keyof typeof archive.collections
-                ].toLocaleString("en")})
-              </option>
-            {/each}
-          </select>
-        {/if}
-        {#if seeds}
-          <select aria-label="Seeding" bind:value={seeding}>
-            <option value="All">Any seeding</option>
-            {#each healths as name}
-              <option value={name}>
-                {healthNames[name][0]}, {healthNames[name][1]} ({healthCounts[name].toLocaleString(
-                  "en",
-                )})
-              </option>
-            {/each}
-          </select>
-        {/if}
         <select aria-label="Sort" bind:value={sort}>
           {#each Object.entries(sorts) as [value, text]}
             <option {value} disabled={value === "seeds" && !seeds}>{text}</option>
           {/each}
         </select>
-      </div>
+      {/snippet}
+      {#snippet aside()}
+        <details>
+          <summary>How to download</summary>
+          <div>
+            <p>
+              The whole archive is one torrent. A download opens a magnet link in your torrent
+              client with only that resource's files selected.
+            </p>
+            <p>
+              The selection needs a client that reads it from the magnet link, such as
+              <a href="https://www.qbittorrent.org/">qBittorrent</a> 5.3 or later. Other clients
+              offer the whole archive: untick everything but the resource's folder.
+            </p>
+          </div>
+        </details>
+      {/snippet}
+      {#snippet picture({ resource })}
+        <span class="picture small">
+          {#if resource && !broken.has(resource.id)}
+            <img alt="" decoding="async" {@attach preview(resource.id)} />
+          {/if}
+        </span>
+      {/snippet}
     </Filters>
-
-    <div class="toolbar">
-      <p aria-live="polite">
-        {#if resources}
-          {plural(found.length, "resource")}
-        {:else if failed}
-          The list of resources did not load. Reload the page to try again.
-        {:else}
-          Loading the list of resources
-        {/if}
-      </p>
-      <details>
-        <summary>How to download</summary>
-        <div>
-          <p>
-            The whole archive is one torrent. A download opens a magnet link in your torrent client
-            with only that resource's files selected.
-          </p>
-          <p>
-            The selection needs a client that reads it from the magnet link, such as
-            <a href="https://www.qbittorrent.org/">qBittorrent</a> 5.3 or later. Other clients offer
-            the whole archive: untick everything but the resource's folder.
-          </p>
-        </div>
-      </details>
-    </div>
+    <p class="sr-only" role="status">{resources ? plural(found.length, "resource") : ""}</p>
 
     <ul class="grid">
       {#each found.slice(0, shown) as resource (resource.id)}
@@ -355,7 +423,7 @@ function follow() {
             <strong>{resource.title}</strong>
             {#if resource.author}<span class="author">{resource.author}</span>{/if}
             <span class="meta">
-              {resource.category}, {formatSize(resource.size)}
+              {typesOf(resource)[0]}, {formatSize(resource.size)}
               {#if seeds}
                 {@const n = seeds[resource.position]}
                 <span class={health(n)}>{plural(n, "seed")}</span>
@@ -373,8 +441,13 @@ function follow() {
           <Button onclick={() => (shown += pageSize)}>Show More</Button>
         </p>
       {/key}
-    {:else if resources && !found.length}
+    {:else if failed}
+      <p class="more">The list of resources did not load. Reload the page to try again.</p>
+    {:else if !resources}
+      <p class="more">Loading the list of resources</p>
+    {:else if !found.length}
       <p class="more">No resource matches that search.</p>
+      <p class="more"><Button onclick={clear}>Show All</Button></p>
     {/if}
   </main>
 
@@ -401,10 +474,27 @@ function follow() {
             </dd>
           </div>
         {/if}
-        <div><dt>Type</dt><dd>{open.category}</dd></div>
+        <div><dt>Category</dt><dd>{@render label("category", open.category)}</dd></div>
+        {#if open.origin}
+          <div><dt>From</dt><dd>{@render label("origin", open.origin.name)}</dd></div>
+        {/if}
+        {#if open.style}
+          <div><dt>Style</dt><dd>{@render label("style", open.style)}</dd></div>
+        {/if}
+        {#if open.setting.length}
+          <div>
+            <dt>Setting</dt>
+            <dd>
+              {#each open.setting as setting, i (setting)}
+                {i ? ", " : ""}{@render label("setting", setting)}
+              {/each}
+            </dd>
+          </div>
+        {/if}
+        <div><dt>Contains</dt><dd>{open.holds.join(", ")}</dd></div>
         <div><dt>Size</dt><dd>{formatSize(open.size)}</dd></div>
         <div><dt>Added</dt><dd>{date(open.added)}</dd></div>
-        <div><dt>Collection</dt><dd>{label(open.collection)}</dd></div>
+        <div><dt>Collection</dt><dd>{@render label("collection", open.collection)}</dd></div>
         {#if seeds}
           {@const n = seeds[open.position]}
           <div>
@@ -412,15 +502,15 @@ function follow() {
             <dd class={health(n)}>{n.toLocaleString("en")} · {healthNames[health(n)][0]}</dd>
           </div>
         {/if}
-        {#if details && holds(details.held)}
-          <div class="wide"><dt>Holds</dt><dd>{holds(details.held)}</dd></div>
+        {#if details && inside(details.held)}
+          <div class="wide"><dt>Files</dt><dd>{inside(details.held)}</dd></div>
         {/if}
         {#if open.tags.length}
           <div class="wide">
             <dt>Tags</dt>
             <dd class="tags">
               {#each open.tags as tag}
-                <button type="button" onclick={() => look(tag)}>{tag}</button>
+                <button type="button" onclick={() => only("tag", tag)}>{tag}</button>
               {/each}
             </dd>
           </div>
@@ -472,33 +562,26 @@ function follow() {
     box-sizing: border-box;
     width: min(100%, 85rem);
     margin: 0 auto;
-    padding: 0 1.5rem 3rem;
+    padding: 0.6rem 1.5rem 3rem;
   }
 
   a {
     color: var(--gold);
   }
 
-  .suggestion .picture {
-    width: 2.25rem;
-    border-radius: 0.45rem;
-  }
-
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin: 0.9rem 0;
-    color: var(--muted);
-  }
-
-  .toolbar p {
-    margin: 0;
+  .small {
+    width: 1.8rem;
+    border-radius: 0.4rem;
   }
 
   details {
     position: relative;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  details p {
+    margin: 0;
   }
 
   summary {
@@ -517,7 +600,7 @@ function follow() {
     gap: 0.6rem;
     box-sizing: border-box;
     width: min(24rem, 100vw - 2rem);
-    margin-top: 0.4rem;
+    margin-top: 0.6rem;
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
@@ -659,6 +742,10 @@ function follow() {
     text-align: center;
   }
 
+  .more + .more {
+    padding-top: 0;
+  }
+
   main :global(.button) {
     flex: none;
     height: 2.6rem;
@@ -674,6 +761,20 @@ function follow() {
     max-height: 21rem;
     border-radius: 0.75rem;
     background: #2a201b;
+  }
+
+  .label {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .label:hover {
+    text-decoration: underline;
   }
 
   .tags {
@@ -757,6 +858,11 @@ function follow() {
   @media (max-width: 52rem) {
     main {
       padding-inline: 1rem;
+    }
+
+    details div {
+      right: auto;
+      left: 0;
     }
 
     .grid {

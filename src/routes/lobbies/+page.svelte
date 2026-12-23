@@ -1,11 +1,10 @@
 <!--
-  The custom games waiting for players on Battle.net, asked for again while the page is in view. It starts from its
-  search, as the archive does, and suggests the maps hosted most. The homepage links here.
+  The custom games waiting for players on Battle.net, asked for again while the page is in view. It is laid out as the
+  archive is, with the maps hosted most as its tags. The homepage links here.
 -->
 <script lang="ts">
 import { onMount, tick } from "svelte";
 import Shell from "#lib/archive/Shell.svelte";
-import Ask from "#lib/finder/Ask.svelte";
 import Drawer from "#lib/finder/Drawer.svelte";
 import Filters from "#lib/finder/Filters.svelte";
 import {
@@ -24,7 +23,7 @@ import {
 import Mark from "#lib/lobbies/Mark.svelte";
 import Button from "#lib/ui/Button.svelte";
 
-const topMaps = 9;
+const topMaps = 24;
 const sorts = { newest: "Newest", players: "Most players", needed: "Fewest needed" };
 
 let list = $state.raw<List>();
@@ -32,10 +31,10 @@ let failed = $state(false);
 let now = $state(Date.now());
 
 let query = $state("");
-let region = $state("All");
+let region = $state("");
 let onlyOpen = $state(false);
-/** The one map shown, by its key. */
-let map = $state<string>();
+/** The one map shown, by its key, or nothing for all of them. */
+let map = $state("");
 let sort = $state<keyof typeof sorts>("newest");
 
 /** The lobby shown in full, as it was last listed. */
@@ -43,24 +42,51 @@ let open = $state.raw<Lobby>();
 let drawer = $state<Drawer>();
 let copied = $state<boolean>();
 
-// Everything but the map, so that the maps to choose from are those of the lobbies found.
-let matching = $derived.by(() => {
+const isIn = (lobby: Lobby, name: string) => !name || lobby.region === name;
+
+// Everything but the region and the map, so that each choice can say how many lobbies it would leave.
+let searched = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return (list?.lobbies ?? []).filter(
-    (lobby) =>
-      (region === "All" || lobby.region === region) &&
-      (!onlyOpen || room(lobby) > 0) &&
-      words.every((word) => lobby.key.includes(word)),
+    (lobby) => (!onlyOpen || room(lobby) > 0) && words.every((word) => lobby.key.includes(word)),
   );
 });
+let matching = $derived(searched.filter((lobby) => isIn(lobby, region)));
 
-let groups = $derived(groupByMap(matching));
-// The chosen map stays in view, to be let go of, even once it is no longer among the first.
-let maps = $derived(groups.filter((group, i) => i < topMaps || group.key === map));
+let regions = $derived(
+  [
+    ...new Set([
+      "",
+      ...Object.keys(regionNames),
+      ...(list?.lobbies ?? []).map((lobby) => lobby.region),
+    ]),
+  ].map((value) => ({
+    value,
+    text: value ? regionName(value) : "All",
+    n:
+      list &&
+      searched.filter((lobby) => isIn(lobby, value) && (!map || lobby.mapKey === map)).length,
+  })),
+);
+
+// The maps hosted most. The chosen one stays, to be let go of, even once it is no longer among them or hosted at all.
+let maps = $derived.by(() => {
+  const tags = groupByMap(matching)
+    .filter((group, i) => i < topMaps || group.key === map)
+    .map((group) => ({
+      value: group.key,
+      text: group.title,
+      n: group.lobbies,
+      title: `${plural(group.players, "player")} in ${group.regions.map(regionName).join(", ")}`,
+    }));
+  if (!map || tags.some(({ value }) => value === map)) return tags;
+  const text = list?.lobbies.find(({ mapKey }) => mapKey === map)?.title ?? map;
+  return [{ value: map, text, n: 0, title: undefined }, ...tags];
+});
 
 let found = $derived(
   matching
-    .filter((lobby) => map === undefined || lobby.mapKey === map)
+    .filter((lobby) => !map || lobby.mapKey === map)
     .sort((a, b) => {
       if (sort === "players") return b.numPlayers - a.numPlayers || b.created - a.created;
       // Those that are full need nobody, so they go last.
@@ -73,20 +99,8 @@ let found = $derived(
     }),
 );
 
-let regions = $derived([
-  ...new Set([...Object.keys(regionNames), ...(list?.lobbies ?? []).map((lobby) => lobby.region)]),
-]);
-const inRegion = (name: string) =>
-  (list?.lobbies ?? []).filter((lobby) => name === "All" || lobby.region === name).length;
-
 const plural = (n: number, noun: string, many = `${noun}s`) =>
   `${n.toLocaleString("en")} ${n === 1 ? noun : many}`;
-
-function seenAgo(time: number): string {
-  const seconds = Math.max(0, Math.floor((now - time) / 1000));
-  if (seconds < 60) return "less than a minute ago";
-  return `${age(time, now)} ago`;
-}
 
 function occupant(slot: Slot): string {
   if (slot.player) return slot.player.name;
@@ -126,9 +140,9 @@ function onlyMap(key: string) {
 
 function clear() {
   query = "";
-  region = "All";
+  region = "";
   onlyOpen = false;
-  map = undefined;
+  map = "";
 }
 
 onMount(() =>
@@ -147,41 +161,20 @@ onMount(() =>
 
 <Shell current="lobbies">
   <main>
-    <Ask
-      title="Live Lobbies"
+    <h1 class="sr-only">Live Lobbies</h1>
+    <Filters
       placeholder="Search by game, map or host"
       label="Search lobbies"
-      bind:value={query}
+      bind:query
+      choicesLabel="Region"
+      choices={regions}
+      bind:choice={region}
+      tagsLabel="Maps"
+      tags={maps}
+      bind:tag={map}
     >
-      {#each maps as group (group.key)}
-        <li>
-          <button
-            type="button"
-            aria-pressed={group.key === map}
-            title={`${plural(group.players, "player")} in ${group.regions.map(regionName).join(", ")}`}
-            onclick={() => (map = group.key === map ? undefined : group.key)}
-          >
-            <Mark title={group.title} />
-            {group.title}
-            <small>{group.lobbies}</small>
-          </button>
-        </li>
-      {/each}
-    </Ask>
-
-    <Filters>
-      <fieldset>
-        <legend class="sr-only">Region</legend>
-        {#each ["All", ...regions] as name}
-          <label>
-            <input class="sr-only" type="radio" name="region" value={name} bind:group={region} />
-            {name === "All" ? name : regionName(name)}
-            {#if list}<small>{inRegion(name)}</small>{/if}
-          </label>
-        {/each}
-      </fieldset>
-      <div class="selects">
-        <label class="room">
+      {#snippet menus()}
+        <label>
           <input class="sr-only" type="checkbox" bind:checked={onlyOpen} />
           Has room
         </label>
@@ -190,28 +183,17 @@ onMount(() =>
             <option {value}>{text}</option>
           {/each}
         </select>
-      </div>
+      {/snippet}
+      {#snippet picture({ text })}
+        <Mark title={text} --size="1.8rem" />
+      {/snippet}
     </Filters>
-
-    <div class="status">
-      <p aria-live="polite">
-        {#if list}
-          {plural(found.length, "lobby", "lobbies")}
-        {:else if failed}
-          The list of lobbies did not load. It is tried again every half minute.
-        {:else}
-          Loading the list of lobbies
-        {/if}
+    <p class="sr-only" role="status">{list ? plural(found.length, "lobby", "lobbies") : ""}</p>
+    {#if failed}
+      <p class="stale">
+        The list of lobbies did not {list ? "refresh" : "load"}. It is tried again every half minute.
       </p>
-      <p class:stale={failed}>
-        {#if list?.seen}
-          {failed ? "Could not refresh. " : ""}Last seen on Battle.net {seenAgo(list.seen)}, from
-        {:else}
-          From
-        {/if}
-        <a href="https://wc3stats.com/gamelist">wc3stats.com</a>
-      </p>
-    </div>
+    {/if}
 
     {#if found.length}
       <ul class="lobbies">
@@ -241,6 +223,8 @@ onMount(() =>
           No lobbies are open right now.
         {/if}
       </p>
+    {:else if !failed}
+      <p class="empty">Loading the list of lobbies</p>
     {/if}
   </main>
 
@@ -309,11 +293,7 @@ onMount(() =>
     box-sizing: border-box;
     width: min(100%, 85rem);
     margin: 0 auto;
-    padding: 0 1.5rem 3rem;
-  }
-
-  a {
-    color: var(--gold);
+    padding: 0.6rem 1.5rem 3rem;
   }
 
   p {
@@ -326,43 +306,10 @@ onMount(() =>
     list-style: none;
   }
 
-  main [aria-pressed="true"] {
-    background: #ffffff2b;
-    color: var(--gold);
-  }
-
-  .selects {
-    align-items: center;
-  }
-
-  /* The box to tick is drawn as a light that comes on. */
-  .room {
-    align-items: center;
-  }
-
-  .room::before {
-    content: "";
-    width: 0.65rem;
-    height: 0.65rem;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 2px currentColor;
-  }
-
-  .room:has(:checked)::before {
-    background: currentColor;
-  }
-
-  .status {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    margin: 0.9rem 0 0.4rem;
-    color: var(--muted);
-  }
-
   .stale {
+    padding-block: 0.4rem;
     color: var(--orange);
+    text-align: center;
   }
 
   .lobbies {

@@ -36,10 +36,28 @@
     "vault": 1430
   },
   "categories": {
-    "Model": 20401,
-    "Texture": 330,
-    "Icon": 253,
-    "Map": 0,
-    "Other": 105
-  }
+    "Character": 10498,
+    "Creature": 3427,
+    "Mecha & robot": 220,
+    "Vehicle": 199,
+    "Building": 485,
+    "Arena & terrain": 482,
+    "Doodad": 990,
+    "Item & weapon": 456,
+    "Effect": 3760,
+    "Icon & interface": 572,
+    "Other": 0
+  },
+  "contents": [
+    "Model",
+    "Portrait",
+    "Skin",
+    "Icons",
+    "Textures",
+    "Map",
+    "Sound",
+    "Source files",
+    "Picture only",
+    "Damaged archive"
+  ]
 }

@@ -12,7 +12,8 @@
 // upload them with `npx wrangler r2 bulk put <bucket> -f .archive/thumbs.json --remote`.
 //
 // scripts/archive-metadata.json, written by archive-metadata.mjs, gives some resources their names, authors,
-// descriptions, tags and dates. It does not change the torrent.
+// descriptions, tags and dates. scripts/archive-labels.json sorts them: what each holds, what it shows, which work it is
+// from, its style, its setting and more tags. Neither changes the torrent.
 //
 // A page links one resource by adding the indices of its files to the magnet link (BEP 53's `so`), which is why the
 // lists and the torrent are written together: adding, removing or renaming a file changes the torrent, its info
@@ -52,6 +53,7 @@ const filesOut = path("static/archive/files/");
 const summaryOut = path("src/lib/archive/summary.json");
 const work = path(".archive/");
 const metadata = JSON.parse(await readFile(path("scripts/archive-metadata.json"), "utf8"));
+const labels = JSON.parse(await readFile(path("scripts/archive-labels.json"), "utf8"));
 const thumbsOut = join(work, "thumbs");
 const cacheFile = join(work, "cache.json");
 
@@ -210,14 +212,41 @@ function count(names) {
   return held;
 }
 
-const categories = ["Model", "Texture", "Icon", "Map", "Other"];
-function category(held, title) {
-  if (held.models) return "Model";
-  if (held.icons && held.icons >= (held.textures ?? 0)) return "Icon";
-  if (/\bicons?\b|^(dis)?btn/i.test(title)) return "Icon";
-  if (held.textures) return "Texture";
-  if (held.maps) return "Map";
-  return "Other";
+const categories = [
+  "Character",
+  "Creature",
+  "Mecha & robot",
+  "Vehicle",
+  "Building",
+  "Arena & terrain",
+  "Doodad",
+  "Item & weapon",
+  "Effect",
+  "Icon & interface",
+  "Other",
+];
+const contents = [
+  "Model",
+  "Portrait",
+  "Skin",
+  "Icons",
+  "Textures",
+  "Map",
+  "Sound",
+  "Source files",
+  "Picture only",
+  "Damaged archive",
+];
+
+// What a resource with no labels yet holds, as far as the names of its files tell.
+function holds(held) {
+  const found = [
+    held.models && "Model",
+    held.icons && "Icons",
+    !held.models && held.textures && "Textures",
+    held.maps && "Map",
+  ].filter(Boolean);
+  return found.length ? found : ["Picture only"];
 }
 
 function slug(text) {
@@ -319,6 +348,7 @@ async function describe({ resource, own, id, title }) {
   kept[key] = known;
 
   const about = metadata[key] ?? {};
+  const label = labels.resources[key] ?? {};
   const name = about.title ?? title;
   const dates = resource.files.map((f) => posted(f.name)).filter(Boolean);
   const added = dates.length
@@ -330,7 +360,11 @@ async function describe({ resource, own, id, title }) {
     collection: resource.collection,
     // The folder to look for in the torrent, where it is not the title.
     folder: resource.folder === name ? 0 : resource.folder,
-    category: category(known.held, title),
+    category: label.category ?? "Other",
+    holds: label.holds ?? holds(known.held),
+    origin: label.origin,
+    style: label.style,
+    setting: label.setting ?? [],
     added: about.added ?? new Date(added).toISOString().slice(0, 10),
     size: resource.files.reduce((sum, f) => sum + f.size, 0),
     first: resource.files[0].index,
@@ -339,7 +373,7 @@ async function describe({ resource, own, id, title }) {
     thumb: known.thumb,
     authors: about.authors?.length ? about.authors : undefined,
     description: about.description,
-    tags: about.tags ?? [],
+    tags: [...new Set([...(label.tags ?? []), ...(about.tags ?? [])])],
   };
 }
 
@@ -373,12 +407,31 @@ await writeFile(
 
 // ---- The lists ----
 
-// One row per resource, in the order of the page's columns. The page turns them back into objects. The last two, the
-// authors and the tags, are left out where there are none.
+// Every name that the rows use, the most used first, so that a row can give a name by its place here.
+function names(values) {
+  const uses = new Map();
+  for (const value of values) uses.set(value, (uses.get(value) ?? 0) + 1);
+  return [...uses].sort(([a, n], [b, m]) => m - n || byName(a, b)).map(([value]) => value);
+}
+const origins = names(entries.flatMap((e) => e.origin ?? []));
+const styles = names(entries.flatMap((e) => e.style ?? []));
+const settings = names(entries.flatMap((e) => e.setting));
+const tags = names(entries.flatMap((e) => e.tags));
+for (const origin of origins) {
+  if (!labels.origins[origin]) throw new Error(`${origin}: no kind of work in archive-labels.json`);
+}
+const places = (list) => new Map(list.map((name, i) => [name, i]));
+const [originAt, styleAt, settingAt, tagAt] = [origins, styles, settings, tags].map(places);
+
+// One row per resource, in the order of the page's columns. The page turns them back into objects.
 await writeFile(
   join(staticOut, "index.json"),
-  `${JSON.stringify(
-    entries.map((e) => [
+  `${JSON.stringify({
+    origins: origins.map((origin) => [origin, labels.origins[origin]]),
+    styles,
+    settings,
+    tags,
+    rows: entries.map((e) => [
       e.id,
       e.title,
       collections.indexOf(e.collection),
@@ -390,11 +443,14 @@ await writeFile(
       e.thumb ? e.thumb[0] : 0,
       e.thumb ? e.thumb[1] : 0,
       e.folder,
-      ...(e.authors || e.tags.length
-        ? [e.authors?.map(({ name }) => name).join(", ") ?? 0, e.tags]
-        : []),
+      e.holds.map((name) => contents.indexOf(name)),
+      originAt.get(e.origin) ?? -1,
+      styleAt.get(e.style) ?? -1,
+      e.setting.map((name) => settingAt.get(name)),
+      e.tags.map((name) => tagAt.get(name)),
+      ...(e.authors ? [e.authors.map(({ name }) => name).join(", ")] : []),
     ]),
-  )}\n`,
+  })}\n`,
 );
 
 await rm(filesOut, { recursive: true, force: true });
@@ -425,10 +481,11 @@ await writeFile(
       pieceLength,
       resources: entries.length,
       gaps,
-      // The index names a resource's collection and category by its place in these two.
       shard,
+      // The index names a resource's collection, its category and what it holds by their places in these.
       collections: tally("collection", collections),
       categories: tally("category", categories),
+      contents,
     },
     null,
     2,

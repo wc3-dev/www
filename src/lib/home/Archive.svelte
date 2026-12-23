@@ -4,25 +4,16 @@
 -->
 <script lang="ts">
 import { SvelteSet } from "svelte/reactivity";
-import {
-  archive,
-  byNewest,
-  type Category,
-  loadIndex,
-  type Resource,
-} from "#lib/archive/catalog.ts";
+import { archive, byNewest, loadIndex, type Resource } from "#lib/archive/catalog.ts";
 import { previews } from "#lib/archive/previews.ts";
 import Side from "./Side.svelte";
 
 let { newest }: { newest: Pick<Resource, "id" | "title" | "thumb">[] } = $props();
 
 const batch = 48;
-const types: Record<string, Category | undefined> = {
-  All: undefined,
-  Models: "Model",
-  Textures: "Texture",
-  Icons: "Icon",
-};
+const types = ["All", "Models", "Textures", "Icons"];
+// What a resource of each type holds, as the archive names it.
+const contents: Record<string, string> = { Models: "Model", Textures: "Textures", Icons: "Icons" };
 
 let all = $state.raw<Resource[]>();
 let failed = $state(false);
@@ -38,10 +29,10 @@ let filtered = $derived(words.length > 0 || type !== "All");
 let found = $derived.by(() => {
   if (!all) return filtered ? [] : newest;
   if (!filtered) return all;
-  const category = types[type];
+  const held = contents[type];
   return all.filter(
     (resource) =>
-      (!category || resource.category === category) &&
+      (!held || resource.holds.includes(held)) &&
       words.every((word) => resource.key.includes(word)),
   );
 });
@@ -105,7 +96,7 @@ function end(node: HTMLElement) {
     />
     <fieldset>
       <legend class="sr-only">Type</legend>
-      {#each Object.keys(types) as name}
+      {#each types as name}
         <label>
           <input
             class="sr-only"

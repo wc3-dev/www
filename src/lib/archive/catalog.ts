@@ -5,8 +5,12 @@ import summary from "./summary.json";
 /** The torrent and the totals. The resources themselves are fetched: see loadIndex. */
 export const archive = summary;
 
-export const categories = ["Model", "Texture", "Icon", "Map", "Other"] as const;
-export type Category = (typeof categories)[number];
+/** What a resource shows. Each has one. */
+export type Category = keyof typeof summary.categories;
+export const categories = Object.keys(summary.categories) as Category[];
+
+/** What a resource's files hold. Each has one or more. */
+export const contents = summary.contents;
 
 /** The folders of the torrent's first level, each a source the resources were gathered from. */
 export const collections = Object.keys(summary.collections);
@@ -18,6 +22,13 @@ export const collections = Object.keys(summary.collections);
 export const thumbs: string =
   import.meta.env.VITE_ARCHIVE_THUMBS ?? "https://assets.wc3.dev/archive/thumbs";
 
+/** The work something is from: an anime, a game, a film. */
+export interface Origin {
+  name: string;
+  /** What kind of work it is. */
+  medium: string;
+}
+
 export interface Resource {
   /** Its row in the index, which is also where its files are in /archive/files. */
   position: number;
@@ -26,7 +37,15 @@ export interface Resource {
   /** Who made it, where that is known. */
   author?: string;
   tags: string[];
-  /** The title, the author and the tags in lower case, for searching. */
+  /** What its files hold, such as models and icons. */
+  holds: string[];
+  /** The work it is from, where it was recognized. */
+  origin?: Origin;
+  /** The look of its models, such as that of the game they were made for. */
+  style?: string;
+  /** The worlds it suits, such as Fantasy or Modern. */
+  setting: string[];
+  /** Its title, author and labels in lower case, for searching. */
   key: string;
   collection: string;
   category: Category;
@@ -68,45 +87,94 @@ type Row = [
   thumbWidth: number,
   thumbHeight: number,
   folder: string | 0,
-  author?: string | 0,
-  tags?: string[],
+  holds: number[],
+  /** -1 where it is not known, as is the style. */
+  origin: number,
+  style: number,
+  setting: number[],
+  tags: number[],
+  author?: string,
 ];
+
+/** The rows give a name by its place in these lists. */
+interface Index {
+  origins: [name: string, medium: string][];
+  styles: string[];
+  settings: string[];
+  tags: string[];
+  rows: Row[];
+}
+
+/** What people type for the names that they shorten. */
+const short: Record<string, string> = {
+  "Warcraft III": "wc3 warcraft 3",
+  "World of Warcraft": "wow",
+  "Heroes of the Storm & StarCraft II": "hots sc2",
+  "Heroes of the Storm": "hots",
+  StarCraft: "sc2",
+  "League of Legends": "lol",
+  "Dota 2": "dota2",
+  "Fate series": "fgo",
+  "JoJo's Bizarre Adventure": "jjba",
+  "The King of Fighters": "kof",
+  "Warhammer 40,000": "40k",
+};
 
 /** Every resource. While the site is built, SvelteKit's own fetch reads the index from its file. */
 export async function loadIndex(get = fetch): Promise<Resource[]> {
   const response = await get("/archive/index.json");
   if (!response.ok) throw new Error(`index.json: ${response.status}`);
-  const rows: Row[] = await response.json();
+  const index: Index = await response.json();
+  const origins = index.origins.map(([name, medium]) => ({ name, medium }));
   // The rows are in the torrent's order, so each starts where the one before ended, past any unlisted files.
   const gaps = [...summary.gaps];
   let end = 0;
-  return rows.map(
-    (
-      [id, title, collection, category, added, size, first, count, w, h, folder, author, tags = []],
-      i,
-    ) => {
-      while (gaps.length && gaps[0].first < first) end += gaps.shift()?.size ?? 0;
-      const start = end;
-      end += size;
-      return {
-        position: i,
-        id,
+  return index.rows.map((row, i) => {
+    const [id, title, collection, category, added, size, first, count, w, h, folder, ...rest] = row;
+    const [held, from, look, worlds, tagged, author] = rest;
+    while (gaps.length && gaps[0].first < first) end += gaps.shift()?.size ?? 0;
+    const start = end;
+    end += size;
+    const labels = {
+      category: categories[category],
+      holds: held.map((n) => contents[n]),
+      origin: from < 0 ? undefined : origins[from],
+      style: look < 0 ? undefined : index.styles[look],
+      setting: worlds.map((n) => index.settings[n]),
+      tags: tagged.map((n) => index.tags[n]),
+    };
+    const { origin, style } = labels;
+    return {
+      position: i,
+      id,
+      title,
+      author,
+      ...labels,
+      key: [
         title,
-        author: author || undefined,
-        tags,
-        key: [title, author || "", ...tags].join("\n").toLowerCase(),
-        collection: collections[collection],
-        category: categories[category],
-        added,
-        size,
-        first,
-        start,
-        count,
-        thumb: w ? [w, h] : undefined,
-        folder: folder || title,
-      };
-    },
-  );
+        author,
+        labels.category,
+        origin?.name,
+        origin && short[origin.name],
+        origin?.medium,
+        style,
+        style && short[style],
+        ...labels.holds,
+        ...labels.setting,
+        ...labels.tags,
+      ]
+        .join("\n")
+        .toLowerCase(),
+      collection: collections[collection],
+      added,
+      size,
+      first,
+      start,
+      count,
+      thumb: w ? [w, h] : undefined,
+      folder: folder || title,
+    };
+  });
 }
 
 /** Puts the newest first. Those of one day keep their order. */

@@ -1,4 +1,7 @@
-<!-- A map's badge: two letters of its name, on a colour of its own. wc3stats has a picture of few maps. -->
+<!--
+  A map's badge: two letters of its name, on a colour of its own. wc3stats has a picture of few maps. It is made smaller
+  or larger with --size.
+-->
 <script lang="ts">
 let { title }: { title: string } = $props();
 
@@ -24,13 +27,13 @@ let hue = $derived(
     flex: none;
     display: grid;
     place-content: center;
-    width: 2.4rem;
+    width: var(--size, 2.4rem);
     aspect-ratio: 1;
-    border-radius: 0.55rem;
+    border-radius: calc(var(--size, 2.4rem) * 0.23);
     background: linear-gradient(150deg, hsl(var(--hue) 45% 34%), hsl(var(--hue) 50% 17%));
     box-shadow: inset 0 0 0 1px #ffffff2b;
     color: #fff;
-    font-size: 0.85rem;
+    font-size: calc(var(--size, 2.4rem) * 0.354);
     font-weight: 700;
     letter-spacing: 0.02em;
   }
