@@ -1,11 +1,11 @@
 <!--
-  The game's menu, with menus inside it: a button may open another set in the same frame, and Back or Escape returns.
+  The site's menu under its name, with menus inside it: a button may open another set in its place, and Back or Escape
+  returns.
   Those buttons are links to the page the set is about, for when they are opened in a new tab or without scripts.
 -->
 <script lang="ts">
 import { tick } from "svelte";
 import Button from "#lib/ui/Button.svelte";
-import Frame from "#lib/ui/Frame.svelte";
 
 interface Item {
   text: string;
@@ -18,9 +18,9 @@ interface Item {
 
 const docs = "https://docs.wc3.dev";
 const github = "https://github.com/wc3-dev";
-const top = "modding tools";
+const top = "main menu";
 
-/** Each set by its name, which the frame shows, in groups. */
+/** Each set by its name, which screen readers are told, in groups. */
 const menus: Record<string, Item[][]> = {
   [top]: [
     [
@@ -109,51 +109,64 @@ async function copy(text: string) {
 <svelte:window {onkeydown} />
 
 <div class="menu">
-  <Frame variant="silver" subtitle={name}>
-    {#snippet title()}
-      <img class="wordmark" src="/wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV" />
-    {/snippet}
-    <nav aria-label="Main menu" bind:this={nav}>
-      {#key name}
-        {#each menus[name] as group}
-          <div>
-            {#each group as { text, href, opens, copies }}
-              {#if copies}
-                <Button onclick={() => copy(copies)}>
-                  <span aria-live="polite">{copied ?? text}</span>
-                </Button>
-              {:else if opens}
-                <Button {href} data-opens={opens} onclick={(event: MouseEvent) => open(event, opens)}>
-                  {text}
-                </Button>
-              {:else}
-                <Button {href}>{text}</Button>
-              {/if}
-            {/each}
-          </div>
-        {/each}
-        {#if trail.length > 1}
-          <div class="back"><Button onclick={back}>Back</Button></div>
-        {/if}
-      {/key}
-    </nav>
-  </Frame>
+  <img class="wordmark" src="/wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV" />
+  <nav aria-label={name} bind:this={nav}>
+    {#key name}
+      {#each menus[name] as group}
+        <div>
+          {#each group as { text, href, opens, copies }}
+            {#if copies}
+              <Button onclick={() => copy(copies)}>
+                <span aria-live="polite">{copied ?? text}</span>
+              </Button>
+            {:else if opens}
+              <Button {href} data-opens={opens} onclick={(event: MouseEvent) => open(event, opens)}>
+                {text}
+              </Button>
+            {:else}
+              <Button {href}>{text}</Button>
+            {/if}
+          {/each}
+        </div>
+      {/each}
+      {#if trail.length > 1}
+        <div class="back"><Button onclick={back}>Back</Button></div>
+      {/if}
+    {/key}
+  </nav>
 </div>
 
 <style>
   .menu {
     position: relative;
     z-index: 2;
+    isolation: isolate;
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+    box-sizing: border-box;
     width: 288px;
+    padding: 0 32px;
     zoom: 1.25;
+  }
+
+  /* A soft shadow in place of a box. */
+  .menu::before {
+    content: "";
+    position: absolute;
+    inset: -50px -30px;
+    z-index: -1;
+    background: radial-gradient(closest-side, #0a0403cc, #0a040380 55%, transparent);
+    pointer-events: none;
   }
 
   nav {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    /* The height of the first set, so that the frame stays as it is. */
-    min-height: 168px;
+    width: 100%;
+    /* The height of the tallest set, so that the name stays where it is. */
+    min-height: 182px;
   }
 
   nav > div {
@@ -167,12 +180,8 @@ async function copy(text: string) {
   }
 
   .wordmark {
-    /* The SVG has transparent margins, which would widen the plate. */
     width: 8rem;
-    max-width: none;
     height: auto;
-    margin-inline: -0.5rem;
-    translate: 0 -1px;
   }
 
   @media (min-width: 1121px) {

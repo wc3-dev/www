@@ -107,14 +107,13 @@ const id = $props.id();
     .side > :global(*) {
       box-sizing: border-box;
       width: min(var(--width, 300px), 100%);
-      transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
     }
 
     .right > :global(*) {
       --width: 540px;
     }
 
-    /* The light on the side that steps forward. */
+    /* The light on the side that is pointed at. */
     .side::before {
       content: "";
       position: absolute;
@@ -132,14 +131,6 @@ const id = $props.id();
     .side:is(:hover, :focus-within)::before {
       opacity: 1;
     }
-
-    .left:is(:hover, :focus-within) > :global(*) {
-      transform: translateX(-26px);
-    }
-
-    .right:is(:hover, :focus-within) > :global(*) {
-      transform: translateX(14px);
-    }
   }
 
   @media (min-width: 1121px) and (max-width: 1279px) {
@@ -153,16 +144,11 @@ const id = $props.id();
       padding-inline: 0;
       font-size: 15px;
     }
-
-    .left:is(:hover, :focus-within) > :global(*) {
-      transform: translateX(-14px);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .side,
-    .side::before,
-    .side > :global(*) {
+    .side::before {
       transition: none;
     }
   }

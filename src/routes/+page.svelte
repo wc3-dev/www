@@ -1,7 +1,7 @@
 <!--
   The homepage: the game's menu on a band of smoked glass from edge to edge, with the open lobbies on its left and the
   asset archive on its right. The sides are plain web design and take only the red buttons from the game. The side
-  that is pointed at steps forward, and the glow behind the glass follows it.
+  that is pointed at lights up, and the glow behind the glass follows it.
 -->
 <script lang="ts">
 import Archive from "#lib/home/Archive.svelte";
