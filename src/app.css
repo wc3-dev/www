@@ -7,6 +7,15 @@
   font-display: swap;
 }
 
+/* The plain type beside the homepage's menu. Letters it lacks, as in many a lobby's name, come from the system. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("/fonts/SourceSans3-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* The site's title. Its licence bars changing or renaming the file, and it goes with Goodmountain-LICENSE.md. */
 @font-face {
   font-family: Goodmountain;

@@ -26,6 +26,12 @@ export default defineConfig({
           filename.split(/[/\\]/).includes("node_modules") ? undefined : true,
       },
       adapter: adapter({ fallback: "404.html" }),
+      prerender: {
+        // A link to /archive#<id> opens that resource by script, so the page has no element of that id.
+        handleMissingId: ({ path, message }) => {
+          if (path !== "/archive") throw new Error(message);
+        },
+      },
     }),
   ],
 });

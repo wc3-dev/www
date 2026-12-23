@@ -113,6 +113,64 @@ export async function loadLobbies(): Promise<List> {
   };
 }
 
+/** How often the list is asked for, in milliseconds. */
+const every = 30000;
+
+export interface Followed {
+  /** The last list that came. It stays, with its age, when a later one does not come. */
+  list?: List;
+  failed: boolean;
+  now: number;
+}
+
+/** Asks for the list again and again while the page is in view, until the function it returns is called. */
+export function followLobbies(tell: (followed: Followed) => void): () => void {
+  let list: List | undefined;
+  let failed = false;
+  let asked = 0;
+  let busy = false;
+  let stopped = false;
+  const say = () => {
+    if (!stopped) tell({ list, failed, now: Date.now() });
+  };
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    asked = Date.now();
+    try {
+      list = await loadLobbies();
+      failed = false;
+    } catch {
+      failed = true;
+    }
+    busy = false;
+    say();
+  }
+  const tick = () => {
+    if (document.hidden) return;
+    say();
+    if (Date.now() - asked >= every) refresh();
+  };
+  refresh();
+  const timer = setInterval(tick, 5000);
+  document.addEventListener("visibilitychange", tick);
+  return () => {
+    stopped = true;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", tick);
+  };
+}
+
+/** How many players a lobby has room for. */
+export const room = (lobby: Lobby) => Math.max(0, lobby.numSlots - lobby.numPlayers);
+
+/** How long ago a time was, as "4 min". */
+export function age(time: number, now: number): string {
+  const minutes = Math.max(0, Math.floor((now - time) / 60000));
+  if (minutes < 1) return "now";
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+}
+
 /** The maps being hosted, those with the most lobbies first. */
 export function groupByMap(lobbies: Lobby[]): MapGroup[] {
   const groups = new Map<string, MapGroup>();
