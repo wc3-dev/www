@@ -56,9 +56,10 @@ const pages = [
     --muted: #cbbfaf;
     --gold: #f3c65a;
     --ember: #45201a;
-    --green: #9ccc78;
-    --orange: #f0a35e;
-    --red: #f08a7c;
+    /* Green, gold, orange and red tell the states of the swarm apart, for the colour-blind too. */
+    --green: #5bb58f;
+    --orange: #e87d2e;
+    --red: #e0568a;
     --header-height: 61px;
     display: flex;
     flex-direction: column;
