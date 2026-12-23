@@ -1,0 +1,62 @@
+body {
+  color: #fff3cb; font-family: Friz, Georgia, serif; text-align: center;
+  background: #060f23 url(art/dusk.svg) center center / cover no-repeat;
+  position: relative; isolation: isolate;
+}
+body::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: radial-gradient(ellipse 29% 56% at 50% 49%, #08132ae6, transparent),
+              radial-gradient(ellipse 73% 80%, transparent 50%, #02061b88);
+}
+main { margin: auto; width: min(94%, 520px); padding: 48px 0 24px }
+header img { width: clamp(95px,14vh,155px); margin: 0 auto; filter: drop-shadow(0 6px 6px #03092188) }
+h1 {
+  font: normal clamp(78px,11vh,124px)/1.07 Goodmountain, Friz, Georgia, serif; text-transform: uppercase;
+  letter-spacing: -.025em; color: #ffe294; margin: 13px 0 9px;
+  background: linear-gradient(#fff9c7 18%, #ffdb74 58%, #b6692f 87%);
+  background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 0 #52321e) drop-shadow(0 4px 5px #010519);
+}
+header p {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  font-size: clamp(15px,2.1vh,20px); letter-spacing: .075em; text-transform: uppercase; white-space: nowrap;
+  text-shadow: 0 2px 3px #010423,0 0 12px #02061b;
+}
+header p::before, header p::after { content: ""; width: 66px; height: 2px; background: linear-gradient(90deg, transparent,#ffde92) }
+header p::after { transform: rotate(180deg) }
+nav { margin: clamp(29px,5vh,58px) auto 0; display: grid; gap: clamp(5px,1vh,13px); width: min(395px, 98%) }
+nav a {
+  isolation: isolate; display: grid; place-items: center; position: relative;
+  height: clamp(56px,7.6vh,74px); font-size: clamp(23px,3.2vh,31px);
+  text-shadow: 0 2px 3px #02030f; filter: drop-shadow(0 5px 5px #02061994);
+  transition: filter .2s, transform .2s;
+}
+nav a::before, nav a::after { content: ""; position: absolute; inset: 0; z-index: -1 }
+nav a::before {
+  clip-path: polygon(2% 32%,7% 6%,93% 6%,98% 32%,98% 68%,93% 94%,7% 94%,2% 68%);
+  background: radial-gradient(ellipse 80% 130% at 50% 95%, #284979, #101c3b);
+}
+nav a::after { background: url(art/button.svg) center / 100% 100% no-repeat }
+nav a:first-child::before { background: radial-gradient(ellipse 80% 130% at 50% 100%, #19796d, #0d343c) }
+nav a:hover, nav a:focus-visible { transform: scale(1.035); filter: brightness(1.29) drop-shadow(0 0 12px #5feaff66) }
+nav a:active { transform: scale(.99) }
+.github { margin-top: clamp(22px,4vh,42px); font-size: 21px; text-shadow: 0 2px 6px #020619 }
+.github svg { width: 21px; height: 21px; filter: drop-shadow(0 2px 4px #020619) }
+.github:hover { color: #ffce76 }
+footer { font-family: Inter, sans-serif; font-size: 12px; color: #bac6d8; padding: 8px 0 24px; text-shadow: 0 1px 5px #020519 }
+@media (max-aspect-ratio: 6/5) {
+  body { background-size: 130% auto; background-position: center top }
+  body::before { background: radial-gradient(ellipse 52% 56%, #08132ada, transparent), linear-gradient(transparent 59vw, #060f23 81vw) }
+  h1 { font-size: min(11vh, 13vw, 124px) }
+}
+@media (max-width: 650px) {
+  body { background-size: 800px auto; background-position: 27% top }
+  body::before { background: radial-gradient(ellipse 72% 45% at 58% 34%, #08132add, transparent), linear-gradient(transparent 310px, #060f23 492px) }
+  main { padding: 36px 0 20px; margin-block: auto }
+  header img { width: min(26vw,115px) }
+  h1 { font-size: 17vw }
+  header p { font-size: 3.55vw; gap: 7px; letter-spacing: .065em }
+  header p::before, header p::after { width: 8vw }
+  nav { width: min(89%,370px) }
+  nav a { height: min(15vw,65px); font-size: min(6vw,27px) }
+}

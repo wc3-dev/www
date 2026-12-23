@@ -1,0 +1,604 @@
+<section class="viz-carousel" id="warcraft-patch-concepts" aria-label="Warcraft III patch timeline designs">
+  <section class="wc3-preview wc3-rail" data-variant="Version rail" aria-label="Version rail">
+    <div class="wc3-mast"></div>
+    <div class="wc3-layout">
+      <aside class="wc3-sidebar" aria-label="Version history">
+        <h2>Warcraft III Patch Notes</h2>
+        <label class="wc3-era-label">Edition <select class="wc3-era"></select></label>
+        <section class="wc3-rail-list" aria-label="Releases"></section>
+        <div class="wc3-pager"><button type="button" class="wc3-newer">Newer</button><button type="button" class="wc3-older">Older</button></div>
+        <a class="wc3-projects" href="https://docs.wc3.dev/projects/" target="_blank" rel="noopener noreferrer">All projects ↗</a>
+      </aside>
+      <article class="wc3-main wc3-reader" aria-label="Selected patch"></article>
+    </div>
+    <footer>Not affiliated with Blizzard Entertainment</footer>
+  </section>
+  <section class="wc3-preview wc3-feed" data-variant="Release feed" aria-label="Release feed" hidden>
+    <div class="wc3-mast"></div>
+    <div class="wc3-layout">
+      <aside class="wc3-sidebar" aria-label="Edition navigation">
+        <h2>Warcraft III Patch Notes</h2>
+        <div class="wc3-era-links"></div>
+        <a class="wc3-projects" href="https://docs.wc3.dev/projects/" target="_blank" rel="noopener noreferrer">All projects ↗</a>
+      </aside>
+      <div class="wc3-main">
+        <h1>Patch Notes</h1>
+        <section class="wc3-feed-list" aria-label="Release timeline"></section>
+        <div class="wc3-pager"><button type="button" class="wc3-newer">Newer</button><button type="button" class="wc3-older">Older</button></div>
+      </div>
+    </div>
+    <footer>Not affiliated with Blizzard Entertainment</footer>
+  </section>
+  <section class="wc3-preview wc3-years" data-variant="Year navigator" aria-label="Year navigator" hidden>
+    <div class="wc3-mast"></div>
+    <div class="wc3-layout">
+      <div class="wc3-main">
+        <div class="wc3-year-heading">
+          <h1>Patch Notes</h1>
+          <label class="wc3-era-label">Edition <select class="wc3-era"></select></label>
+        </div>
+        <div class="wc3-year-controls">
+          <label class="wc3-scrubber-label">Release year <output class="wc3-year" aria-live="polite"></output><input class="wc3-scrubber" type="range" min="0" aria-label="Jump to release year"></label>
+          <div class="wc3-year-labels" aria-hidden="true"></div>
+          <fieldset class="wc3-year-patches" aria-label="Patches in selected year"></fieldset>
+        </div>
+        <article class="wc3-reader" aria-label="Selected patch"></article>
+      </div>
+    </div>
+    <footer>Not affiliated with Blizzard Entertainment</footer>
+  </section>
+</section>
+  <template id="wc3-site-header">
+    <header class="wc3-header">
+      <div class="wc3-header-inner">
+        <a class="wc3-brand" href="https://wc3.dev/" target="_blank" rel="noopener noreferrer">WC3<span>.DEV</span></a>
+        <nav class="wc3-project-nav" aria-label="Documentation sites">
+          <a href="https://docs.wc3.dev/moonwell/" target="_blank" rel="noopener noreferrer">Moonwell</a>
+          <a href="https://docs.wc3.dev/moonwell-editor/" target="_blank" rel="noopener noreferrer">Moonwell Editor</a>
+          <a href="https://docs.wc3.dev/mirror-imaged/" target="_blank" rel="noopener noreferrer">MirrorImaged</a>
+          <a href="https://notes.wc3.dev/" target="_blank" rel="noopener noreferrer" aria-current="true">Patch Notes</a>
+        </nav>
+        <search class="wc3-search">
+          <input type="search" placeholder="Search documentation" aria-label="Search patch notes">
+          <section class="wc3-search-results" aria-label="Search results" hidden></section>
+        </search>
+      </div>
+    </header>
+  </template>
+
+<style>
+#warcraft-patch-concepts .wc3-preview {
+  color-scheme: dark;
+  --canvas: #171513;
+  --surface: #201d19;
+  --sunken: #100e0d;
+  --line: #423a31;
+  --text: #eee8df;
+  --muted: #beb1a1;
+  --gold: #f3cb79;
+  --ember: #341f19;
+  display: flex;
+  flex-direction: column;
+  min-height: 715px;
+  background: var(--canvas);
+  color: var(--text);
+  font: 16px/1.7 system-ui, "Segoe UI", sans-serif;
+  overflow-wrap: anywhere;
+}
+#warcraft-patch-concepts [hidden] { display: none; }
+#warcraft-patch-concepts .wc3-preview :is(h1,h2,h3,p) { margin: 0; color: inherit; }
+#warcraft-patch-concepts .wc3-preview h1 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: -.04em;
+}
+#warcraft-patch-concepts .wc3-preview a { color: var(--gold); text-underline-offset: .18em; }
+#warcraft-patch-concepts .wc3-preview :is(button,input,select) { font: inherit; color: var(--text); }
+#warcraft-patch-concepts .wc3-preview :is(input[type="search"],select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .5rem .75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  font-size: .875rem;
+}
+#warcraft-patch-concepts .wc3-preview input::placeholder { color: var(--muted); }
+#warcraft-patch-concepts .wc3-preview button {
+  min-height: 35px;
+  border: 1px solid transparent;
+  border-radius: .35rem;
+  padding: .3rem .6rem;
+  background: transparent;
+  text-align: left;
+  font-size: .875rem;
+}
+#warcraft-patch-concepts .wc3-preview button:hover:not(:disabled) { background: var(--surface); color: var(--text); }
+#warcraft-patch-concepts .wc3-preview button[aria-pressed="true"] { background: var(--ember); color: var(--gold); }
+#warcraft-patch-concepts .wc3-preview button:disabled { opacity: .48; }
+#warcraft-patch-concepts .wc3-header { background: var(--sunken); border-bottom: 1px solid var(--line); }
+#warcraft-patch-concepts .wc3-header-inner {
+  width: calc(100% - 3rem);
+  min-height: 65px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(10rem, 16rem);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+}
+#warcraft-patch-concepts a.wc3-brand {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 1.2rem;
+  font-weight: 850;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+}
+#warcraft-patch-concepts .wc3-brand span { color: var(--gold); }
+#warcraft-patch-concepts .wc3-project-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
+#warcraft-patch-concepts .wc3-project-nav a {
+  padding: .4rem .55rem;
+  border-radius: .35rem;
+  color: var(--muted);
+  font-size: .865rem;
+  text-decoration: none;
+}
+#warcraft-patch-concepts .wc3-project-nav a:hover { background: var(--surface); color: var(--text); }
+#warcraft-patch-concepts .wc3-project-nav a[aria-current] { background: var(--ember); color: var(--gold); }
+#warcraft-patch-concepts .wc3-search { min-width: 0; position: relative; }
+#warcraft-patch-concepts .wc3-search-results {
+  position: absolute;
+  top: calc(100% + .4rem);
+  right: 0;
+  z-index: 2;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: .35rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--surface);
+  box-shadow: 0 .75rem 2rem #0008;
+}
+#warcraft-patch-concepts .wc3-search-results :is(p,button) { padding: .35rem .65rem; }
+#warcraft-patch-concepts .wc3-search-results button { display: block; width: 100%; }
+#warcraft-patch-concepts .wc3-layout {
+  width: calc(100% - 3rem);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr);
+  flex: 1;
+}
+#warcraft-patch-concepts .wc3-sidebar { padding: 2rem 1rem 2rem 0; font-size: .875rem; }
+#warcraft-patch-concepts .wc3-sidebar h2 { margin: 0 .65rem .95rem; font-size: .875rem; font-weight: 650; }
+#warcraft-patch-concepts .wc3-era-label { display: grid; gap: .25rem; font-size: .875rem; color: var(--muted); }
+#warcraft-patch-concepts .wc3-sidebar .wc3-era-label { margin: 0 .65rem .85rem; }
+#warcraft-patch-concepts .wc3-sidebar a.wc3-projects {
+  display: block;
+  margin-top: 1.2rem;
+  padding: .4rem .65rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+#warcraft-patch-concepts .wc3-sidebar a.wc3-projects:hover { color: var(--text); }
+#warcraft-patch-concepts .wc3-main {
+  min-width: 0;
+  padding: clamp(1.75rem, 4vw, 4rem);
+  border-inline: 1px solid var(--line);
+}
+#warcraft-patch-concepts .wc3-rail-list { margin-left: .9rem; border-left: 1px solid var(--line); }
+#warcraft-patch-concepts .wc3-rail-list button {
+  position: relative;
+  display: block;
+  width: calc(100% - .55rem);
+  margin: .15rem 0 .15rem .55rem;
+  color: var(--muted);
+}
+#warcraft-patch-concepts .wc3-rail-list button::before {
+  content: "";
+  position: absolute;
+  top: .88rem;
+  left: -.825rem;
+  width: .43rem;
+  height: .43rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+#warcraft-patch-concepts .wc3-rail-list button[aria-pressed="true"]::before { background: var(--gold); }
+#warcraft-patch-concepts .wc3-rail-list small,
+#warcraft-patch-concepts .wc3-search-results small { display: block; color: var(--muted); font-size: .75rem; }
+#warcraft-patch-concepts .wc3-pager { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .75rem; }
+#warcraft-patch-concepts .wc3-sidebar .wc3-pager { margin-left: .65rem; }
+#warcraft-patch-concepts :is(.wc3-pager,.wc3-filters,.wc3-year-patches) button { border-color: var(--line); }
+#warcraft-patch-concepts .wc3-meta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .85rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+#warcraft-patch-concepts .wc3-reader > .wc3-meta { margin-bottom: .35rem; }
+#warcraft-patch-concepts .wc3-reader .wc3-source { display: inline-block; margin-top: .9rem; font-size: .875rem; }
+#warcraft-patch-concepts :is(.wc3-filters,.wc3-year-patches) {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 1.1rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+#warcraft-patch-concepts .wc3-entry :is(h2,h3) {
+  margin: 1.25rem 0 .45rem;
+  padding-bottom: .35rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.45rem;
+  font-weight: 650;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+}
+#warcraft-patch-concepts .wc3-entry p { max-width: 78ch; }
+#warcraft-patch-concepts .wc3-delta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .2rem .65rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .35rem;
+  padding: .4rem .7rem;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+#warcraft-patch-concepts .wc3-delta dd { margin: 0; color: var(--gold); font-weight: 650; }
+#warcraft-patch-concepts .wc3-era-links button {
+  display: block;
+  width: 100%;
+  margin-bottom: .2rem;
+  color: var(--muted);
+}
+#warcraft-patch-concepts .wc3-feed-list { margin-top: 1.1rem; border-left: 1px solid var(--line); }
+#warcraft-patch-concepts .wc3-release { position: relative; margin-left: 1rem; padding: 0 0 .65rem; }
+#warcraft-patch-concepts .wc3-release::before {
+  content: "";
+  position: absolute;
+  left: -1.25rem;
+  top: 1.03rem;
+  width: .47rem;
+  height: .47rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+#warcraft-patch-concepts .wc3-release:has([aria-expanded="true"])::before { background: var(--gold); }
+#warcraft-patch-concepts .wc3-release h2 { font-size: 1rem; }
+#warcraft-patch-concepts .wc3-release h2 button {
+  width: 100%;
+  padding: .35rem .65rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 .7rem;
+  border-color: var(--line);
+  font-weight: 650;
+}
+#warcraft-patch-concepts .wc3-release button[aria-expanded="true"] { background: var(--ember); color: var(--gold); }
+#warcraft-patch-concepts .wc3-release-date { color: var(--muted); font-weight: 400; }
+#warcraft-patch-concepts .wc3-release-detail { padding: 0 .65rem .55rem; }
+#warcraft-patch-concepts .wc3-release-detail .wc3-entry h3 { font-size: 1.08rem; margin-top: .7rem; }
+#warcraft-patch-concepts .wc3-release-detail .wc3-entry p { font-size: .94rem; }
+#warcraft-patch-concepts .wc3-release-detail .wc3-source { font-size: .875rem; display: inline-block; margin: .65rem 0 0; }
+#warcraft-patch-concepts .wc3-years .wc3-layout { grid-template-columns: minmax(0, 1fr); }
+#warcraft-patch-concepts .wc3-year-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .5rem 1.25rem;
+}
+#warcraft-patch-concepts .wc3-year-controls {
+  padding: .85rem 1rem;
+  margin: 1rem 0 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--surface);
+}
+#warcraft-patch-concepts .wc3-scrubber-label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: .15rem .6rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+#warcraft-patch-concepts .wc3-year { color: var(--gold); font-weight: 650; font-variant-numeric: tabular-nums; }
+#warcraft-patch-concepts .wc3-scrubber {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--gold);
+}
+#warcraft-patch-concepts .wc3-year-labels { display: flex; justify-content: space-between; gap: .65rem; color: var(--muted); font-size: .75rem; }
+#warcraft-patch-concepts .wc3-year-patches { margin-top: .65rem; }
+#warcraft-patch-concepts .wc3-years .wc3-reader h2.wc3-patch-heading { font-size: clamp(1.6rem, 3.1vw, 2.15rem); letter-spacing: -.03em; line-height: 1.25; }
+#warcraft-patch-concepts .wc3-preview footer { padding: 1.25rem; border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: .8rem; }
+#warcraft-patch-concepts .wc3-compact .wc3-main { padding-block: 1.4rem; }
+#warcraft-patch-concepts .wc3-compact .wc3-entry :is(h2,h3) { margin-top: .65rem; }
+@media (max-width: 52rem) {
+  #warcraft-patch-concepts .wc3-header-inner {
+    width: calc(100% - 2rem);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .45rem 1rem;
+    padding-block: .8rem .35rem;
+  }
+  #warcraft-patch-concepts .wc3-project-nav { grid-column: 1 / -1; grid-row: 2; padding-bottom: .4rem; }
+  #warcraft-patch-concepts .wc3-layout { width: 100%; grid-template-columns: minmax(0, 1fr); }
+  #warcraft-patch-concepts .wc3-sidebar { padding: .85rem 1rem; border-bottom: 1px solid var(--line); }
+  #warcraft-patch-concepts .wc3-main { padding: 1.4rem 1rem; border-inline: 0; }
+  #warcraft-patch-concepts :is(.wc3-sidebar h2,.wc3-sidebar a.wc3-projects) { display: none; }
+  #warcraft-patch-concepts .wc3-sidebar .wc3-era-label,
+  #warcraft-patch-concepts .wc3-sidebar .wc3-pager { margin-left: 0; margin-right: 0; }
+  #warcraft-patch-concepts .wc3-rail-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.7rem, 1fr));
+    gap: .2rem;
+    margin-left: 0;
+    border-left: 0;
+  }
+  #warcraft-patch-concepts .wc3-rail-list button { width: 100%; margin: 0; }
+  #warcraft-patch-concepts .wc3-rail-list button::before { display: none; }
+  #warcraft-patch-concepts .wc3-era-links { display: flex; flex-wrap: wrap; gap: .25rem; }
+  #warcraft-patch-concepts .wc3-era-links button { width: auto; margin: 0; }
+}
+@media (pointer: coarse) {
+  #warcraft-patch-concepts .wc3-preview :is(button,input,select) { min-height: 44px; }
+}
+</style>
+
+<script type="application/json" id="wc3-archive-data">[{"version":"3.0.1","edition":"Reforged","date":"October 19, 2026","beta":false,"source":"https://liquipedia.net/warcraft/Patch_3.0.1","entries":[["Art and audio","An ambient occlusion setting adds more defined shadows. The release also revises unit animations, effects and campaign cinematics."]]},{"version":"3.0.0","edition":"Reforged","date":"September 12, 2026","beta":false,"source":"https://liquipedia.net/warcraft/Patch_3.0.0","entries":[["Campaign","Forsaken Kingdom adds a new campaign. Mission progress is shared between Classic and Reforged graphics modes."],["Interface","The maximum selection grows from 12 to 24 units."]]},{"version":"2.0.4.23727","edition":"Reforged","date":"April 21, 2026","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.4.23727","entries":[["World Editor","Repairs transparent cliffs in the replacement dialog, a texture-loading crash and conflicts between editor versions."],["Bug fixes","Queued attack orders can no longer expose units through fog of war."]]},{"version":"2.0.4","edition":"Reforged","date":"January 26, 2026","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.4","entries":[["Balance","The Rifleman's attack interval rises from 1.35 to 1.4 seconds. Master Training for Priests and Sorceresses takes 60 seconds instead of 75."],["World Editor","Maps can use extra cliff types."],["Multiplayer","Arranged groups smaller than a full team can queue for 3v3 and 4v4. The leaderboards account for these groups and the queue checks player readiness."],["Performance and compatibility","The Lua garbage collector receives performance improvements."]]},{"version":"2.0.3.23175","edition":"Reforged","date":"October 7, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.3.23175","entries":[["Bug fixes","Addresses an incorrect macOS minimap, stalled matchmaking, an exit crash and incorrect AMD GPU selection."]]},{"version":"2.0.3.23101","edition":"Reforged","date":"September 15, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.3.23101","entries":[["World Editor","The tileset limit grows from 16 to 64. The new terrain file version affects compatibility with older editors."],["Interface","The camera stops following a unit when it leaves the player's vision."]]},{"version":"2.0.3.22988","edition":"Reforged","date":"July 22, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.3.22988","entries":[["Bug fixes","Fixes Frost Arrows leaving the Naga Sea Witch unresponsive and restores the camera-target controller function. Holding a key no longer causes the same slowdown."]]},{"version":"2.0.3","edition":"Reforged","date":"July 17, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.3","entries":[["Multiplayer","Custom lobby listings expire 15 minutes after the latest join or departure. Custom game invitations were repaired."],["Interface","The UI shows the time left on construction and training, and Ctrl+C can follow the selected unit."],["Performance and compatibility","AI building placement, terrain rendering and some Reforged particle effects receive performance improvements."]]},{"version":"2.0.2.22796","edition":"Reforged","date":"April 29, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.2.22796","entries":[["Balance","Siphon Mana rises from 10 to 25 mana and its cooldown goes from 6 to 8 seconds."],["Maps","Players may veto four maps, up from three."]]},{"version":"2.0.2","edition":"Reforged","date":"April 16, 2025","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.2","entries":[["Art and audio","Classic campaign backdrops return for Classic graphics, with a choice of Classic main menu screens."],["Bug fixes","The update addresses recurring server hitches and allows players to join a private lobby by name before downloading its map."]]},{"version":"2.0.1.22490","edition":"Reforged","date":"December 20, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.1.22490","entries":[["Bug fixes","Fixes crashes related to custom-game UI scaling and resource transfers in the Korean locale."]]},{"version":"2.0.1.22479","edition":"Reforged","date":"December 18, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.1.22479","entries":[["Bug fixes","Restores access to affected skins and repairs team invitations, the default zoom action and lobby exit when a host leaves."]]},{"version":"2.0.1.22474","edition":"Reforged","date":"December 17, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.1.22474","entries":[["Multiplayer","Matchmaking prioritizes connection latency, then MMR, and widens the search after a long wait."],["Interface","The hotkey editor adds inventory slots and function keys to its customization options."]]},{"version":"2.0.0.22389","edition":"Reforged","date":"November 20, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.0.22389","entries":[["Multiplayer","Players can see the host in the lobby list. Long chat messages no longer break custom lobbies."],["Interface","Versus setup adds map previews on hover."]]},{"version":"2.0.0.22385","edition":"Reforged","date":"November 18, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.0.22385","entries":[["Bug fixes","Addresses Mac sign-in failures, unrecorded game results and a server performance issue that stalled some interfaces."]]},{"version":"2.0.0","edition":"Reforged","date":"November 13, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_2.0.0","entries":[["Art and audio","Classic HD introduces updated versions of Classic models and icons. Players can mix those assets with Reforged ones in the graphics options."],["Interface","The collection can be filtered by portraits and skins and adds five starter portraits."]]},{"version":"1.36.2.21228","edition":"Reforged","date":"June 18, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.36.2.21228","entries":[["Balance","The Troll Headhunter goes back to 22 base damage and the Rod of Necromancy returns to a 24-second cooldown."]]},{"version":"1.36.2.21214","edition":"Reforged","date":"June 17, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.36.2.21214","entries":[["Balance","Passing a charged item to another hero preserves its cooldown. The Rod of Necromancy cooldown drops from 24 to 22 seconds."],["Multiplayer","Partial arranged teams can no longer join larger random-team queues."]]},{"version":"1.36.2","edition":"Reforged","date":"June 4, 2024","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.36.2","entries":[["Multiplayer","The tournament schedule expands weekday 1v1 and 2v2 play, adds Sunday 3v3 and drops 4v4 tournaments."],["Bug fixes","Repairs some missing ranked wins and failures to join automatched games."]]},{"version":"1.36.1","edition":"Reforged","date":"November 20, 2023","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.36.1","entries":[["Multiplayer","Online games outside ranked play can be saved and loaded again. Tournament results add a player-profile shortcut."],["Interface","Camera zoom supports finer increments, and observers can reveal hero experience from the selection panel."]]},{"version":"1.36.0","edition":"Reforged","date":"May 9, 2023","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.36.0","entries":[["Balance","Arcane Towers drain more mana from heroes. Knight Sundering Blades and Troll Headhunter health are reduced."],["Multiplayer","This release also updates ranked play, observer mode, tournaments and chat."]]},{"version":"1.35.0.20063","edition":"Reforged","date":"March 21, 2023","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.35.0.20063","entries":[["Multiplayer","Ranked seasons shrink from 12 months to six. Free-for-all loading screens stop showing MMR."]]},{"version":"1.35.0","edition":"Reforged","date":"January 19, 2023","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.35.0","entries":[["Campaign","Custom campaigns return under Single Player with per-mission difficulty records, save loading and support for either art style on compatible campaigns."]]},{"version":"1.34.0","edition":"Reforged","date":"December 1, 2022","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.34.0","entries":[["Multiplayer","Players can create and join clans from the social tab. Officers can manage membership, and the release adds player reporting."]]},{"version":"1.33.0","edition":"Reforged","date":"August 17, 2022","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.33.0","entries":[["Multiplayer","Versus gains separate ranked and unranked queues, competitive seasons, rankings, leaderboards and profiles."],["Interface","Adds in-game statistics and a zoom feature."]]},{"version":"1.32.10","edition":"Reforged","date":"April 14, 2021","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.10","entries":[["Balance","Knights get Sundering Blades by default, Priest Dispel gains range, and both Human lumber upgrades become available earlier."]]},{"version":"1.32.9","edition":"Reforged","date":"October 21, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.9","entries":[["Balance","Peasants gain 10 hit points, Castle research costs 40 less gold, and Mountain King Thunder Clap loses damage at higher levels."]]},{"version":"1.32.8","edition":"Reforged","date":"August 11, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.8","entries":[["Art and audio","Addresses effects and models across both graphics modes, including a missing Classic projectile and reduced-quality Reforged Breath of Frost."]]},{"version":"1.32.7","edition":"Reforged","date":"July 7, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.7","entries":[["Bug fixes","Corrects campaign completion times and custom loading screen text, and addresses a desync affecting mixed Classic and Reforged games."]]},{"version":"1.32.6","edition":"Reforged","date":"June 2, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.6","entries":[["World Editor","The release updates the editor as part of a broader patch covering art, campaign fixes and balance."],["Bug fixes","Fixes a desync associated with custom scripts running timers faster than the game frame rate."]]},{"version":"1.32.5","edition":"Reforged","date":"April 29, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Art and audio","Adjusts Reforged lighting to make units and colors easier to read."],["Bug fixes","A follow-up maintenance update to 1.32.4."]]},{"version":"1.32.4","edition":"Reforged","date":"April 28, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.4","entries":[["Campaign","Single-player functionality is restored."],["Art and audio","Melee team colors are strengthened and burning buildings get a clearer damage effect."]]},{"version":"1.32.3","edition":"Reforged","date":"March 18, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.3","entries":[["Bug fixes","Fixes invisible randomly placed items and several animation problems involving Naga units and Magtheridon."]]},{"version":"1.32.2","edition":"Reforged","date":"February 24, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.2","entries":[["Multiplayer","Players can leave the Versus queue. Three unstable maps were temporarily removed from their matchmaking pools."],["Bug fixes","Recovers missing custom-game assets and resolves several matchmaking and interface problems."]]},{"version":"1.32.1","edition":"Reforged","date":"February 6, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.1","entries":[["Campaign","Addresses missions loading into a defeat screen and revises cutscene timing, cameras and dialogue volume."]]},{"version":"1.32.0","edition":"Reforged","date":"January 28, 2020","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.32.0","entries":[["Campaign","Reforged restores three demo prologue missions, updates campaign visuals and adds mission autosaves."],["Interface","Adds Battle.net launcher integration, in-game groups and chat, and a collection for portraits and hero skins."]]},{"version":"1.32.0.6","edition":"Reforged","date":"January 17, 2020","beta":true,"source":"https://liquipedia.net/warcraft/Patch_1.32.0.6","entries":[["Art and audio","Restores localized voices and portraits, updates fonts and brings back the Classic camera."],["Performance and compatibility","Improves menu and in-game stability and performance."]]},{"version":"1.32.0.5","edition":"Reforged","date":"January 9, 2020","beta":true,"source":"https://liquipedia.net/warcraft/Patch_1.32.0.5","entries":[["Multiplayer","Improves custom-game stability and shortens map loading. The beta can use the original graphics assets."]]},{"version":"1.32.0.4","edition":"Reforged","date":"December 19, 2019","beta":true,"source":"https://liquipedia.net/warcraft/Patch_1.32.0.4","entries":[["Multiplayer","Adds custom games, replays and the complete map pools to the beta."]]},{"version":"1.32.0.3.1","edition":"Reforged","date":"December 19, 2019","beta":true,"source":"https://liquipedia.net/warcraft/Patch_1.32.0.3.1","entries":[["Art and audio","The beta revises models, effects and animations while addressing several crashes."],["Interface","The chat window becomes resizable in more directions and the collection becomes available."]]},{"version":"1.32.0.3.0","edition":"Reforged","date":"November 19, 2019","beta":true,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Release","A November 2019 Reforged beta update. Liquipedia's index records the release without describing individual changes."]]},{"version":"1.32.0.2.1","edition":"Reforged","date":"November 19, 2019","beta":true,"source":"https://liquipedia.net/warcraft/Patch_1.32.0.2.1","entries":[["Multiplayer","Adds 3v3, 4v4 and free-for-all to the beta's melee options."]]},{"version":"1.32.0.2.0","edition":"Reforged","date":"November 19, 2019","beta":true,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Release","A November 2019 Reforged beta update. Liquipedia's index records the release without describing individual changes."]]},{"version":"1.31.1","edition":"The Frozen Throne","date":"June 10, 2019","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.31.1","entries":[["World Editor","The notes report that natives now use zero-based indexing."],["Bug fixes","Restores custom maps to the creation list and addresses crashes when browsing it."]]},{"version":"1.31.0","edition":"The Frozen Throne","date":"May 28, 2019","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.31.0","entries":[["World Editor","Includes editor and scripting updates alongside balance changes."],["Performance and compatibility","Adds 64-bit support and switches rendering to Direct3D 11 and Metal. The Mac client drops its 32-bit build."]]},{"version":"1.30.4","edition":"The Frozen Throne","date":"January 14, 2019","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.30.4","entries":[["Bug fixes","A maintenance patch focused on fixes."]]},{"version":"1.30.3","edition":"The Frozen Throne","date":"January 4, 2019","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.30.3","entries":[["Balance","Mountain Giant Hardened Skin enforces a three-damage minimum, and Taunt no longer sends its second pulse if the caster dies or is disabled."]]},{"version":"1.30.2","edition":"The Frozen Throne","date":"November 30, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.30.2","entries":[["Multiplayer","The custom game browser shows lobbies from all gateways and filters by map or lobby name. Maps can be transferred through the cloud."],["Performance and compatibility","Installation accepts a Reforged preorder or a legacy key."]]},{"version":"1.30.1","edition":"The Frozen Throne","date":"September 13, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.30.1","entries":[["Multiplayer","The observer API exposes more game information."],["Performance and compatibility","Raises the client memory allowance to 3 GB and corrects fullscreen mouse sensitivity."]]},{"version":"1.30.0","edition":"The Frozen Throne","date":"August 8, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.30.0","entries":[["Balance","Reworks unit, hero and ability balance, with companion map and editor updates."],["Interface","Standardizes several unit button placements and their hotkeys."]]},{"version":"1.29.2","edition":"The Frozen Throne","date":"May 3, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.29.2","entries":[["Multiplayer","Resets the competitive ladder, adds the ping command and fixes arranged-team join failures."]]},{"version":"1.29.1","edition":"The Frozen Throne","date":"April 23, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.29.1","entries":[["Multiplayer","Clans and chat channels can hold up to 255 members. Higher player slots receive several fixes."]]},{"version":"1.29.0","edition":"The Frozen Throne","date":"April 10, 2018","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.29.0","entries":[["Multiplayer","Expands lobbies to 24 players and adds 12 team colors."],["Interface","Adds widescreen support with layout changes to avoid stretching."]]},{"version":"1.28f","edition":"The Frozen Throne","date":"July 6, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","A maintenance patch dated July 6 in the Liquipedia archive."]]},{"version":"1.28e","edition":"The Frozen Throne","date":"June 20, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Multiplayer","Battle.net's added latency drops from 250 milliseconds to 100 milliseconds across all realms."]]},{"version":"1.28d","edition":"The Frozen Throne","date":"June 20, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.28d","entries":[["Multiplayer","Online games adopt the LAN turn rate of 12 per second."],["Performance and compatibility","Reign of Chaos and The Frozen Throne now share a client and editor. The main menu gains an edition switch."]]},{"version":"1.28c","edition":"The Frozen Throne","date":"May 10, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","A maintenance patch dated May 10 in the Liquipedia archive."]]},{"version":"1.28b","edition":"The Frozen Throne","date":"April 27, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.28b","entries":[["World Editor","Map testing works with custom filenames."],["Performance and compatibility","Repairs installer and CD key errors, including the German Reign of Chaos installer opening the expansion."]]},{"version":"1.28a","edition":"The Frozen Throne","date":"April 4, 2017","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.28a","entries":[["Interface","Adds more window modes and keeps the pointer within the active game window while allowing it to leave menus."],["Performance and compatibility","Improves patching and changes where saved data is stored so it can be accessed without administrator access."]]},{"version":"1.27b","edition":"The Frozen Throne","date":"December 14, 2016","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.27b","entries":[["World Editor","Raises the map file limit from 8 MB to 128 MB and adds a script verification action."],["Bug fixes","Repairs a Mac crash involving custom BLP textures."]]},{"version":"1.27a","edition":"The Frozen Throne","date":"March 14, 2016","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.27a","entries":[["Performance and compatibility","Adds an installer for OS X 10.10 and 10.11 and improves compatibility with Windows 7, 8.1 and 10."],["Bug fixes","Fixes a crash caused by Chain Lightning."]]},{"version":"1.26","edition":"The Frozen Throne","date":"March 24, 2011","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.26","entries":[["Bug fixes","Repairs some Mac Battle.net disconnections and a movement-speed bug involving Hex and expiring hero transformations."]]},{"version":"1.25b","edition":"The Frozen Throne","date":"March 8, 2011","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.25b","entries":[["Balance","Raises Rifleman health from 505 to 535, shortens Wind Walk at higher levels and lengthens Raider Ensnare's cooldown."],["Interface","Makes stretched widescreen resolutions available in video options."]]},{"version":"1.24e","edition":"The Frozen Throne","date":"March 11, 2010","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.24e","entries":[["Bug fixes","Closes multiplayer exploits involving buildings, summoning cooldowns, Phoenix revival and invalid race selection."]]},{"version":"1.24d","edition":"The Frozen Throne","date":"January 21, 2010","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.24d","entries":[["Bug fixes","Fixes a client crash associated with invalid construction orders."]]},{"version":"1.24c","edition":"The Frozen Throne","date":"December 1, 2009","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.24c","entries":[["World Editor","Corrects some JASS return values and trigger evaluations and fixes a handle-enumeration leak."],["Campaign","The Culling loads again."]]},{"version":"1.24b","edition":"The Frozen Throne","date":"August 25, 2009","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.24b","entries":[["World Editor","Doubles the map cap from 4 MB to 8 MB and expands JASS hashtable support, including storage for additional handle types."]]},{"version":"1.24","edition":"The Frozen Throne","date":"August 4, 2009","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.24","entries":[["World Editor","Adds JASS hashtable operations after unsafe casting is removed. Several editor crashes are fixed."]]},{"version":"1.23","edition":"The Frozen Throne","date":"March 20, 2009","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Multiplayer","Battle.net changes its banner ad system. The patch also prevents modified custom maps from appearing identical to the originals."],["Performance and compatibility","Fixes a patch installation problem on Intel Macs."]]},{"version":"1.22","edition":"The Frozen Throne","date":"June 30, 2008","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.22","entries":[["Balance","Items with unlimited uses retain their cooldown when moved between heroes or dropped."],["Interface","Adds replay autosaving and a setting that keeps health bars visible. Games can be saved automatically after a possible disconnect."]]},{"version":"1.21b","edition":"The Frozen Throne","date":"February 6, 2008","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.21b","entries":[["Performance and compatibility","Removes the requirement to keep the game CD in the drive."]]},{"version":"1.21","edition":"The Frozen Throne","date":"January 22, 2007","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.21","entries":[["Interface","The FPS chat command exposes the current frame rate."],["Performance and compatibility","Adds native support for Intel Macs alongside PowerPC support and fixes a dual-core timing issue."]]},{"version":"1.20e","edition":"The Frozen Throne","date":"June 22, 2006","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.20e","entries":[["Maps","Updates Terenas Stand. Replays recorded on earlier revisions of an updated map are incompatible."],["Bug fixes","Closes a multiplayer exploit."]]},{"version":"1.20d","edition":"The Frozen Throne","date":"April 21, 2006","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","Addresses an exploit affecting multiplayer games."]]},{"version":"1.20c","edition":"The Frozen Throne","date":"January 9, 2006","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","A maintenance update for the classic clients."]]},{"version":"1.20b","edition":"The Frozen Throne","date":"December 12, 2005","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.20b","entries":[["Bug fixes","Addresses a crash in multiplayer games."]]},{"version":"1.20","edition":"The Frozen Throne","date":"October 3, 2005","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.20","entries":[["Maps","Updates Wizards Retreat, Gnoll Wood and Blizzard TD."],["Bug fixes","Restores Spirit Walkers' ability to resurrect one another."]]},{"version":"1.19b","edition":"The Frozen Throne","date":"September 21, 2005","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.19b","entries":[["Bug fixes","Fixes a multiplayer crash."]]},{"version":"1.19","edition":"The Frozen Throne","date":"September 19, 2005","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.19","entries":[["Balance","Standardizes sell prices for items dropped by creeps."],["Maps","Revises maps including Echo Isles, Turtle Rock and Twisted Meadows and adds bonus maps to Battle.net."]]},{"version":"1.18","edition":"The Frozen Throne","date":"March 1, 2005","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.18","entries":[["Maps","Adds six bonus maps."],["Bug fixes","Prevents Gargoyles getting stuck in Stone Form and corrects unusable corpses left by Dark Ritual or Death Pact."]]},{"version":"1.17","edition":"The Frozen Throne","date":"September 20, 2004","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.17","entries":[["Balance","Adds the Firelord and Goblin Alchemist to the neutral hero roster."],["Interface","The Battle.net toolbar opens player profiles directly and the replay selector shows recorded game versions."]]},{"version":"1.16","edition":"The Frozen Throne","date":"July 1, 2004","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.16","entries":[["Balance","Summoning items share a 20-second cooldown. Rifleman health drops and Destroyer mana behavior changes."]]},{"version":"1.15","edition":"The Frozen Throne","date":"May 10, 2004","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.15","entries":[["Balance","Adds the Goblin Tinker to the neutral hero roster."],["Multiplayer","Updates matchmaking placement, activates clan ladders and makes free-for-all games anonymous."],["Interface","Replay files can open directly from the file manager and expiring buffs flash."]]},{"version":"1.14b","edition":"The Frozen Throne","date":"January 10, 2004","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.14b","entries":[["Bug fixes","A follow-up maintenance release to 1.14."]]},{"version":"1.14","edition":"The Frozen Throne","date":"January 7, 2004","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.14","entries":[["Bug fixes","Fixes hero attack speed in loaded 1.12 saves, Town Portal placement and several ability interactions."]]},{"version":"1.13b","edition":"The Frozen Throne","date":"December 19, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Release","A follow-up release to 1.13. Liquipedia's index supplies the release date."]]},{"version":"1.13","edition":"The Frozen Throne","date":"December 16, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.13","entries":[["Multiplayer","Battle.net can link an email address for account recovery."],["Campaign","Adds Acts II and III of the bonus Orc campaign, including hero carryover from Act I."]]},{"version":"1.12","edition":"The Frozen Throne","date":"July 31, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.12","entries":[["Balance","Aerial Shackles rises from 20 to 30 damage per second. Several creep spells and item stocks are adjusted."],["Bug fixes","Fixes localized cinematics, unloadable saves and some unplayable replays."]]},{"version":"1.11","edition":"The Frozen Throne","date":"July 15, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.11","entries":[["Campaign","Classic campaign damage values return to their patch 1.01 settings."],["Bug fixes","Fixes crashes caused by older data embedded in some custom maps and corrects localized text and hotkeys."]]},{"version":"1.10","edition":"The Frozen Throne","date":"July 3, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.10","entries":[["Multiplayer","Adds a referee observer type and brings Reign of Chaos forward ahead of The Frozen Throne."],["Interface","Adds custom hotkeys, unit health bars while holding Alt, construction queues and more persistent minimap preferences."]]},{"version":"1.07","edition":"The Frozen Throne and Reign of Chaos","date":"July 1, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Release","Liquipedia lists this July 2003 version under both Reign of Chaos and The Frozen Throne."]]},{"version":"1.06","edition":"Reign of Chaos","date":"June 3, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.06","entries":[["Balance","Introduces hero damage as a distinct damage type, rebalances spellcasters and shortens construction times for several tech buildings."]]},{"version":"1.05","edition":"Reign of Chaos","date":"January 31, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","A maintenance release following 1.04c."]]},{"version":"1.04c","edition":"Reign of Chaos","date":"January 30, 2003","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Bug fixes","A maintenance update in the 1.04 series."]]},{"version":"1.04","edition":"Reign of Chaos","date":"November 4, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Balance","The update changes balance and revises several maps."]]},{"version":"1.03","edition":"Reign of Chaos","date":"October 9, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.03","entries":[["World Editor","Includes editor fixes as part of a broader gameplay and balance patch."],["Multiplayer","Computer opponents gain Easy, Normal and Insane difficulty settings. Allied AI can teleport to help defend an ally's town."]]},{"version":"1.02a","edition":"Reign of Chaos","date":"September 6, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Interface","Localizes messages displayed by Battle.net."]]},{"version":"1.02","edition":"Reign of Chaos","date":"August 15, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.02","entries":[["Balance","Removes several powerful items from random multiplayer drops and raises the item level of Resurrection and Animate Dead scrolls."],["Bug fixes","Corrects problems with dragons' Devour ability and attack targeting."]]},{"version":"1.01c","edition":"Reign of Chaos","date":"July 31, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Portal:Patches","entries":[["Release","A late-July 2002 Reign of Chaos release. Liquipedia's index supplies the release date."]]},{"version":"1.01b","edition":"Reign of Chaos","date":"July 10, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.01b","entries":[["Bug fixes","Fixes a starting-match disconnect that could incorrectly count as a loss."]]},{"version":"1.01","edition":"Reign of Chaos","date":"July 5, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.01","entries":[["Bug fixes","Corrects control-group selection and a problem where an eliminated player leaving as an observer could end a game."]]},{"version":"1.00","edition":"Reign of Chaos","date":"July 3, 2002","beta":false,"source":"https://liquipedia.net/warcraft/Patch_1.00","entries":[["Release","The original Reign of Chaos retail build."]]}]</script>
+<script>
+(() => {
+  const root = document.getElementById("warcraft-patch-concepts");
+  const patches = JSON.parse(document.getElementById("wc3-archive-data").textContent);
+  const editions = ["Reforged", "The Frozen Throne", "Reign of Chaos"];
+  const comparisons = {
+    "2.0.4": { Balance: ["Rifleman attack interval", "1.35 s", "1.4 s"] },
+    "2.0.3.23101": { "World Editor": ["Tilesets per map", "16", "64"] },
+    "3.0.0": { Interface: ["Units per selection", "12", "24"] },
+    "1.27b": { "World Editor": ["Map file size limit", "8 MB", "128 MB"] },
+  };
+  const views = new Map();
+
+  function element(tag, value = "", className = "") {
+    const node = document.createElement(tag);
+    if (value) node.textContent = value;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function button(label, action, attrs = {}) {
+    const node = element("button", label, "cursor-interaction");
+    node.type = "button";
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    node.addEventListener("click", action);
+    return node;
+  }
+
+  function patchName(patch) {
+    return "Patch " + patch.version + (patch.beta ? " (beta)" : "");
+  }
+
+  function patchYear(patch) {
+    return patch.date.slice(-4);
+  }
+
+  function sourceLink(patch) {
+    const link = element("a", patch.source.includes("/Patch_") ? "Full notes on Liquipedia ↗" : "Liquipedia patch index ↗", "wc3-source");
+    link.href = patch.source;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  }
+
+  function entryNodes(patch, category, level) {
+    return patch.entries.filter(([name]) => !category || name === category).map(([name, summary]) => {
+      const section = element("section", "", "wc3-entry");
+      section.append(element(level, name), element("p", summary));
+      const comparison = comparisons[patch.version]?.[name];
+      if (comparison) {
+        const [label, before, after] = comparison;
+        const delta = element("dl", "", "wc3-delta");
+        const values = element("dd", before + " → " + after);
+        values.setAttribute("aria-label", "From " + before + " to " + after);
+        delta.append(element("dt", label), values);
+        section.append(delta);
+      }
+      return section;
+    });
+  }
+
+  function save(view) {
+    const privateContent = { timelines: Object.fromEntries([...views].map(([key, value]) => [key, { ...value.state }])) };
+    const modelContent = { selectedPatch: view.state.version, selectedTimeline: view.name };
+    window.openai?.setWidgetState?.({ modelContent, privateContent })?.catch(() => {});
+  }
+
+  function reader(view, patch) {
+    const { state, panel } = view;
+    const article = panel.querySelector(".wc3-reader");
+    const header = element("div", state.era + " · " + patch.date, "wc3-meta");
+    const heading = element(view.mode === "years" ? "h2" : "h1", patchName(patch), "wc3-patch-heading");
+    heading.setAttribute("aria-live", "polite");
+    const entries = element("div");
+    entries.setAttribute("aria-live", "polite");
+    const level = view.mode === "years" ? "h3" : "h2";
+    const updateEntries = () => entries.replaceChildren(...entryNodes(patch, state.category, level));
+    const filters = element("fieldset", "", "wc3-filters");
+    filters.setAttribute("aria-label", "Filter this patch by category");
+    for (const category of ["", ...new Set(patch.entries.map(([name]) => name))]) {
+      filters.append(button(category || "All changes", (event) => {
+        state.category = category;
+        for (const control of filters.querySelectorAll("button")) {
+          control.setAttribute("aria-pressed", String(control === event.currentTarget));
+        }
+        updateEntries();
+        save(view);
+      }, { "aria-pressed": String(state.category === category) }));
+    }
+    updateEntries();
+    article.replaceChildren(header, heading, filters, entries, sourceLink(patch));
+  }
+
+  function render(view, focusVersion = "") {
+    const { panel, mode, state, pageSize } = view;
+    const eraPatches = patches.filter((patch) => patch.edition.includes(state.era));
+    const active = eraPatches.find((patch) => patch.version === state.version) || eraPatches[0];
+    state.version = active.version;
+    if (state.category && !active.entries.some(([category]) => category === state.category)) state.category = "";
+    const choose = (patch, focus = false) => {
+      state.version = patch.version;
+      state.category = "";
+      state.expanded = true;
+      render(view, focus ? patch.version : "");
+      save(view);
+    };
+
+    const select = panel.querySelector(".wc3-era");
+    if (select) select.value = state.era;
+    if (mode === "years") {
+      const years = [...new Set(eraPatches.map(patchYear))].sort();
+      const year = patchYear(active);
+      const slider = panel.querySelector(".wc3-scrubber");
+      slider.max = years.length - 1;
+      slider.value = years.indexOf(year);
+      slider.setAttribute("aria-valuetext", year);
+      slider.oninput = () => choose(eraPatches.find((patch) => patchYear(patch) === years[slider.value]));
+      panel.querySelector(".wc3-year").textContent = year;
+      panel.querySelector(".wc3-year-labels").replaceChildren(element("span", years[0]), element("span", years.at(-1)));
+      panel.querySelector(".wc3-year-patches").replaceChildren(...eraPatches.filter((patch) => patchYear(patch) === year).map((patch) =>
+        button(patchName(patch), () => choose(patch, true), { "aria-pressed": String(patch === active), "data-version": patch.version })
+      ));
+      reader(view, active);
+    } else {
+      const page = Math.floor(eraPatches.indexOf(active) / pageSize);
+      const visible = eraPatches.slice(page * pageSize, (page + 1) * pageSize);
+      panel.querySelector(".wc3-newer").disabled = page === 0;
+      panel.querySelector(".wc3-older").disabled = (page + 1) * pageSize >= eraPatches.length;
+      panel.querySelector(".wc3-newer").onclick = () => choose(eraPatches[(page - 1) * pageSize]);
+      panel.querySelector(".wc3-older").onclick = () => choose(eraPatches[(page + 1) * pageSize]);
+      if (mode === "rail") {
+        panel.querySelector(".wc3-rail-list").replaceChildren(...visible.map((patch) => {
+          const control = button(patchName(patch), () => choose(patch, true), { "aria-pressed": String(patch === active), "data-version": patch.version });
+          control.append(element("small", patch.date));
+          return control;
+        }));
+        reader(view, active);
+      } else {
+        for (const control of panel.querySelectorAll(".wc3-era-links button")) {
+          control.setAttribute("aria-pressed", String(control.dataset.edition === state.era));
+        }
+        panel.querySelector(".wc3-feed-list").replaceChildren(...visible.map((patch) => {
+          const release = element("section", "", "wc3-release");
+          const heading = element("h2");
+          const expanded = patch === active && state.expanded;
+          const control = button(patchName(patch), () => {
+            if (expanded) {
+              state.expanded = false;
+              render(view, patch.version);
+              save(view);
+            } else {
+              choose(patch, true);
+            }
+          }, { "aria-expanded": String(expanded), "data-version": patch.version });
+          control.append(element("span", patch.date, "wc3-release-date"));
+          heading.append(control);
+          release.append(heading);
+          if (expanded) {
+            const detail = element("div", "", "wc3-release-detail");
+            detail.append(...entryNodes(patch, "", "h3"), sourceLink(patch));
+            release.append(detail);
+          }
+          return release;
+        }));
+      }
+    }
+    if (focusVersion) panel.querySelector('[data-version="' + focusVersion + '"]')?.focus({ preventScroll: true });
+  }
+
+  function openEdition(view, edition, patch) {
+    view.state.era = edition;
+    view.state.version = (patch || patches.find((entry) => entry.edition.includes(edition))).version;
+    view.state.category = "";
+    view.state.expanded = true;
+    render(view);
+    save(view);
+  }
+
+  function mount(panel, mode) {
+    const view = { panel, mode, name: panel.dataset.variant, pageSize: mode === "feed" ? 4 : 6,
+      state: { era: "Reforged", version: "3.0.0", category: "", expanded: true } };
+    views.set(mode, view);
+    panel.querySelector(".wc3-mast").append(document.getElementById("wc3-site-header").content.cloneNode(true));
+    const select = panel.querySelector(".wc3-era");
+    if (select) {
+      select.append(...editions.map((edition) => element("option", edition)));
+      select.onchange = () => openEdition(view, select.value);
+    } else {
+      panel.querySelector(".wc3-era-links").append(...editions.map((edition) =>
+        button(edition, () => openEdition(view, edition), { "data-edition": edition })
+      ));
+    }
+    const search = panel.querySelector(".wc3-search input");
+    const results = panel.querySelector(".wc3-search-results");
+    const clearSearch = () => {
+      search.value = "";
+      results.hidden = true;
+      results.replaceChildren();
+    };
+    search.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") clearSearch();
+    });
+    search.addEventListener("input", () => {
+      const term = search.value.trim().toLowerCase();
+      results.hidden = !term;
+      const matches = term ? patches.filter((patch) =>
+        [patchName(patch), patch.edition, ...patch.entries.flat()].join(" ").toLowerCase().includes(term)
+      ).slice(0, 5) : [];
+      results.replaceChildren(...(matches.length ? matches.map((patch) => {
+        const control = button(patchName(patch), () => {
+          clearSearch();
+          const edition = patch.edition.includes(view.state.era) ? view.state.era : editions.find((name) => patch.edition.includes(name));
+          openEdition(view, edition, patch);
+          search.focus();
+        });
+        control.append(element("small", patch.date));
+        return control;
+      }) : [element("p", "No results found.")]));
+    });
+    if (globalThis.Tweak) {
+      const options = { compact: false };
+      const tweak = new Tweak({ container: panel, onChange: () => panel.classList.toggle("wc3-compact", options.compact) });
+      tweak.addToggle(options, "compact", { label: "Compact spacing" });
+    }
+  }
+
+  mount(root.querySelector(".wc3-rail"), "rail");
+  mount(root.querySelector(".wc3-feed"), "feed");
+  mount(root.querySelector(".wc3-years"), "years");
+
+  function restore(saved) {
+    for (const [mode, view] of views) {
+      const data = saved?.privateContent?.timelines?.[mode] || saved?.privateContent;
+      if (editions.includes(data?.era) && patches.some((patch) => patch.version === data.version && patch.edition.includes(data.era))) {
+        view.state = { era: data.era, version: data.version, category: typeof data.category === "string" ? data.category : "", expanded: data.expanded !== false };
+      }
+      render(view);
+    }
+  }
+  restore(window.openai?.widgetState);
+  window.addEventListener("openai:set_globals", (event) => {
+    if (event.detail?.globals?.widgetState) restore(event.detail.globals.widgetState);
+  });
+})();
+</script>

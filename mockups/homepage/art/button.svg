@@ -1,0 +1,30 @@
+<svg viewBox="0 0 400 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe8a6"/>
+      <stop offset=".18" stop-color="#d89e4a"/>
+      <stop offset=".5" stop-color="#754329"/>
+      <stop offset=".82" stop-color="#fcc878"/>
+      <stop offset="1" stop-color="#84522b"/>
+    </linearGradient>
+    <linearGradient id="gloss" x2="0" y2="1">
+      <stop stop-color="#afd7ff" stop-opacity=".22"/>
+      <stop offset=".47" stop-color="#9cdef7" stop-opacity=".03"/>
+      <stop offset=".48" stop-color="#01091f" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#03111a" stop-opacity=".5"/>
+    </linearGradient>
+    <g id="edge">
+      <path d="M66 4H23L7 20V52L23 68H66L25 64L12 51V21L25 8Z" fill="url(#gold)" stroke="#4d331e"/>
+      <path d="M58 10L28 12L17 23M58 62L28 60L17 49" stroke="#ebbf76" fill="none"/>
+      <path d="M0 36L9 22L20 36L9 50Z" fill="url(#gold)" stroke="#281e18" stroke-width="1.5"/>
+      <path d="M5 36L9 28L15 36L9 44Z" fill="#573624"/>
+      <path d="M5 36L9 28L15 36H9V44Z" fill="#ffe59e"/>
+      <path d="M26 36L32 32L38 36L32 40Z" fill="#d9b677"/>
+    </g>
+  </defs>
+  <path d="M9 22L27 4H373L391 22V50L373 68H27L9 50Z" fill="url(#gloss)" stroke="#0a1120" stroke-width="7"/>
+  <path d="M9 22L27 4H373L391 22V50L373 68H27L9 50Z" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M47 9H353M47 63H353" stroke="#d7efff" opacity=".23"/>
+  <use href="#edge"/>
+  <use href="#edge" transform="translate(400 0) scale(-1 1)"/>
+</svg>
