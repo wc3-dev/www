@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom game screen</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+main{padding-inline:12px}.room{width:min(1060px,100%)}.tabs{display:flex;gap:4px;justify-content:center;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:1.45fr 1fr;gap:12px}.box{position:relative;border:12px solid transparent;border-image:url("ui/frame-tooltip.png") 16/12px stretch;min-height:390px;background:#0008 content-box}
+.row{display:grid;grid-template-columns:1.5fr 1.2fr 6em;gap:10px;width:100%;min-height:44px;align-items:center;padding:4px 12px;border:0;background:none;text-align:left;color:var(--text);text-shadow:1px 1px 0 #000}
+button.row{cursor:pointer}.row span+span{color:var(--muted);font-size:15px}.row.head{color:var(--gold);min-height:34px;border-bottom:1px solid #ffffff22}.row.head span{color:var(--gold)!important}
+button.row:hover{background:#ffffff14}.row[aria-current]{background:linear-gradient(#5b0b0b,#3a0404)}
+.look{padding:18px;display:flex;flex-direction:column;gap:9px;text-shadow:1px 1px 0 #000}.look img{height:116px;margin:auto;object-fit:contain}.look .muted{text-align:center}.look h2{font-size:25px;color:var(--gold);text-align:center}.look .button{margin-top:auto;align-self:center;zoom:1.2}
+.note{font-size:14px;margin-top:8px;text-align:center}@media(max-width:760px){.cols{grid-template-columns:1fr}.box{min-height:0}.row{grid-template-columns:1.5fr 1.1fr 4.2em;padding-inline:4px;gap:6px;font-size:15px}.row span+span{font-size:14px}}</style>
+</head>
+<body>
+<main><section class="room frame titled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><div class="tabs"></div><div class="cols"><div class="box" id="rows"></div><div class="box look"></div></div><p class="note muted"></p></section></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const tabs = {
+  Tools: [["Name", "What it is", "Good for"],
+    ["Moonwell", "C# framework", "Coding", "Write units, abilities and whole maps in C#. It checks your code, compiles it to Lua and packs the map.", "ui/moonwell.png", "Start", links.start],
+    ["Moonwell Editor", "Visual editor", "Clicking", "Edit Moonwell projects by hand: triggers, tooltips, objects and units.", "ui/editor.svg", "Open", links.editor],
+    ["MirrorImaged", "Test runner", "Testing", "Runs map scripts without the game, for automated tests.", "ui/scroll.svg", "Open", "https://docs.wc3.dev/mirror-imaged/"],
+    ["Documentation", "Guides", "Learning", "Start with your first map, then look up any package, command or error.", "ui/book.svg", "Read", links.docs],
+    ["Asset Archive", "21,089 resources", "Art", "Models, textures and icons, each downloaded on its own from one shared torrent.", "ui/wc3-dev.svg", "Browse", links.archive]],
+  "Open Games": [["Map", "Region", "Players"],
+    ["Legion TD", "Europe", "6 / 8", "Three lobbies are open for this map.", "ui/wc3-dev.svg"],
+    ["Uther Party", "Europe", "5 / 12", "Two lobbies are open for this map.", "ui/wc3-dev.svg"],
+    ["Hero Line Wars", "Americas", "7 / 10", "One lobby is open for this map.", "ui/wc3-dev.svg"],
+    ["Castle Fight", "Asia", "4 / 10", "One lobby is open for this map.", "ui/wc3-dev.svg"]],
+};
+let tab = "Tools";
+let at = 1;
+const draw = () => {
+  $(".tabs").replaceChildren(...Object.keys(tabs).map((name) => {
+    const b = button(name, () => { tab = name; at = 1; draw(); });
+    if (name === tab) b.setAttribute("aria-current", "page");
+    return b;
+  }));
+  $("#rows").replaceChildren(...tabs[tab].map((cells, i) => {
+    const row = i ? el("button", "row", "", { type: "button", onclick: () => { at = i; draw(); } }) : el("div", "row head");
+    row.append(...cells.slice(0, 3).map((text) => el("span", "", text)));
+    if (i === at) row.setAttribute("aria-current", "true");
+    return row;
+  }));
+  const [name, kind, , text, image, action, href] = tabs[tab][at];
+  $(".look").replaceChildren(el("img", "", "", { src: image, alt: "" }), el("h2", "", name), el("p", "muted", kind), el("p", "", text), );
+  if (href) $(".look").append(button(action, href));
+  $(".note").textContent = tab === "Tools" ? "Pick one to see what it does." : "Sample games. The lobbies page would fill this in.";
+};
+draw();
+}
+</script>
+</body>
+</html>

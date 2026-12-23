@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One look for the whole site</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+main{justify-content:flex-start;padding:0 0 28px;align-items:stretch}
+.top{display:flex;align-items:center;gap:14px;min-height:62px;padding:6px max(12px,calc((100% - 1240px)/2));border:6px solid transparent;border-image:url("ui/action-bar.png") 8 fill/6px stretch;box-shadow:0 5px 14px #000a}
+.top img{width:122px}.top nav{display:flex;gap:2px;flex-wrap:wrap}.top .button{min-width:0;height:36px;padding-inline:20px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;width:min(1240px,100% - 24px);margin:42px auto 0;align-items:start}
+.side{text-shadow:1px 1px 0 #000}.side h3{color:var(--gold);margin:14px 0 2px;font-size:17px}.side a{display:block;padding:5px 8px;color:var(--text);text-decoration:none;font-size:15.5px}.side a:hover{color:#fff;background:#ffffff12}.side [aria-current]{background:linear-gradient(90deg,#6b0201,#6b020100);color:#fff}
+.read{padding:52px clamp(28px,6%,72px) 44px}.read::before{background:#151311}.read .body{font:17px/1.65 system-ui,"Segoe UI",sans-serif;max-width:72ch}.read h2{font-size:38px;line-height:1.1;margin-bottom:8px}.read h3{font-size:25px;margin:26px 0 8px;color:var(--gold)}
+.read li{margin:4px 0 4px 20px;list-style:disc}.read pre{margin:12px 0;padding:14px 18px;background:#0a0908;box-shadow:0 0 0 1px #4a443c;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 22px;margin-top:14px;font:15.5px/1.4 system-ui,sans-serif}.grid a{padding:10px 0;border-bottom:1px solid #3d3830;color:#fff;text-decoration:none}.grid small{display:block;color:var(--muted);font-size:14px}
+.field{height:46px;margin-top:8px}[hidden]{display:none!important}@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr);gap:30px}.side{order:2}.top{flex-wrap:wrap;gap:4px 12px}.top .button{padding-inline:14px}}</style>
+</head>
+<body>
+<main><header class="top"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"><nav aria-label="Site"></nav></header>
+<div class="wrap" id="docs"><nav class="side frame titled" aria-label="Moonwell"><h2 class="plate">Moonwell</h2><h3>Guides</h3><a href="#" aria-current="page">Getting Started</a><a href="https://docs.wc3.dev/moonwell/project-and-editor/">Project &amp; World Editor</a><a href="https://docs.wc3.dev/moonwell/objects/">Objects</a><a href="https://docs.wc3.dev/moonwell/components-and-reactions/">Actors &amp; Components</a><a href="https://docs.wc3.dev/moonwell/abilities-buffs-and-timers/">Abilities, Buffs &amp; Timers</a><a href="https://docs.wc3.dev/moonwell/multiplayer/">Multiplayer</a><h3>Core packages</h3><a href="https://docs.wc3.dev/moonwell/damage/">Damage &amp; Healing</a><a href="https://docs.wc3.dev/moonwell/areas/">Areas</a><a href="https://docs.wc3.dev/moonwell/maths/">Maths</a></nav>
+<article class="read frame"><h2>Getting Started</h2><div class="body"><p>Install Moonwell, create a map with the command line, and try the Champion template.</p></div><h3>Prerequisites</h3><div class="body"><ul><li>Windows and the .NET 10 SDK.</li><li>Warcraft III: Reforged on the current 3.0 patch.</li><li>A C# editor and, for editing the terrain or placing objects, World Editor.</li></ul></div><h3>Installation</h3><pre><code>dotnet tool install --global Moonwell.Cli
+moonwell --version</code></pre><h3>Create and run the template</h3><pre><code>moonwell new MyMap
+cd MyMap
+moonwell run</code></pre><div class="body"><p>The first build downloads the Moonwell packages, so it takes longer than later ones.</p></div></article></div>
+<div class="wrap" id="arch" hidden><nav class="side frame titled" aria-label="Archive"><h2 class="plate">Archive</h2><h3>Type</h3><a href="#" data-kind="" aria-current="page">All 21,089</a><a href="#" data-kind="Model">Models 20,401</a><a href="#" data-kind="Texture">Textures 330</a><a href="#" data-kind="Icon">Icons 253</a><a href="#" data-kind="Other">Other 105</a></nav>
+<article class="read frame"><h2>Asset Archive</h2><input class="field" id="q" type="search" aria-label="Search the archive" value="naga" autocomplete="off"><div class="grid"></div></article></div></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+let kind = "";
+const views = { Docs: "docs", Archive: "arch" };
+const nav = $(".top nav");
+const show = (name) => {
+  for (const id of Object.values(views)) $(`#${id}`).hidden = id !== views[name];
+  for (const b of nav.children) b.textContent === name ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+};
+nav.append(...Object.keys(views).map((name) => button(name, () => show(name))), button("GitHub", links.github));
+show("Docs");
+for (const a of document.querySelectorAll('.side a[href="#"]')) a.onclick = (e) => {
+  e.preventDefault();
+  if (a.dataset.kind === undefined) return;
+  kind = a.dataset.kind;
+  for (const b of a.parentElement.querySelectorAll("a")) b === a ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  draw();
+};
+const draw = async () => {
+  const hits = (await findAssets($("#q").value).catch(() => [])).filter((r) => !kind || r.kind === kind);
+  $(".grid").replaceChildren(...hits.slice(0, 24).map((r) => { const a = el("a", "", r.title, { href: r.href }); a.append(el("small", "", `${r.kind}, ${r.size}`), el("small", "", r.author || "Author not recorded")); return a; }));
+};
+$("#q").oninput = draw;
+draw();
+}
+</script>
+</body>
+</html>

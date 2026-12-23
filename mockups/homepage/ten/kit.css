@@ -1,0 +1,542 @@
+/* The site's own look, from src/app.css and src/lib/ui, for plain HTML. */
+@font-face {
+  font-family: "Friz Quadrata";
+  src: url("ui/friz-quadrata.ttf");
+}
+@font-face {
+  font-family: Goodmountain;
+  src: url("ui/Goodmountain-Regular.woff2");
+  ascent-override: 100%;
+  descent-override: 21%;
+  line-gap-override: 0%;
+}
+:root {
+  --gold: #ffd100;
+  --text: #f0e6d2;
+  --muted: #b5a88f;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  background: #0b0a09 url("ui/rock.jpg");
+  color: var(--text);
+  font:
+    16px / 1.4 "Friz Quadrata",
+    Georgia,
+    serif;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 40%, transparent 30%, rgb(0 0 0 / 0.75) 100%);
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 16px 32px;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+}
+ul,
+ol {
+  list-style: none;
+}
+a {
+  color: var(--gold);
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 1px solid #ffd36d;
+  outline-offset: 2px;
+}
+code {
+  font:
+    14px / 1.5 ui-monospace,
+    Consolas,
+    monospace;
+  color: #cfe3b4;
+  overflow-wrap: anywhere;
+}
+.shade {
+  text-shadow: 1px 1px 0 #000;
+}
+.gold {
+  color: var(--gold);
+}
+.muted {
+  color: var(--muted);
+}
+.green {
+  color: #1eff00;
+}
+
+.button {
+  appearance: none;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 160px;
+  height: 30px;
+  padding: 2px 16px 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  text-shadow: 1px 1px 0 #000;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The rim, recess and red face share the same clipped corners. */
+.button::before,
+.button::after,
+.button > span::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+.button::before {
+  --cut: 4.5px;
+  inset: 3px 3px 1px;
+  z-index: -3;
+  background:
+    linear-gradient(90deg, #494547, transparent 6%, transparent 94%, #948e91),
+    linear-gradient(#797779, #535053 26%, #423f41 82%, #39383a);
+}
+
+.button::after {
+  --cut: 3.9px;
+  inset: 4.5px 4.5px 2.5px;
+  z-index: -2;
+  background: #090506;
+}
+
+.button > span::before {
+  --cut: 3.1px;
+  inset: 5.5px 6px 3.5px;
+  z-index: -1;
+  background:
+    var(--shine, none), linear-gradient(90deg, #21000077, transparent 9% 91%, #25000050),
+    repeating-linear-gradient(175deg, #ff917006 0 1px, transparent 2px 6px),
+    repeating-linear-gradient(34deg, #3b000010 0 2px, transparent 4px 11px),
+    linear-gradient(
+      #450100 0,
+      #6b0201 9%,
+      #510000 16%,
+      #640202 35%,
+      #660404 53%,
+      #540000 87%,
+      #310000
+    );
+  box-shadow:
+    inset 1px 0 #450201,
+    inset -1px 0 #9c0a08,
+    inset -3px 0 #80050077,
+    inset 0 -1px #370000;
+}
+
+.button:is(:hover, :focus-visible, [aria-current="page"]) {
+  --shine: radial-gradient(
+    ellipse 66% 64% at 50% 50%,
+    #fc24004d 10%,
+    #eb19003d 50%,
+    transparent 100%
+  );
+}
+
+.button:focus-visible {
+  outline: 1px solid #ffd36d;
+  outline-offset: 1px;
+}
+
+/* A dragged link can retain :active. Only sink the face and label during a normal press. */
+.button:active:not(.dragged) {
+  padding: 4px 15px 0 17px;
+}
+
+.button:active:not(.dragged) > span::before {
+  inset: 8px 6px 2.375px;
+  background:
+    var(--shine, none),
+    linear-gradient(#290000, #520000 10%, #380000 20%, #4b0000 58%, #510000 74%, #260000);
+  box-shadow:
+    inset 2px 0 3px #160000,
+    inset -3px 0 2px #160000,
+    inset 0 1px #330000;
+}
+
+.frame {
+  --edge: 32px;
+  --inset: 11px;
+  --slice: 32;
+  position: relative;
+  isolation: isolate;
+  padding: 28px 32px;
+}
+.frame.titled {
+  padding-top: 52px;
+}
+.frame.subtitled {
+  padding-top: 67px;
+}
+.frame::before,
+.frame::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.frame::before {
+  inset: var(--inset);
+  background: url("ui/frame-background.png");
+}
+.frame::after {
+  inset: 0;
+  border: var(--edge) solid transparent;
+  border-image: var(--img, url("ui/frame-silver.png")) var(--slice) / var(--edge) stretch;
+}
+.frame.golden {
+  --img: url("ui/frame-gold.png");
+}
+.tip {
+  --edge: 16px;
+  --inset: 4px;
+  --slice: 16;
+  --img: url("ui/frame-tooltip.png");
+  padding: 12px 14px;
+  text-shadow: 1px 1px 0 #000;
+}
+.tip::before {
+  background: rgb(23 23 48 / 0.92);
+}
+.plate {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  translate: -50% 0;
+  min-width: 180px;
+  height: 56px;
+  padding: 2px 4px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0 solid transparent;
+  border-width: 0 24px;
+  color: var(--gold);
+  font:
+    1.6rem Goodmountain,
+    "Friz Quadrata",
+    serif;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #000;
+  border-image: url("ui/header-stone.png") 20 46 21 fill / 10px 24px 11px stretch;
+}
+.golden > .plate {
+  border-image: url("ui/header-gold.png") 0 24 fill / 0 24px stretch;
+}
+.plate {
+  z-index: 1;
+}
+.plate:has(img) {
+  width: 206px;
+}
+.plate img {
+  width: 8rem;
+  max-width: none;
+  margin-inline: -0.5rem;
+}
+.sub {
+  position: absolute;
+  z-index: 0;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  min-width: 148px;
+  height: 40px;
+  padding: 18px 16px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  font-size: 0.75rem;
+  font-style: italic;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #000;
+}
+.sub::before {
+  content: "";
+  position: absolute;
+  inset: 3px 1.5px 2px 3px;
+  z-index: -1;
+  background: url("ui/header-stone-fill.png") 0 0 / 100% 100%;
+}
+.sub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 12px solid transparent;
+  border-image: url("ui/frame-tutorial.png") 32 / 12px stretch;
+}
+.divider {
+  height: 16px;
+  border: 0 solid transparent;
+  border-width: 0 12px;
+  border-image: url("ui/divider.png") 0 12 fill / 0 12px stretch;
+}
+.field {
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  background: none;
+  border: 6px solid transparent;
+  border-image: url("ui/input.png") 8 fill / 8px stretch;
+  outline-offset: 0;
+  font-size: 16px;
+}
+.menu {
+  position: relative;
+  width: 288px;
+  zoom: var(--z, 1.35);
+}
+.menu .frame {
+  width: 100%;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.list .gap {
+  height: 12px;
+}
+.figure {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(100% - 5px);
+}
+.figure svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 1px 0 #000);
+}
+.footman {
+  right: calc(50% + 6.375rem);
+  width: 1.18rem;
+}
+.grunt {
+  left: calc(50% + 6.5rem);
+  width: 1.26rem;
+}
+.grunt svg {
+  scale: -1 1;
+}
+.action-bar {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 711px);
+  aspect-ratio: 711 / 76;
+  margin-inline: auto;
+}
+.action-bar::before,
+.action-bar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  width: 18%;
+  aspect-ratio: 128 / 76;
+  background: url("ui/gryphon.png") center / 100% 100%;
+  pointer-events: none;
+}
+.action-bar::before {
+  left: 0;
+}
+.action-bar::after {
+  right: 0;
+  scale: -1 1;
+}
+.action-bar p {
+  position: absolute;
+  inset: auto 14% 0;
+  height: 66%;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 6px solid transparent;
+  border-image: url("ui/action-bar.png") 8 fill / 6px stretch;
+  color: var(--muted);
+  font-size: clamp(0.6rem, 2.2cqw, 0.85rem);
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.peon {
+  --out: 30s;
+  --step: 0.3s;
+  position: absolute;
+  bottom: calc(66% - 0.15cqw);
+  left: 13cqw;
+  width: 2.8cqw;
+  aspect-ratio: 1;
+  animation: patrol calc(var(--out) * 2) linear infinite;
+}
+
+.peon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 1px 0 #000);
+}
+
+.stride {
+  animation: bob calc(var(--step) / 2) ease-in-out infinite alternate;
+}
+
+.leg,
+.arm {
+  transform-box: view-box;
+  transform-origin: 15px 25px;
+  animation: step var(--step) ease-in-out infinite alternate;
+}
+
+.leg path,
+.arm path {
+  fill: none;
+  stroke: #5d7a33;
+  stroke-width: 3.4;
+}
+
+.leg path.foot {
+  stroke: #2e2113;
+  stroke-width: 2.4;
+}
+
+.far {
+  animation-delay: calc(var(--step) * -1);
+}
+
+.far path {
+  filter: brightness(0.75);
+}
+
+.arm {
+  transform-origin: 19px 15px;
+  animation-delay: calc(var(--step) * -1);
+}
+
+.sack {
+  animation: out calc(var(--out) * 2) step-end infinite;
+}
+
+@keyframes patrol {
+  0% {
+    translate: 0;
+    scale: 1 1;
+  }
+  49.9% {
+    translate: calc(74cqw - 100%);
+    scale: 1 1;
+  }
+  50% {
+    translate: calc(74cqw - 100%);
+    scale: -1 1;
+  }
+  99.9% {
+    translate: 0;
+    scale: -1 1;
+  }
+  100% {
+    translate: 0;
+    scale: 1 1;
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-0.8px);
+  }
+}
+
+@keyframes step {
+  from {
+    transform: rotate(-26deg);
+  }
+  to {
+    transform: rotate(26deg);
+  }
+}
+
+@keyframes out {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peon,
+  .stride,
+  .leg,
+  .arm,
+  .sack {
+    animation: none;
+  }
+}
+
+@media (max-width: 430px) {
+  .menu {
+    --z: 1.1;
+  }
+}

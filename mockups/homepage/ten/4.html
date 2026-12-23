@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quest log</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+main{padding-inline:12px}.log{width:min(1040px,100%)}.panes{display:grid;grid-template-columns:300px 1fr;min-height:510px;margin:0 -8px}
+.index{background:url("ui/stone-tile.webp");padding:14px 12px;box-shadow:inset 0 0 30px #000}.index h2{margin:12px 4px 4px;color:var(--gold);font-size:17px}
+.index button{display:flex;justify-content:space-between;gap:8px;width:100%;min-height:40px;align-items:center;padding:4px 10px;border:0;background:none;text-align:left;cursor:pointer;color:#e6dcc6;text-shadow:1px 1px 0 #000}
+.index button:hover{color:#fff}.index [aria-current]{background:linear-gradient(90deg,transparent,#c9942c88,transparent);color:#fff}.index i{color:#8fce5a;font-style:normal;font-size:14px}
+.paper{background:url("ui/paper-tile.webp");box-shadow:inset 0 0 60px #7a4d1c;color:#2b1a0b;padding:30px 38px;display:flex;flex-direction:column;gap:12px}
+.paper h2{font-size:32px;line-height:1.1}.paper h3{font-size:21px;margin-top:6px}.paper p{max-width:58ch;font-size:17px}
+.paper label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}.paper input{width:20px;height:20px;accent-color:#7a1410}
+.paper pre{margin:0;padding:10px 14px;background:#2b1a0b;border-radius:3px;white-space:pre-wrap}.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px}
+@media(max-width:760px){.panes{grid-template-columns:1fr}.paper{padding:24px 20px}}</style>
+</head>
+<body>
+<main><section class="log frame titled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><div class="panes"><nav class="index" aria-label="Quests"></nav><article class="paper"></article></div></section></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const quests = [
+  ["Your first map", "Install Moonwell", "Every map starts with the right tools. Moonwell turns C# into a map that Warcraft III can run, and it needs only a few things on your machine.", ["Install the .NET 10 SDK", "Have Warcraft III: Reforged on patch 3.0", "Install the moonwell command"], "dotnet tool install --global Moonwell.Cli", links.start],
+  ["Your first map", "Raise a Champion", "The starter map holds a Champion with a Smite ability, a kill counter, and three footmen who mean him harm.", ["Create the project", "Build it and start the game", "Defeat the three footmen"], "moonwell new MyMap\ncd MyMap\nmoonwell run", `${links.start}#create-and-run-the-template`],
+  ["Your first map", "Make him your own", "A hero is a class. Change what he starts with, then run the map again to meet the new one.", ["Open Heroes/Champion.cs", "Change his name and his life", "Run the map again"], "Default.MaxLife += 200;", "https://docs.wc3.dev/moonwell/objects/"],
+  ["Going further", "Shape the land", "Terrain and placed units stay in World Editor. Open the project's map folder there and build a place worth fighting over.", ["Open map.w3x in World Editor", "Paint and raise the terrain", "Save, then run the map"], "moonwell run", "https://docs.wc3.dev/moonwell/project-and-editor/"],
+  ["Going further", "Raid the archive", "21,089 models, textures and icons wait in the Asset Archive. Take what your map needs.", ["Search for a model", "Download it with qBittorrent"], "", links.archive],
+];
+const done = quests.map((q) => q[3].map(() => false));
+done[0].fill(true);
+let at = 1;
+const draw = () => {
+  const index = $(".index");
+  index.replaceChildren();
+  quests.forEach(([group, title], i) => {
+    if (group !== quests[i - 1]?.[0]) index.append(el("h2", "", group));
+    const b = el("button", "", title, { type: "button", onclick: () => { at = i; draw(); } });
+    if (i === at) b.setAttribute("aria-current", "true");
+    if (done[i].every(Boolean)) b.append(el("i", "", "Complete"));
+    index.append(b);
+  });
+  const [, title, text, goals, command, href] = quests[at];
+  const act = el("div", "act");
+  act.append(button("Read the guide", href));
+  if (command) { const b = button("Copy", () => copy(b, command)); act.append(b); }
+  $(".paper").replaceChildren(el("h2", "", title), el("p", "", text), el("h3", "", "Objectives"), ...goals.map((goal, i) => {
+    const label = el("label");
+    label.append(el("input", "", "", { type: "checkbox", checked: done[at][i], id: `goal${i}`, onchange: (e) => { done[at][i] = e.target.checked; draw(); } }), goal);
+    return label;
+  }));
+  if (command) { const pre = el("pre"); pre.append(el("code", "", command)); $(".paper").append(pre); }
+  $(".paper").append(act);
+};
+draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1536 1536" role="img">
+  <title>WC3.DEV</title>
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff36b"/>
+      <stop offset=".55" stop-color="#f5b800"/>
+      <stop offset="1" stop-color="#c76d00"/>
+    </linearGradient>
+    <linearGradient id="stone" x2="1" y2=".35">
+      <stop stop-color="#aaa79f"/>
+      <stop offset=".55" stop-color="#807d77"/>
+      <stop offset="1" stop-color="#56534e"/>
+    </linearGradient>
+    <linearGradient id="red" x2="1" y2=".35">
+      <stop stop-color="#c93234"/>
+      <stop offset=".55" stop-color="#a5161a"/>
+      <stop offset="1" stop-color="#80090c"/>
+    </linearGradient>
+    <path id="tile" d="M4 0L64 -30 124 0V12L64 42 4 12Z"
+      fill="#0b0807" stroke="#0b0807" stroke-width="4" stroke-linejoin="round"/>
+  </defs>
+  <g transform="translate(64 1002) scale(11)">
+    <use href="#tile"/>
+    <path fill="#71080b" d="M4 0H124V12L64 42 4 12Z"/>
+    <path fill="#510406" d="M64 0H124V12L64 42Z"/>
+    <path fill="#941114" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+    <path fill="#73070b" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+    <path fill="url(#red)" d="M64 -30L124 0L64 30L4 0Z"/>
+    <path fill="#e35752" d="M122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+  </g>
+  <g transform="translate(64 702) scale(11)">
+    <use href="#tile"/>
+    <path fill="#4a4641" d="M4 0H124V12L64 42 4 12Z"/>
+    <path fill="#312e2b" d="M64 0H124V12L64 42Z"/>
+    <path fill="#65615b" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+    <path fill="#49453f" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+    <path fill="url(#stone)" d="M64 -30L124 0L64 30L4 0Z"/>
+    <path fill="#c7c3b9" d="M82 -21L84 -20L24 10L22 9ZM46 -21L106 9L104 10L44 -20ZM102 -11L104 -10L44 20L42 19ZM26 -11L86 19L84 20L24 -10ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+  </g>
+  <g transform="translate(64 402) scale(11)">
+    <use href="#tile"/>
+    <path fill="#96520c" d="M4 0H124V12L64 42 4 12Z"/>
+    <path fill="#653109" d="M64 0H124V12L64 42Z"/>
+    <path fill="#c76d00" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+    <path fill="#954a0a" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+    <path fill="url(#gold)" d="M64 -30L124 0L64 30L4 0Z"/>
+    <path fill="#fff397" d="M77 -23.5L79 -22.5L19 7.5L17 6.5ZM51 -23.5L111 6.5L109 7.5L49 -22.5ZM92 -16L94 -15L34 15L32 14ZM36 -16L96 14L94 15L34 -15ZM107 -8.5L109 -7.5L49 22.5L47 21.5ZM21 -8.5L81 21.5L79 22.5L19 -7.5ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+  </g>
+</svg>

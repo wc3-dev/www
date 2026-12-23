@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archive at the front door</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+main{padding-inline:12px}.hall{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;width:min(1080px,100%);align-items:start}.hall .menu{width:auto;zoom:1}.hall .button{width:100%;height:36px}
+.find{display:flex;flex-direction:column;gap:10px;text-shadow:1px 1px 0 #000}.find h2{font-size:25px}.field{height:46px;font-size:19px}
+.loot{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}.loot a{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:5px;text-decoration:none;color:#fff}.loot a:hover{background:#ffffff12}
+.loot i{display:grid;place-items:center;width:44px;height:44px;border-radius:4px;background:#14110e;box-shadow:inset 0 0 0 1px var(--c),inset 0 0 10px #000;color:var(--c);font:21px Goodmountain,serif}
+.loot b{display:block;font-weight:400;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.loot small{display:block;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.hall{grid-template-columns:1fr;gap:44px}}@media(max-width:500px){.loot{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<main><div class="hall"><div class="menu"><div class="figure footman" data-figure="footman" aria-hidden="true"></div><div class="figure grunt" data-figure="grunt" aria-hidden="true"></div><section class="frame titled subtitled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><p class="sub">modding tools</p><nav class="list">
+<a class="button" data-to="moonwell"><span>Moonwell</span></a><a class="button" data-to="editor"><span>Moonwell Editor</span></a><div class="gap"></div><a class="button" data-to="docs"><span>Documentation</span></a><a class="button" data-to="archive"><span>Asset Archive</span></a><div class="gap"></div><a class="button" data-to="github"><span>GitHub</span></a></nav></section></div>
+<section class="frame find"><h2 class="gold">What does your map need?</h2><input class="field" id="q" type="search" aria-label="Search the Asset Archive" value="knight" autocomplete="off"><p id="n" class="muted" role="status">Opening the archive…</p><div class="loot"></div></section></div></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const colors = { Model: "#4aa3ff", Texture: "#c67bff", Icon: "#ffb13d", Map: "#1eff00", Other: "#d8d2c4" };
+const draw = async () => {
+  const text = $("#q").value;
+  const hits = await findAssets(text).catch(() => null);
+  if (text !== $("#q").value) return;
+  $("#n").textContent = !hits ? "The archive did not load." : hits.length ? `${hits.length.toLocaleString("en")} found` : "Nothing found. Try a shorter word.";
+  $(".loot").replaceChildren(...(hits ?? []).slice(0, 12).map((r) => {
+    const a = el("a", "", "", { href: r.href });
+    a.style.setProperty("--c", colors[r.kind]);
+    const words = el("span");
+    words.append(el("b", "", r.title), el("small", "", `${r.kind}, ${r.size}${r.author ? `, by ${r.author}` : ""}`));
+    a.append(el("i", "", r.kind[0]), words);
+    return a;
+  }));
+};
+$("#q").oninput = draw;
+draw();
+}
+</script>
+</body>
+</html>

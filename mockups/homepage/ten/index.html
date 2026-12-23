@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV ten directions</title>
+<meta name="claude:search" content="Ten working homepage mockups for WC3.DEV, a Warcraft III modding tools site, shown side by side and openable full size. All build on its current game menu: stone and silver frames, red buttons, a footman, a grunt and a gryphon bar. Versions include tooltips, submenus, an action bar, a quest log and chat commands.">
+<link rel="icon" href="ui/wc3-dev.svg">
+<link rel="stylesheet" href="kit.css">
+<style>
+body{background:#0009}main{display:block;width:min(1360px,100%);margin:auto;padding:30px 20px 50px;text-shadow:1px 1px 0 #000}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.1}.intro{max-width:66ch;margin:10px 0 30px;font-size:18px}
+#all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 28px}#all h2{font-size:25px;margin:12px 0 4px}#all p{max-width:62ch;color:#d5c9b3}#all button{all:unset;display:block;width:100%;cursor:pointer}
+.shot{position:relative;overflow:hidden;aspect-ratio:8/5;box-shadow:0 0 0 1px #6b645a,0 6px 20px #000}#all button:is(:hover,:focus-visible) .shot{box-shadow:0 0 0 2px var(--gold),0 6px 20px #000}
+.shot iframe{position:absolute;top:0;left:0;width:1280px;height:800px;border:0;transform-origin:0 0;pointer-events:none}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1a1714}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#one a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:760px){#all{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main><h1>Ten directions for wc3.dev</h1><p class="intro">Each one starts from the site’s own menu and uses its frames, buttons, textures and figures. Open any of them to try it.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-ten">All ten</a><h2></h2><a id="prev">Previous</a><a id="next">Next</a></header></div>
+<script>
+{
+  const list = [
+    ["Menu with tooltips", "Today’s menu, larger. Pointing at a button opens a game tooltip that says what the thing is, so newcomers no longer have to guess."],
+    ["Menus inside the menu", "Buttons open the next menu in the same frame, with Back and Escape, like the game. You reach the exact guide without leaving the page."],
+    ["The action bar is the way around", "The gryphon bar stops being a footer and becomes the navigation, with icons and number keys. It could sit on every page of the site."],
+    ["Quest log", "Brings back your quest log artwork as a path for beginners: each step to a first map is a quest with objectives to tick off."],
+    ["Custom game screen", "The site as the game’s map list. Pick a tool on the left, see it on the right, press Start. A second tab shows open games, from the lobbies page."],
+    ["The figures come alive", "The menu stays as it is and the footman, grunt and peon grow into characters. They comment on each button and lose patience when poked."],
+    ["Three dialogs", "Learn, Build and Gather side by side, each in its own frame. The most is visible at first glance, with the install command up front."],
+    ["Archive at the front door", "The menu shares the page with a live search of all 21,089 resources, listed like loot. The reason to come back every week."],
+    ["Chat commands", "A chat box under the menu that answers commands. Try /archive dragon or /docs abilities."],
+    ["One look for the whole site", "Carries the frames and red buttons into the docs and the archive, which look like a different site today. Long text keeps a plain, readable font."],
+  ];
+  const all = document.getElementById("all");
+  const fit = new ResizeObserver((entries) => {
+    for (const { target } of entries) target.firstChild.style.transform = `scale(${target.clientWidth / 1280})`;
+  });
+  list.forEach(([name, text], i) => {
+    const item = document.createElement("section");
+    item.innerHTML = `<button type="button" aria-label="Open ${i + 1}, ${name}"><div class="shot"><iframe src="${i + 1}.html" title="${name}" tabindex="-1" inert scrolling="no"></iframe></div></button><h2>${i + 1}. ${name}</h2><p>${text}</p>`;
+    item.firstChild.onclick = () => (location.hash = `concept-${i + 1}`);
+    all.append(item);
+    fit.observe(item.querySelector(".shot"));
+  });
+  const one = document.getElementById("one");
+  const route = () => {
+    const n = Number(location.hash.match(/^#concept-(\d+)$/)?.[1]);
+    one.querySelector("iframe")?.remove();
+    one.hidden = !list[n - 1];
+    document.body.style.overflow = one.hidden ? "" : "hidden";
+    if (one.hidden) return;
+    one.querySelector("h2").textContent = `${n}. ${list[n - 1][0]}`;
+    document.getElementById("prev").href = `#concept-${((n + 8) % 10) + 1}`;
+    document.getElementById("next").href = `#concept-${(n % 10) + 1}`;
+    const frame = document.createElement("iframe");
+    frame.src = `${n}.html`;
+    frame.title = list[n - 1][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>

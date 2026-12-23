@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three dialogs</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+#logo{width:min(330px,70vw);margin-bottom:6px}.lead{margin-bottom:58px;font-size:19px;text-align:center}
+.three{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:22px;width:min(1120px,100%);align-items:center}
+.three .frame{display:flex;flex-direction:column;gap:12px;min-height:350px;text-shadow:1px 1px 0 #000}.three .golden{min-height:410px}.three .list{margin-top:auto}.three .button{width:100%;height:36px}
+.big{font:46px/1 Goodmountain,serif;color:var(--gold)}code{display:block;padding:10px;background:#000;box-shadow:0 0 0 1px #4d4840}
+@media(max-width:860px){.three{grid-template-columns:minmax(0,400px);justify-content:center;gap:44px}.three .frame{min-height:0}.golden{order:-1}}</style>
+</head>
+<body>
+<main><h1><img id="logo" src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><p class="lead shade">Everything you need to make a Warcraft III map</p><div class="three">
+<section class="frame titled"><h2 class="plate">Learn</h2><p>Guides from your first map to multiplayer, and a reference for every package and error.</p><nav class="list"><a class="button" href="https://docs.wc3.dev/moonwell/objects/"><span>Objects</span></a><a class="button" href="https://docs.wc3.dev/moonwell/abilities-buffs-and-timers/"><span>Abilities &amp; Buffs</span></a><a class="button" href="https://docs.wc3.dev/moonwell/multiplayer/"><span>Multiplayer</span></a><a class="button" data-to="docs"><span>All Documentation</span></a></nav></section>
+<section class="frame titled golden"><h2 class="plate">Build</h2><img src="ui/moonwell.png" width="112" height="112" alt="" style="margin:-4px auto -8px"><p>Moonwell turns C# into a finished map: units, abilities and game rules, checked before the game starts.</p><code>dotnet tool install --global Moonwell.Cli<br>moonwell new MyMap</code><nav class="list"><a class="button" data-to="start"><span>Make Your First Map</span></a><a class="button" data-to="editor"><span>Moonwell Editor</span></a></nav></section>
+<section class="frame titled"><h2 class="plate">Gather</h2><p class="big">21,089</p><p>models, textures and icons from the community, kept alive by the people who share them.</p><p class="muted">20,401 models<br>330 textures<br>253 icons</p><nav class="list"><a class="button" data-to="archive"><span>Asset Archive</span></a></nav></section>
+</div></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+</script>
+</body>
+</html>

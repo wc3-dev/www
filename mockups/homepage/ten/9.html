@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat commands</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+main{padding-top:64px;padding-bottom:20px;gap:30px}.menu{--z:1.15}.chat{width:min(680px,100%);display:flex;flex-direction:column;gap:8px}
+#log{height:215px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;text-shadow:1px 1px 0 #000}#log p:first-child{margin-top:auto}#log .you{color:#fff}#log .sys{color:#ffff66}#log .no{color:#ff7a6b}
+.quick{display:flex;flex-wrap:wrap;gap:6px}.quick button{min-height:34px;padding:0 10px;border:0;border-radius:3px;background:#ffffff14;cursor:pointer}.quick button:hover{background:#ffffff28}</style>
+</head>
+<body>
+<main><div class="menu"><div class="figure footman" data-figure="footman" aria-hidden="true"></div><div class="figure grunt" data-figure="grunt" aria-hidden="true"></div><section class="frame titled subtitled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><p class="sub">modding tools</p><nav class="list">
+<a class="button" data-to="moonwell"><span>Moonwell</span></a><a class="button" data-to="editor"><span>Moonwell Editor</span></a><div class="gap"></div><a class="button" data-to="docs"><span>Documentation</span></a><a class="button" data-to="archive"><span>Asset Archive</span></a></nav></section></div>
+<section class="chat frame tip" aria-label="Chat"><div id="log" role="log"></div><form><input class="field" id="say" aria-label="Type a command" placeholder="Type a command, such as /archive dragon" autocomplete="off"></form><div class="quick"></div></section></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const log = (kind, text, href) => {
+  const p = el("p", kind);
+  p.append(href ? el("a", "", text, { href }) : text);
+  $("#log").append(p);
+  $("#log").scrollTop = 1e6;
+};
+const commands = {
+  "/help": () => log("sys", `Commands: ${Object.keys(commands).join("  ")}`),
+  "/new": () => { log("sys", "Run these three to get a playable map:"); for (const c of ["dotnet tool install --global Moonwell.Cli", "moonwell new MyMap", "cd MyMap; moonwell run"]) log("green", c); },
+  "/docs": (text) => {
+    const pages = { objects: "objects", units: "objects", abilities: "abilities-buffs-and-timers", buffs: "abilities-buffs-and-timers", timers: "abilities-buffs-and-timers", multiplayer: "multiplayer", damage: "damage", areas: "areas", maths: "maths", errors: "reference/diagnostics" };
+    const page = pages[text.toLowerCase()];
+    if (page) log("sys", `Read about ${text.toLowerCase()}`, `${links.moonwell}${page}/`);
+    else { log("sys", "Open the documentation", links.docs); log("muted", `Or ask for a topic: ${Object.keys(pages).join(", ")}`); }
+  },
+  "/archive": async (text) => {
+    if (!text) return log("sys", "Browse all 21,089 resources", links.archive);
+    const hits = await findAssets(text).catch(() => []);
+    log("sys", hits.length ? `${hits.length.toLocaleString("en")} resources match "${text}":` : `Nothing in the archive matches "${text}".`);
+    for (const r of hits.slice(0, 4)) log("", `${r.title}${r.author ? ` by ${r.author}` : ""} (${r.size})`, r.href);
+  },
+  "/github": () => log("sys", "github.com/wc3-dev", links.github),
+};
+const run = async (text) => {
+  log("you", `[You]: ${text}`);
+  const [name, ...rest] = text.trim().split(/\s+/);
+  const act = Object.hasOwn(commands, name.toLowerCase()) && commands[name.toLowerCase()];
+  if (act) await act(rest.join(" "));
+  else log("no", "No such command. Type /help to see them all.");
+};
+$("form").onsubmit = (e) => { e.preventDefault(); const text = $("#say").value.trim(); $("#say").value = ""; if (text) run(text); };
+for (const c of ["/new", "/docs abilities", "/archive dragon", "/help"]) $(".quick").append(el("button", "", c, { type: "button", onclick: () => run(c) }));
+log("sys", "Welcome to wc3.dev. Press Enter to chat, or use the menu.");
+addEventListener("keydown", (e) => e.key === "Enter" && e.target === document.body && $("#say").focus());
+run("/archive dragon");
+}
+</script>
+</body>
+</html>

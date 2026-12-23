@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The figures come alive</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+.menu{--z:1.35;margin-top:70px}.figure{width:54px;border:0;padding:0;background:none;cursor:pointer;bottom:calc(100% - 7px)}
+.footman{right:calc(50% + 97px)}.grunt{left:calc(50% + 97px);width:58px}
+.figure.hop{animation:hop .35s}@keyframes hop{40%{transform:translateY(-9px) rotate(-3deg)}}
+.figure.off{translate:var(--away) 0;opacity:0}.figure{transition:translate 1.1s ease-in,opacity .3s .8s}
+.menu .say{width:170px}.say{position:absolute;z-index:3;bottom:calc(100% + 72px);font-size:14px;line-height:1.3;opacity:0;transition:opacity .2s;pointer-events:none}.say.on{opacity:1}
+#fsay{right:calc(50% + 6px)}#gsay{left:calc(50% + 6px)}.peon{pointer-events:auto;cursor:pointer;width:5cqw;border:0;padding:0;background:none}
+#psay{position:fixed;bottom:84px;left:50%;translate:-50%;width:auto;white-space:nowrap}
+@media(max-width:430px){.menu{--z:1.1}.menu .say{width:150px}}@media(prefers-reduced-motion:reduce){.figure,.figure.hop{animation:none;transition:none}}</style>
+</head>
+<body>
+<main><div class="menu"><p id="fsay" class="say frame tip"></p><p id="gsay" class="say frame tip"></p>
+<button type="button" class="figure footman" data-figure="footman" aria-label="Talk to the footman"></button><button type="button" class="figure grunt" data-figure="grunt" aria-label="Talk to the grunt"></button>
+<section class="frame titled subtitled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><p class="sub">modding tools</p><nav class="list">
+<a class="button" data-to="moonwell"><span>Moonwell</span></a><a class="button" data-to="editor"><span>Moonwell Editor</span></a><div class="gap"></div>
+<a class="button" data-to="docs"><span>Documentation</span></a><a class="button" data-to="archive"><span>Asset Archive</span></a><div class="gap"></div><a class="button" data-to="github"><span>GitHub</span></a></nav></section></div></main>
+<p id="psay" class="say frame tip"></p><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const lines = {
+  footman: ["I hold up the left side.", "Still compiling?", "My pathing is fine. The door is wrong.", "Poke me again and I file an issue."],
+  grunt: ["Grunt hold up right side.", "Grunt read docs. Grunt cry.", "Is not bug. Is undocumented.", "Next poke, grunt go home."],
+};
+const talk = {
+  Moonwell: ["C#? In my barracks?", "Grunt like semicolon."],
+  "Moonwell Editor": ["Finally, buttons.", "Grunt drag. Grunt drop."],
+  Documentation: ["Read it. All of it.", "Has pictures?"],
+  "Asset Archive": ["21,089 things. I counted.", "Grunt carry most."],
+  GitHub: ["Mind the open issues.", "Grunt push to main."],
+};
+const timers = {};
+const say = (id, text) => {
+  $(id).textContent = text;
+  $(id).classList.add("on");
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(() => $(id).classList.remove("on"), 3200);
+};
+for (const [who, id, away] of [["footman", "#fsay", "-160px"], ["grunt", "#gsay", "160px"]]) {
+  const b = $(`.${who}`);
+  let pokes = 0;
+  b.style.setProperty("--away", away);
+  b.onclick = () => {
+    b.classList.remove("hop");
+    void b.offsetWidth;
+    if (pokes === 4) {
+      b.classList.add("off");
+      say(id, who === "grunt" ? "Grunt go home." : "I am taking my break.");
+      setTimeout(() => { b.classList.remove("off"); say(id, who === "grunt" ? "Home was closed." : "Break is over. Behave."); }, 5000);
+      pokes = 0;
+      return;
+    }
+    b.classList.add("hop");
+    say(id, lines[who][pokes++]);
+  };
+}
+for (const a of document.querySelectorAll(".list .button")) a.onpointerenter = a.onfocus = () => {
+  const [f, g] = talk[a.textContent];
+  say("#fsay", f);
+  say("#gsay", g);
+};
+let carried = 0;
+$(".peon").onclick = () => say("#psay", `Trip ${++carried}. Only ${(21089 - carried).toLocaleString("en")} resources to go.`);
+say("#fsay", talk.Moonwell[0]);
+say("#gsay", talk.Moonwell[1]);
+for (const t of ["#fsay", "#gsay"]) clearTimeout(timers[t]);
+}
+</script>
+</body>
+</html>

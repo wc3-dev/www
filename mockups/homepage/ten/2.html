@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menus inside the menu</title>
+<link rel="stylesheet" href="kit.css">
+<style>.list{min-height:194px}.menu .frame{transition:none}.back{margin-top:auto}</style>
+</head>
+<body>
+<main><div class="menu"><div class="figure footman" data-figure="footman" aria-hidden="true"></div><div class="figure grunt" data-figure="grunt" aria-hidden="true"></div><section class="frame titled subtitled"><h1 class="plate"><img src="ui/wc3-dev-text.svg" alt="WC3.DEV"></h1><p class="sub"></p><nav class="list"></nav></section></div></main><footer class="action-bar"></footer>
+<script src="figures.js"></script>
+<script src="kit.js"></script>
+<script>
+{
+const doc = (path) => `https://docs.wc3.dev/${path}/`;
+const menus = {
+  "modding tools": [["Moonwell", "moonwell"], ["Moonwell Editor", "moonwell editor"], 0, ["Documentation", "documentation"], ["Asset Archive", "asset archive"], 0, ["GitHub", links.github]],
+  moonwell: [["Make Your First Map", links.start], ["Install", "install"], 0, ["Guides", "guides"], ["Source Code", "https://github.com/wc3-dev/moonwell"]],
+  install: [["Copy Install Command", "copy"], ["Requirements", `${links.start}#prerequisites`]],
+  guides: [["Objects", doc("moonwell/objects")], ["Components", doc("moonwell/components-and-reactions")], ["Abilities & Buffs", doc("moonwell/abilities-buffs-and-timers")], ["Multiplayer", doc("moonwell/multiplayer")]],
+  "moonwell editor": [["Source Code", links.editor], ["Documentation", doc("moonwell-editor")]],
+  documentation: [["Moonwell", doc("moonwell")], ["Moonwell Editor", doc("moonwell-editor")], ["MirrorImaged", doc("mirror-imaged")]],
+  "asset archive": [["Browse Everything", links.archive], ["Who Is Sharing", `${links.archive}/network`]],
+};
+const trail = ["modding tools"];
+const back = () => { if (trail.length > 1) { trail.pop(); draw(); } };
+const draw = (focus = true) => {
+  const name = trail.at(-1);
+  $(".sub").textContent = name;
+  $(".list").replaceChildren(...menus[name].map((item) => {
+    if (!item) return el("div", "gap");
+    const [text, to] = item;
+    if (to === "copy") { const b = button(text, () => copy(b, "dotnet tool install --global Moonwell.Cli")); return b; }
+    return button(text, menus[to] ? () => { trail.push(to); draw(); } : to);
+  }));
+  if (trail.length > 1) { const b = button("Back", back); b.classList.add("back"); $(".list").append(b); }
+  if (focus) $(".list .button").focus({ focusVisible: false });
+};
+addEventListener("keydown", (e) => e.key === "Escape" && back());
+trail.push("moonwell");
+draw(false);
+}
+</script>
+</body>
+</html>
