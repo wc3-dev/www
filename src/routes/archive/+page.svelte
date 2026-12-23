@@ -1,7 +1,7 @@
 <!--
   The asset archive: every resource of every collection, each downloaded from the one torrent by a magnet link that
-  selects only its files. The lists and the torrent are written by scripts/archive.mjs. Each choice shows how many resources it
-  would leave, given the search and the other choices.
+  selects only its files. The lists and the torrent are written by scripts/archive.mjs. Everything a resource is
+  labelled with is a tag to pick: its category, the work it is from, its style, its setting and more.
 -->
 <script lang="ts">
 import { onMount, tick } from "svelte";
@@ -9,26 +9,18 @@ import { SvelteSet } from "svelte/reactivity";
 import {
   archive,
   byNewest,
-  collections,
   type Details,
   formatSize,
   loadDetails,
   loadIndex,
   magnet,
   type Resource,
+  short,
   thumbs,
 } from "#lib/archive/catalog.ts";
 import { previews } from "#lib/archive/previews.ts";
 import Shell from "#lib/archive/Shell.svelte";
-import {
-  countSeeds,
-  type Health,
-  health,
-  healthNames,
-  healths,
-  loadSwarm,
-  type Swarm,
-} from "#lib/archive/swarm.ts";
+import { countSeeds, health, healthNames, loadSwarm, type Swarm } from "#lib/archive/swarm.ts";
 import Drawer from "#lib/finder/Drawer.svelte";
 import Filters from "#lib/finder/Filters.svelte";
 import Button from "#lib/ui/Button.svelte";
@@ -49,33 +41,6 @@ function typesOf({ holds }: Resource): string[] {
   return held.length ? held : ["Other"];
 }
 
-// What the resources can be narrowed by. Each gives the values that a resource has.
-const facets = {
-  type: typesOf,
-  category: (r: Resource) => [r.category],
-  // A work, or every work of its kind.
-  origin: (r: Resource) => (r.origin ? [r.origin.name, kind(r.origin.medium)] : []),
-  style: (r: Resource) => (r.style ? [r.style] : []),
-  setting: (r: Resource) => r.setting,
-  collection: (r: Resource) => [r.collection],
-  seeding: (r: Resource) => (seeds ? [health(seeds[r.position])] : []),
-  tag: (r: Resource) => r.tags,
-};
-type Facet = keyof typeof facets;
-const facetNames = Object.keys(facets) as Facet[];
-/** Nothing chosen: of each facet, any value will do. */
-const anything = Object.fromEntries(facetNames.map((name) => [name, ""])) as Record<Facet, string>;
-const kind = (medium: string) => `kind:${medium}`;
-
-// The menus after that of the works.
-const facetMenus: [facet: Facet, name: string][] = [
-  ["style", "Style"],
-  ["setting", "Setting"],
-  ["collection", "Collection"],
-  ["seeding", "Seeding"],
-];
-
-const tagsShown = 24;
 // The most used tags that say little of what a resource shows. They can still be searched for.
 const dull = new Set(
   "fully animated,not animated,pack,unit,hero,creep,wc3c,a.r.,eow,grendel".split(","),
@@ -90,8 +55,10 @@ let failed = $state(false);
 let swarm = $state.raw<Swarm>();
 
 let query = $state("");
-let chosen = $state({ ...anything });
-let sort = $state<keyof typeof sorts>("added");
+let type = $state("");
+/** The tags picked. A resource has all of them. */
+let picked = $state<string[]>([]);
+let sort = $state("added");
 let shown = $state(pageSize);
 
 let open = $state.raw<Resource>();
@@ -103,31 +70,20 @@ const preview = previews(broken);
 
 let seeds = $derived(resources && swarm && countSeeds(resources, swarm));
 
-// The resources that match, and how many there would be with each other choice of one facet.
-let results = $derived.by(() => {
+// Everything but the type, so that each type can say how many resources it would leave.
+let matching = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const active = facetNames.filter((name) => chosen[name]);
-  const counts = Object.fromEntries(
-    facetNames.map((name) => [name, new Map<string, number>()]),
-  ) as Record<Facet, Map<string, number>>;
-  const add = (name: Facet, resource: Resource) => {
-    for (const value of ["", ...facets[name](resource)])
-      counts[name].set(value, (counts[name].get(value) ?? 0) + 1);
-  };
-  const found: Resource[] = [];
-  for (const resource of resources ?? []) {
-    if (!words.every((word) => resource.key.includes(word))) continue;
-    const missed = active.filter((name) => !facets[name](resource).includes(chosen[name]));
-    if (!missed.length) {
-      found.push(resource);
-      for (const name of facetNames) add(name, resource);
-    } else if (missed.length === 1) add(missed[0], resource);
-  }
-  return { found, counts };
+  return (resources ?? []).filter(
+    ({ key, labels }) =>
+      picked.every((tag) => labels.includes(tag)) && words.every((word) => key.includes(word)),
+  );
 });
+let ofType = $derived(
+  type ? matching.filter((resource) => typesOf(resource).includes(type)) : matching,
+);
 
 let found = $derived.by(() => {
-  const matches = [...results.found];
+  const matches = [...ofType];
   if (sort === "added") matches.sort(byNewest);
   if (sort === "size") matches.sort((a, b) => b.size - a.size);
   if (sort === "seeds" && seeds) {
@@ -137,49 +93,62 @@ let found = $derived.by(() => {
   return matches;
 });
 
-const count = (facet: Facet, value: string) => results.counts[facet].get(value) ?? 0;
+let typeChoices = $derived.by(() => {
+  const counts = new Map<string, number>();
+  for (const resource of matching)
+    for (const name of typesOf(resource)) counts.set(name, (counts.get(name) ?? 0) + 1);
+  const all = { value: "", text: "All", n: resources ? matching.length : archive.resources };
+  const names = [...types.map(([, name]) => name), "Other"];
+  return [
+    all,
+    ...names.map((name) => ({
+      value: name,
+      text: name,
+      n: resources && (counts.get(name) ?? 0),
+    })),
+  ];
+});
 
-// A facet's values, those of the most resources first. The chosen one stays when nothing has it any more.
-function values(facet: Facet): string[] {
-  const all = new Set([...results.counts[facet].keys(), chosen[facet]].filter(Boolean));
-  if (facet === "seeding") return healths.filter((name) => all.has(name));
-  return [...all].sort((a, b) => count(facet, b) - count(facet, a) || (a < b ? -1 : 1));
-}
-
-function named(facet: Facet, value: string): string {
-  if (facet === "collection") return value[0].toUpperCase() + value.slice(1);
-  if (facet === "seeding") return healthNames[value as Health].join(", ");
-  return value;
-}
-
-let typeChoices = $derived(
-  ["", ...types.map(([, type]) => type), "Other"].map((value) => ({
+let sortChoices = $derived(
+  Object.entries(sorts).map(([value, text]) => ({
     value,
-    text: value || "All",
-    n: resources ? count("type", value) : value ? undefined : archive.resources,
+    text,
+    disabled: value === "seeds" && !seeds,
   })),
 );
 
-// The works by their kind, each kind's by name.
-let works = $derived.by(() => {
-  const kinds = new Map<string, Set<string>>();
-  for (const { origin } of resources ?? []) {
-    if (!origin) continue;
-    const names = kinds.get(origin.medium) ?? new Set();
-    kinds.set(origin.medium, names.add(origin.name));
-  }
-  const compare = new Intl.Collator("en", { sensitivity: "base", numeric: true }).compare;
-  return [...kinds]
-    .map(([medium, names]) => ({ medium, names: [...names].sort(compare) }))
-    .sort((a, b) => b.names.length - a.names.length);
+// What each label is, but for the plain tags. One that is several things is the first of them.
+let kinds = $derived.by(() => {
+  const known = new Map<string, string>();
+  const add = (label: string | undefined, kind: string) => {
+    if (label && !known.has(label)) known.set(label, kind);
+  };
+  const all = resources ?? [];
+  for (const { category } of all) add(category, "Category");
+  for (const { origin } of all) add(origin?.name, origin?.medium ?? "");
+  for (const { origin } of all) add(origin?.medium, "Kind of work");
+  for (const { style } of all) add(style, "Style");
+  for (const { setting } of all) for (const one of setting) add(one, "Setting");
+  for (const { collection } of all) add(sourceOf(collection), "Collection");
+  return known;
 });
 
-let tags = $derived(
-  values("tag")
-    .filter((tag) => !dull.has(tag) || tag === chosen.tag)
-    .filter((tag, i) => i < tagsShown || tag === chosen.tag)
-    .map((tag) => ({ value: tag, text: tag, n: count("tag", tag), resource: pictured(tag) })),
-);
+let tags = $derived.by(() => {
+  const counts = new Map(picked.map((tag) => [tag, 0]));
+  for (const { labels } of ofType)
+    for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
+  return [...counts]
+    .sort(([a, n], [b, m]) => m - n || (a < b ? -1 : 1))
+    .map(([value, n]) => ({
+      value,
+      text: value,
+      n,
+      kind: kinds.get(value),
+      also: short[value],
+      // One that every result has would leave them all.
+      aside: n === ofType.length || dull.has(value) || kinds.get(value) === "Collection",
+    }));
+});
 
 // Each tag keeps the first picture it is given: that of its newest model which is not another tag's already.
 const pictures = new Map<string, Resource | undefined>();
@@ -189,7 +158,7 @@ function pictured(tag: string): Resource | undefined {
     const used = new Set(pictures.values());
     let picture: Resource | undefined;
     for (const resource of newest) {
-      if (!resource.thumb || !resource.tags.includes(tag)) continue;
+      if (!resource.thumb || !resource.labels.includes(tag)) continue;
       picture ??= resource;
       if (!resource.holds.includes("Model") || used.has(resource)) continue;
       picture = resource;
@@ -202,22 +171,25 @@ function pictured(tag: string): Resource | undefined {
 
 function clear() {
   query = "";
-  chosen = { ...anything };
+  type = "";
+  picked = [];
 }
 
 // Every resource with one label of the open one.
-function only(facet: Facet, value: string) {
+function only(label: string) {
   clear();
-  chosen[facet] = value;
+  picked = [label];
   drawer?.close();
   scrollTo(0, 0);
 }
 
 // A changed search starts from the first page again.
 $effect(() => {
-  void [query, sort, ...Object.values(chosen)];
+  void [query, type, picked, sort];
   shown = pageSize;
 });
+
+const sourceOf = (collection: string) => collection[0].toUpperCase() + collection.slice(1);
 
 function inside(held: Details["held"]): string {
   const names = {
@@ -305,24 +277,10 @@ function follow() {
 </script>
 <svelte:window onhashchange={follow} />
 
-{#snippet label(facet: Facet, value: string)}
-  <button class="label" type="button" title="Show all of these" onclick={() => only(facet, value)}
-    >{named(facet, value)}</button
+{#snippet label(name: string)}
+  <button class="label" type="button" title="Show all of these" onclick={() => only(name)}
+    >{name}</button
   >
-{/snippet}
-
-{#snippet menu(facet: Facet, name: string)}
-  <select
-    aria-label={name}
-    class:set={chosen[facet]}
-    disabled={!resources || (facet === "seeding" && !seeds)}
-    bind:value={chosen[facet]}
-  >
-    <option value="">{name}</option>
-    {#each values(facet) as value (value)}
-      <option {value}>{named(facet, value)} ({count(facet, value).toLocaleString("en")})</option>
-    {/each}
-  </select>
 {/snippet}
 
 <svelte:head>
@@ -343,47 +301,14 @@ function follow() {
       bind:query
       choicesLabel="Type"
       choices={typeChoices}
-      bind:choice={chosen.type}
-      tagsLabel="Tags"
+      bind:choice={type}
+      sorts={sortChoices}
+      bind:sort
+      noun="tag"
       {tags}
-      bind:tag={chosen.tag}
+      bind:picked
     >
-      {#snippet menus()}
-        {@render menu("category", "Category")}
-        <select
-          aria-label="From"
-          class:set={chosen.origin}
-          disabled={!resources}
-          bind:value={chosen.origin}
-        >
-          <option value="">From</option>
-          {#each works as { medium, names } (medium)}
-            <optgroup label={medium}>
-              {#if names.length > 1}
-                <option value={kind(medium)}>
-                  All {medium} ({count("origin", kind(medium)).toLocaleString("en")})
-                </option>
-              {/if}
-              {#each names as name (name)}
-                {#if count("origin", name) || chosen.origin === name}
-                  <option value={name}>
-                    {name} ({count("origin", name).toLocaleString("en")})
-                  </option>
-                {/if}
-              {/each}
-            </optgroup>
-          {/each}
-        </select>
-        {#each facetMenus as [facet, name] (facet)}
-          {@render menu(facet, name)}
-        {/each}
-        <select aria-label="Sort" bind:value={sort}>
-          {#each Object.entries(sorts) as [value, text]}
-            <option {value} disabled={value === "seeds" && !seeds}>{text}</option>
-          {/each}
-        </select>
-      {/snippet}
-      {#snippet aside()}
+      {#snippet end()}
         <details>
           <summary>How to download</summary>
           <div>
@@ -399,7 +324,8 @@ function follow() {
           </div>
         </details>
       {/snippet}
-      {#snippet picture({ resource })}
+      {#snippet picture({ value })}
+        {@const resource = pictured(value)}
         <span class="picture small">
           {#if resource && !broken.has(resource.id)}
             <img alt="" decoding="async" {@attach preview(resource.id)} />
@@ -474,19 +400,19 @@ function follow() {
             </dd>
           </div>
         {/if}
-        <div><dt>Category</dt><dd>{@render label("category", open.category)}</dd></div>
+        <div><dt>Category</dt><dd>{@render label(open.category)}</dd></div>
         {#if open.origin}
-          <div><dt>From</dt><dd>{@render label("origin", open.origin.name)}</dd></div>
+          <div><dt>From</dt><dd>{@render label(open.origin.name)}</dd></div>
         {/if}
         {#if open.style}
-          <div><dt>Style</dt><dd>{@render label("style", open.style)}</dd></div>
+          <div><dt>Style</dt><dd>{@render label(open.style)}</dd></div>
         {/if}
         {#if open.setting.length}
           <div>
             <dt>Setting</dt>
             <dd>
               {#each open.setting as setting, i (setting)}
-                {i ? ", " : ""}{@render label("setting", setting)}
+                {i ? ", " : ""}{@render label(setting)}
               {/each}
             </dd>
           </div>
@@ -494,7 +420,7 @@ function follow() {
         <div><dt>Contains</dt><dd>{open.holds.join(", ")}</dd></div>
         <div><dt>Size</dt><dd>{formatSize(open.size)}</dd></div>
         <div><dt>Added</dt><dd>{date(open.added)}</dd></div>
-        <div><dt>Collection</dt><dd>{@render label("collection", open.collection)}</dd></div>
+        <div><dt>Collection</dt><dd>{@render label(sourceOf(open.collection))}</dd></div>
         {#if seeds}
           {@const n = seeds[open.position]}
           <div>
@@ -510,7 +436,7 @@ function follow() {
             <dt>Tags</dt>
             <dd class="tags">
               {#each open.tags as tag}
-                <button type="button" onclick={() => only("tag", tag)}>{tag}</button>
+                <button type="button" onclick={() => only(tag)}>{tag}</button>
               {/each}
             </dd>
           </div>
@@ -576,6 +502,8 @@ function follow() {
 
   details {
     position: relative;
+    margin-left: 0.6rem;
+    white-space: nowrap;
     color: var(--muted);
     font-size: 0.95rem;
   }
@@ -601,6 +529,7 @@ function follow() {
     box-sizing: border-box;
     width: min(24rem, 100vw - 2rem);
     margin-top: 0.6rem;
+    white-space: normal;
     padding: 1rem;
     border: 1px solid var(--line);
     border-radius: 0.75rem;
@@ -858,6 +787,10 @@ function follow() {
   @media (max-width: 52rem) {
     main {
       padding-inline: 1rem;
+    }
+
+    details {
+      margin-left: 0;
     }
 
     details div {

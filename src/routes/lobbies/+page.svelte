@@ -23,7 +23,6 @@ import {
 import Mark from "#lib/lobbies/Mark.svelte";
 import Button from "#lib/ui/Button.svelte";
 
-const topMaps = 24;
 const sorts = { newest: "Newest", players: "Most players", needed: "Fewest needed" };
 
 let list = $state.raw<List>();
@@ -32,26 +31,28 @@ let now = $state(Date.now());
 
 let query = $state("");
 let region = $state("");
-let onlyOpen = $state(false);
-/** The one map shown, by its key, or nothing for all of them. */
-let map = $state("");
-let sort = $state<keyof typeof sorts>("newest");
+/** The tags picked: maps, by their keys, of which a lobby has any, and whether it has room. */
+let picked = $state<string[]>([]);
+let sort = $state("newest");
 
 /** The lobby shown in full, as it was last listed. */
 let open = $state.raw<Lobby>();
 let drawer = $state<Drawer>();
 let copied = $state<boolean>();
 
-const isIn = (lobby: Lobby, name: string) => !name || lobby.region === name;
+// No map's key has a space.
+const roomy = "has room";
+let onlyOpen = $derived(picked.includes(roomy));
+let onMaps = $derived(picked.filter((tag) => tag !== roomy));
 
-// Everything but the region and the map, so that each choice can say how many lobbies it would leave.
+const isIn = (lobby: Lobby, name: string) => !name || lobby.region === name;
+const isOn = (lobby: Lobby) => !onMaps.length || onMaps.includes(lobby.mapKey);
+
 let searched = $derived.by(() => {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return (list?.lobbies ?? []).filter(
-    (lobby) => (!onlyOpen || room(lobby) > 0) && words.every((word) => lobby.key.includes(word)),
-  );
+  return (list?.lobbies ?? []).filter((lobby) => words.every((word) => lobby.key.includes(word)));
 });
-let matching = $derived(searched.filter((lobby) => isIn(lobby, region)));
+let withRoom = $derived(onlyOpen ? searched.filter((lobby) => room(lobby) > 0) : searched);
 
 let regions = $derived(
   [
@@ -63,30 +64,34 @@ let regions = $derived(
   ].map((value) => ({
     value,
     text: value ? regionName(value) : "All",
-    n:
-      list &&
-      searched.filter((lobby) => isIn(lobby, value) && (!map || lobby.mapKey === map)).length,
+    n: list && withRoom.filter((lobby) => isIn(lobby, value) && isOn(lobby)).length,
   })),
 );
 
-// The maps hosted most. The chosen one stays, to be let go of, even once it is no longer among them or hosted at all.
-let maps = $derived.by(() => {
-  const tags = groupByMap(matching)
-    .filter((group, i) => i < topMaps || group.key === map)
-    .map((group) => ({
-      value: group.key,
-      text: group.title,
-      n: group.lobbies,
-      title: `${plural(group.players, "player")} in ${group.regions.map(regionName).join(", ")}`,
-    }));
-  if (!map || tags.some(({ value }) => value === map)) return tags;
-  const text = list?.lobbies.find(({ mapKey }) => mapKey === map)?.title ?? map;
-  return [{ value: map, text, n: 0, title: undefined }, ...tags];
+// Whether there is room, then the maps, those hosted most first. A picked map stays, to be let go of, even once it is
+// no longer hosted.
+let tags = $derived.by(() => {
+  const maps = groupByMap(withRoom.filter((lobby) => isIn(lobby, region))).map((group) => ({
+    value: group.key,
+    text: group.title,
+    n: group.lobbies,
+    title: `${plural(group.players, "player")} in ${group.regions.map(regionName).join(", ")}`,
+  }));
+  const gone = onMaps
+    .filter((key) => !maps.some(({ value }) => value === key))
+    .map((key) => ({ value: key, text: titles.get(key) ?? key, n: 0 }));
+  const n = searched.filter((lobby) => isIn(lobby, region) && isOn(lobby) && room(lobby)).length;
+  return [{ value: roomy, text: "Has room", n: list && n }, ...maps, ...gone];
+});
+// The names of all maps seen, for those that are gone.
+const titles = new Map<string, string>();
+$effect(() => {
+  for (const { mapKey, title } of list?.lobbies ?? []) titles.set(mapKey, title);
 });
 
 let found = $derived(
-  matching
-    .filter((lobby) => !map || lobby.mapKey === map)
+  withRoom
+    .filter((lobby) => isIn(lobby, region) && isOn(lobby))
     .sort((a, b) => {
       if (sort === "players") return b.numPlayers - a.numPlayers || b.created - a.created;
       // Those that are full need nobody, so they go last.
@@ -133,7 +138,7 @@ async function copy(name: string) {
 
 function onlyMap(key: string) {
   clear();
-  map = key;
+  picked = [key];
   drawer?.close();
   scrollTo(0, 0);
 }
@@ -141,8 +146,7 @@ function onlyMap(key: string) {
 function clear() {
   query = "";
   region = "";
-  onlyOpen = false;
-  map = "";
+  picked = [];
 }
 
 onMount(() =>
@@ -154,14 +158,14 @@ onMount(() =>
 </script>
 
 <svelte:head>
-  <title>Live Lobbies · wc3.dev</title>
+  <title>Lobbies · wc3.dev</title>
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
   <meta name="description" content="The Warcraft III custom games open on Battle.net right now." />
 </svelte:head>
 
 <Shell current="lobbies">
   <main>
-    <h1 class="sr-only">Live Lobbies</h1>
+    <h1 class="sr-only">Lobbies</h1>
     <Filters
       placeholder="Search by game, map or host"
       label="Search lobbies"
@@ -169,23 +173,18 @@ onMount(() =>
       choicesLabel="Region"
       choices={regions}
       bind:choice={region}
-      tagsLabel="Maps"
-      tags={maps}
-      bind:tag={map}
+      sorts={Object.entries(sorts).map(([value, text]) => ({ value, text }))}
+      bind:sort
+      noun="map"
+      {tags}
+      bind:picked
     >
-      {#snippet menus()}
-        <label>
-          <input class="sr-only" type="checkbox" bind:checked={onlyOpen} />
-          Has room
-        </label>
-        <select aria-label="Sort" bind:value={sort}>
-          {#each Object.entries(sorts) as [value, text]}
-            <option {value}>{text}</option>
-          {/each}
-        </select>
-      {/snippet}
-      {#snippet picture({ text })}
-        <Mark title={text} --size="1.8rem" />
+      {#snippet picture({ value, text })}
+        {#if value === roomy}
+          <span class="light" class:lit={onlyOpen}></span>
+        {:else}
+          <Mark title={text} --size="1.8rem" />
+        {/if}
       {/snippet}
     </Filters>
     <p class="sr-only" role="status">{list ? plural(found.length, "lobby", "lobbies") : ""}</p>
@@ -278,7 +277,7 @@ onMount(() =>
         <p class="hint">wc3stats has not read who is in this lobby.</p>
       {/each}
 
-      {#if onMap > 1 && map !== open.mapKey}
+      {#if onMap > 1 && !onMaps.includes(open.mapKey)}
         <button class="others" type="button" onclick={() => open && onlyMap(open.mapKey)}>
           Show all {onMap} lobbies of {open.title}
         </button>
@@ -304,6 +303,19 @@ onMount(() =>
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  /* A light that comes on. */
+  .light {
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-left: 0.45rem;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 2px currentColor;
+  }
+
+  .lit {
+    background: currentColor;
   }
 
   .stale {

@@ -37,6 +37,8 @@ export interface Resource {
   /** Who made it, where that is known. */
   author?: string;
   tags: string[];
+  /** All that it can be picked by: its category, work, style, settings, collection and tags, each once. */
+  labels: string[];
   /** What its files hold, such as models and icons. */
   holds: string[];
   /** The work it is from, where it was recognized. */
@@ -106,7 +108,7 @@ interface Index {
 }
 
 /** What people type for the names that they shorten. */
-const short: Record<string, string> = {
+export const short: Record<string, string> = {
   "Warcraft III": "wc3 warcraft 3",
   "World of Warcraft": "wow",
   "Heroes of the Storm & StarCraft II": "hots sc2",
@@ -125,7 +127,19 @@ export async function loadIndex(get = fetch): Promise<Resource[]> {
   const response = await get("/archive/index.json");
   if (!response.ok) throw new Error(`index.json: ${response.status}`);
   const index: Index = await response.json();
-  const origins = index.origins.map(([name, medium]) => ({ name, medium }));
+  // A tag of the same name as a category, a work, a style or a setting is one label with it, whatever its case.
+  const known = new Map<string, string>();
+  const one = (name: string) => {
+    const lower = name.toLowerCase();
+    if (!known.has(lower)) known.set(lower, name);
+    return known.get(lower) ?? name;
+  };
+  categories.forEach(one);
+  const origins = index.origins.map(([name, medium]) => ({ name: one(name), medium: one(medium) }));
+  const styles = index.styles.map(one);
+  const settings = index.settings.map(one);
+  const sources = collections.map((name) => one(name[0].toUpperCase() + name.slice(1)));
+  const tags = index.tags.map(one);
   // The rows are in the torrent's order, so each starts where the one before ended, past any unlisted files.
   const gaps = [...summary.gaps];
   let end = 0;
@@ -139,17 +153,21 @@ export async function loadIndex(get = fetch): Promise<Resource[]> {
       category: categories[category],
       holds: held.map((n) => contents[n]),
       origin: from < 0 ? undefined : origins[from],
-      style: look < 0 ? undefined : index.styles[look],
-      setting: worlds.map((n) => index.settings[n]),
-      tags: tagged.map((n) => index.tags[n]),
+      style: look < 0 ? undefined : styles[look],
+      setting: worlds.map((n) => settings[n]),
+      tags: [...new Set(tagged.map((n) => tags[n]))],
     };
     const { origin, style } = labels;
+    const all = [labels.category, origin?.name, origin?.medium, style, ...labels.setting];
     return {
       position: i,
       id,
       title,
       author,
       ...labels,
+      labels: [...new Set([...all, sources[collection], ...labels.tags])].filter(
+        (label) => label !== undefined,
+      ),
       key: [
         title,
         author,
