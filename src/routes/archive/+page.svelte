@@ -32,6 +32,9 @@ import {
   loadSwarm,
   type Swarm,
 } from "#lib/archive/swarm.ts";
+import Ask from "#lib/finder/Ask.svelte";
+import Drawer from "#lib/finder/Drawer.svelte";
+import Filters from "#lib/finder/Filters.svelte";
 import Button from "#lib/ui/Button.svelte";
 
 const pageSize = 60;
@@ -59,8 +62,8 @@ let shown = $state(pageSize);
 
 let open = $state.raw<Resource>();
 let details = $state.raw<Details>();
-let dialog = $state<HTMLDialogElement>();
-let search = $state<HTMLInputElement>();
+let drawer = $state<Drawer>();
+let ask = $state<Ask>();
 // The previews that did not load, shown as resources without one.
 const broken = new SvelteSet<string>();
 const preview = previews(broken);
@@ -128,9 +131,9 @@ let suggestions = $derived.by(() => {
 
 function look(text: string) {
   query = text;
-  dialog?.close();
+  drawer?.close();
   scrollTo(0, 0);
-  search?.focus();
+  ask?.focus();
 }
 
 // A changed search starts from the first page again.
@@ -174,26 +177,13 @@ async function show(resource: Resource) {
     () => {},
   );
   await tick();
-  if (!dialog?.open) dialog?.showModal();
+  drawer?.show();
   history.replaceState(history.state, "", `#${resource.id}`);
 }
 
 function closed() {
   open = undefined;
   history.replaceState(history.state, "", location.pathname + location.search);
-}
-
-// Where the browser has no closedby, a press and release outside the dialog closes it.
-let pressedOutside = false;
-function outside(event: PointerEvent): boolean {
-  if (!dialog || "closedBy" in HTMLDialogElement.prototype) return false;
-  const box = dialog.getBoundingClientRect();
-  return (
-    event.clientX < box.left ||
-    event.clientX > box.right ||
-    event.clientY < box.top ||
-    event.clientY > box.bottom
-  );
 }
 
 onMount(async () => {
@@ -249,23 +239,16 @@ function follow() {
 
 <Shell current="archive">
   <main>
-    <div class="ask" class:busy={query.trim()}>
-      <h1>Asset Archive</h1>
-      <search>
-        <input
-          type="search"
-          placeholder="Search by name, author or tag"
-          aria-label="Search the Asset Archive"
-          autocomplete="off"
-          spellcheck="false"
-          bind:value={query}
-          bind:this={search}
-        />
-      </search>
-      <ul class="suggestions" aria-label="Suggested searches">
+    <Ask
+      title="Asset Archive"
+      placeholder="Search by name, author or tag"
+      label="Search the Asset Archive"
+      bind:value={query}
+      bind:this={ask}
+    >
         {#each suggestions as { name, n, resource } (name)}
           <li>
-            <button type="button" onclick={() => look(name)}>
+            <button class="suggestion" type="button" onclick={() => look(name)}>
               <span class="picture">
                 {#if resource}
                   {#key resource.id}
@@ -278,10 +261,9 @@ function follow() {
             </button>
           </li>
         {/each}
-      </ul>
-    </div>
+    </Ask>
 
-    <div class="filters">
+    <Filters>
       <fieldset>
         <legend class="sr-only">Type</legend>
         {#each ["All", ...listed] as const as name}
@@ -331,7 +313,7 @@ function follow() {
           {/each}
         </select>
       </div>
-    </div>
+    </Filters>
 
     <div class="toolbar">
       <p aria-live="polite">
@@ -396,22 +378,8 @@ function follow() {
     {/if}
   </main>
 
-  <dialog
-    bind:this={dialog}
-    aria-labelledby="resource-title"
-    onclose={closed}
-    onpointerdown={(event) => (pressedOutside = outside(event))}
-    onpointerup={(event) => pressedOutside && outside(event) && dialog?.close()}
-    {...{ closedby: "any" }}
-  >
+  <Drawer title={open?.title} onclose={closed} bind:this={drawer}>
     {#if open}
-      <header>
-        <h1 id="resource-title">{open.title}</h1>
-        <form method="dialog">
-          <button class="close" aria-label="Close">×</button>
-        </form>
-      </header>
-
       {#if open.thumb && !broken.has(open.id)}
         <img
           class="preview"
@@ -495,7 +463,7 @@ function follow() {
         </table>
       {/if}
     {/if}
-  </dialog>
+  </Drawer>
 </Shell>
 
 <style>
@@ -507,176 +475,13 @@ function follow() {
     padding: 0 1.5rem 3rem;
   }
 
-  h1 {
-    margin: 0;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-
   a {
     color: var(--gold);
   }
 
-  .ask {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    gap: 1.15rem;
-    padding: min(11vh, 6rem) 0 2.25rem;
-    text-align: center;
-  }
-
-  .ask h1 {
-    font-size: clamp(1.9rem, 5vw, 3.2rem);
-  }
-
-  /* Once something is typed the results take the room of the heading. */
-  .ask.busy {
-    padding-block: 1.5rem;
-  }
-
-  .ask.busy h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  search {
-    width: min(100%, 45rem);
-  }
-
-  input[type="search"] {
-    box-sizing: border-box;
-    width: 100%;
-    height: 4rem;
-    padding: 0 1.4rem;
-    border: 1px solid #ffffff40;
-    border-radius: 1rem;
-    background: #0006;
-    color: inherit;
-    font: inherit;
-    font-size: 1.3rem;
-  }
-
-  input::placeholder {
-    color: var(--muted);
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .suggestions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    max-width: 56rem;
-    min-height: 3rem;
-  }
-
-  .suggestions button {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 3rem;
-    padding: 0 0.9rem 0 0.35rem;
-    border: 0;
-    border-radius: 0.75rem;
-    background: #ffffff12;
-    color: var(--muted);
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .suggestions button:hover {
-    background: #ffffff24;
-    color: var(--text);
-  }
-
-  .suggestions .picture {
+  .suggestion .picture {
     width: 2.25rem;
     border-radius: 0.45rem;
-  }
-
-  small {
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
-    opacity: 0.8;
-  }
-
-  .filters {
-    position: sticky;
-    top: calc(var(--header-height) + 0.5rem);
-    z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    padding: 0.5rem;
-    border-radius: 0.9rem;
-    background: #231713e0;
-    box-shadow:
-      inset 0 1px #ffffff30,
-      inset 0 0 0 1px #ffffff14;
-    backdrop-filter: blur(18px) saturate(1.3);
-  }
-
-  fieldset {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  label {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    padding: 0.4rem 0.75rem;
-    border-radius: 0.5rem;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  label:hover {
-    background: #ffffff14;
-    color: var(--text);
-  }
-
-  label:has(:checked) {
-    background: #ffffff24;
-    color: var(--gold);
-  }
-
-  label:has(:focus-visible) {
-    outline: 2px solid var(--gold);
-  }
-
-  .selects {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-  }
-
-  select {
-    max-width: 13rem;
-    height: 2.4rem;
-    padding: 0 0.6rem;
-    border: 1px solid #ffffff33;
-    border-radius: 0.5rem;
-    background: #1a110d;
-    color: var(--text);
-    font: inherit;
-    font-size: 0.9rem;
   }
 
   .toolbar {
@@ -737,6 +542,9 @@ function follow() {
   }
 
   .grid {
+    margin: 0;
+    padding: 0;
+    list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
     gap: 1.2rem 0.85rem;
@@ -851,85 +659,10 @@ function follow() {
     text-align: center;
   }
 
-  main :global(.button),
-  dialog > :global(.button) {
+  main :global(.button) {
     flex: none;
     height: 2.6rem;
     font: 1rem "Friz Quadrata", serif;
-  }
-
-  /* The details stand at the right, so that the results stay in view beside them. */
-  dialog {
-    box-sizing: border-box;
-    width: min(100vw, 30rem);
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0 0 0 auto;
-    padding: 1.4rem;
-    border: 0;
-    background: #211510f2;
-    color: var(--text);
-    box-shadow:
-      inset 1px 0 #ffffff26,
-      -1rem 0 3rem #0009;
-    backdrop-filter: blur(18px) saturate(1.3);
-    scrollbar-width: thin;
-  }
-
-  dialog[open] {
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-    animation: in 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateX(4rem);
-    }
-  }
-
-  /* Both rules keep a scroll over the dialog or its backdrop from moving the page behind. */
-  dialog:modal {
-    overscroll-behavior: contain;
-  }
-
-  dialog::backdrop {
-    overflow: hidden;
-    overscroll-behavior: contain;
-    background: rgb(0 0 0 / 0.55);
-  }
-
-  dialog header {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  dialog h1 {
-    font-size: 1.6rem;
-    overflow-wrap: anywhere;
-  }
-
-  .close {
-    width: 2.4rem;
-    height: 2.4rem;
-    border: 0;
-    border-radius: 0.5rem;
-    background: #ffffff14;
-    color: var(--muted);
-    font: inherit;
-    font-size: 1.3rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .close:hover {
-    background: #ffffff24;
-    color: var(--text);
   }
 
   .preview {
@@ -964,34 +697,12 @@ function follow() {
     background: #ffffff2b;
   }
 
-  dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-    gap: 0.75rem 1rem;
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
   /* Its line breaks are the author's own. */
   .description {
     margin: 0;
     overflow-wrap: anywhere;
     font-size: 0.95rem;
     white-space: pre-line;
-  }
-
-  dl .wide {
-    grid-column: 1 / -1;
-  }
-
-  dt {
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: anywhere;
   }
 
   code {
@@ -1048,46 +759,6 @@ function follow() {
       padding-inline: 1rem;
     }
 
-    .ask {
-      padding-top: 2rem;
-    }
-
-    /* One row to scroll sideways, so that the results are not far below. */
-    .suggestions {
-      flex-wrap: nowrap;
-      justify-content: start;
-      box-sizing: border-box;
-      width: calc(100% + 2rem);
-      max-width: none;
-      padding-inline: 1rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .suggestions button {
-      white-space: nowrap;
-    }
-
-    .filters {
-      position: static;
-    }
-
-    label {
-      padding-inline: 0.6rem;
-    }
-
-    .selects {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
-      width: 100%;
-    }
-
-    select {
-      width: 100%;
-      padding-inline: 0.25rem;
-      font-size: 0.8rem;
-    }
-
     .grid {
       grid-template-columns: repeat(auto-fill, minmax(6.6rem, 1fr));
       gap: 0.9rem 0.6rem;
@@ -1095,10 +766,6 @@ function follow() {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    dialog[open] {
-      animation: none;
-    }
-
     .picture img {
       transition: none;
     }
