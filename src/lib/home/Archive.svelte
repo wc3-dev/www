@@ -10,8 +10,8 @@ import {
   type Category,
   loadIndex,
   type Resource,
-  thumbs,
 } from "#lib/archive/catalog.ts";
+import { previews } from "#lib/archive/previews.ts";
 import Side from "./Side.svelte";
 
 let { newest }: { newest: Pick<Resource, "id" | "title" | "thumb">[] } = $props();
@@ -67,29 +67,7 @@ function changed() {
   load();
 }
 
-// Fetches a preview shortly before it comes into view. One that is scrolled past before it has come is given up, so
-// that a fast scroll does not wait for all it went by.
-let near: IntersectionObserver | undefined;
-function preview(id: string) {
-  return (img: HTMLImageElement) => {
-    near ??= new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          const image = target as HTMLImageElement;
-          if (image.classList.contains("in")) near?.unobserve(image);
-          else if (isIntersecting) image.src = `${thumbs}/${image.dataset.id}.webp`;
-          else image.removeAttribute("src");
-        }
-      },
-      { root: img.closest(".wall"), rootMargin: "350px 0px" },
-    );
-    const observer = near;
-    img.onload = () => img.classList.add("in");
-    img.onerror = () => broken.add(id);
-    observer.observe(img);
-    return () => observer.unobserve(img);
-  };
-}
+const preview = previews(broken, ".wall");
 
 // Shows the next batch once the end is near. The end is put in anew after each, and so looked at anew.
 function end(node: HTMLElement) {
@@ -150,7 +128,7 @@ function end(node: HTMLElement) {
         <li>
           <a href="/archive#{resource.id}" class:bare={!pictured}>
             {#if pictured}
-              <img alt="" decoding="async" data-id={resource.id} {@attach preview(resource.id)} />
+              <img alt="" decoding="async" {@attach preview(resource.id)} />
             {/if}
             <span class="name"><span>{resource.title}</span></span>
           </a>
