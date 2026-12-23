@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Home: the side dialogs are taller and wider, and work where they stand. */
+#home{grid-template-columns:370px auto 370px;gap:22px}#menu{--z:1.15}#home .side{height:620px}#home .pickrow{display:flex;gap:4px;flex-wrap:wrap}#home .pickrow button{padding:4px 9px;min-height:32px;border:0;background:none;color:var(--muted);cursor:pointer}#home .pickrow [aria-pressed=true]{color:var(--gold);box-shadow:0 2px 0 var(--gold)}
+#home .row[aria-expanded=true]{background:#ffffff14}#home .who{padding:2px 8px 12px;background:#ffffff14;color:var(--muted);font-size:15px}#home .row .seats{grid-column:1/3;margin-top:4px}
+/* Site: the home menu's red buttons stay down the left. Lists on the left, details on the right. */
+.modern{--bg:#1c1b1a;--panel:#282624;--line:#45413c}
+#site{display:grid;grid-template-columns:236px minmax(0,1fr);grid-template-rows:1fr auto;min-height:100dvh}
+.top{grid-row:1/3;position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:22px;padding:22px 18px;background:#100f0e}.top .brand{align-self:center}.top nav{display:flex;flex-direction:column;gap:6px;flex:1}#site .top .button{width:100%}.top nav .end{margin-top:auto}
+#site .page{padding:34px 40px 0;max-width:1380px;width:100%}#site h1{font-size:36px}
+#site .docs{grid-template-columns:minmax(0,1fr) 230px;gap:52px;align-items:start}.docs article{grid-row:1/3}.docs .nav{grid-column:2;grid-row:1;display:grid;gap:18px;padding:20px 22px;border-radius:8px;background:var(--panel)}.docs .toc{display:none}.nav a{padding-block:4px}.nav [aria-current]{color:var(--gold)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.head p{color:var(--muted);margin-top:4px}.filters{margin-top:20px}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:26px;margin-top:18px;align-items:start}.results{margin-top:8px;border-top:1px solid var(--line)}
+.asset,.game{display:grid;gap:16px;align-items:center;width:100%;padding:9px 10px;border-bottom:1px solid var(--line)}.asset{grid-template-columns:46px minmax(0,1fr) auto}.game{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 126px}.asset .thumb{width:46px;height:46px;border-radius:5px}.meta{text-align:right}
+:is(.asset,.game):hover{background:#ffffff0b}:is(.asset,.game)[aria-pressed=true]{background:#5c0d0a}:is(.asset,.game)[aria-pressed=true] :is(small,.meta){color:#f3d6cd}.game[aria-pressed=true]>.meta{color:#f3d6cd}
+.maps{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}.map{padding:6px 0;min-height:40px}.map b{color:var(--text)}.map small{margin-left:7px}.map[aria-pressed=true] b{color:var(--gold)}
+.detail{position:sticky;top:24px;display:grid;gap:14px;padding:22px;border-radius:8px;background:var(--panel)}.detail h2{font-size:25px;overflow-wrap:anywhere}.thumb.big{aspect-ratio:4/3;border-radius:6px;font-size:76px}
+@media(max-width:1000px){#home .side{height:auto!important}#site{display:flex}.top{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px 16px;gap:10px 16px}.top nav{flex-direction:row;flex-wrap:wrap}#site .top .button{width:auto;padding-inline:17px}.top nav .end{margin:0}#site .page{padding:26px 16px 0}#site .docs,.head,.body{grid-template-columns:minmax(0,1fr)}.docs .nav{grid-column:1;grid-row:auto}.docs article{grid-row:auto;order:-1}.detail{position:static}.body{display:flex;flex-direction:column;align-items:stretch}.body .detail{order:-1}}
+@media(max-width:700px){.game{grid-template-columns:minmax(0,1fr) auto}.game .seats{grid-row:2;grid-column:1/3}.thumb.big{display:none}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  detail: true,
+  left: () => `<div class="pickrow" id="hr"></div><div id="hl"></div>${red("All Lobbies", "lobbies")}`,
+  right: () => `<input class="field" id="hq" type="search" aria-label="Search the archive" value="dragon" autocomplete="off"><div class="pickrow" id="hk"></div><div id="hits"></div>${red("Browse the Archive", "archive")}`,
+  nav: (view) => tabs.map(([name, to]) => red(name, to, to === view)).join("") + red("GitHub", links.github).replace('class="button"', 'class="button end"'),
+  ready: () => {
+    let where = "All";
+    let shown = 0;
+    const drawLeft = () => {
+      pick("#hr", [["All"], ["Europe"], ["Americas"], ["Asia"]], where, (r) => {
+        where = r;
+        shown = 0;
+        drawLeft();
+      });
+      const list = lobbies.filter((l) => where === "All" || l.region === where).slice(0, 6);
+      $("#hl").innerHTML = list.map((l, i) => `<button type="button" class="row" aria-expanded="${i === shown}"><b>${esc(l.name)}</b><span class="gold">${l.players}/${l.slots}</span><small>${esc(l.map)}</small><small>${l.age} min</small></button>${i === shown ? `<div class="who">Hosted by ${esc(l.host)}, ${l.region}${seats(l)}</div>` : ""}`).join("");
+      $("#hl").querySelectorAll(".row").forEach((b, i) => {
+        b.onclick = () => {
+          shown = i === shown ? -1 : i;
+          drawLeft();
+        };
+      });
+    };
+    let type = "All";
+    const drawRight = async () => {
+      pick("#hk", [["All"], ["Model", "Models"], ["Texture", "Textures"], ["Icon", "Icons"]], type, (k) => {
+        type = k;
+        drawRight();
+      });
+      const text = $("#hq").value;
+      const hits = (await findAssets(text).catch(() => [])).filter((r) => type === "All" || r.kind === type);
+      if (text === $("#hq").value) $("#hits").innerHTML = hits.slice(0, 6).map((r) => `<a class="row" href="${esc(r.href)}"><b>${esc(r.title)}</b><small>${r.size}</small><small>${esc(r.author || "Author not recorded")}</small><small>${r.kind}</small></a>`).join("") || '<p class="muted">Nothing found.</p>';
+    };
+    $("#hq").oninput = drawRight;
+    drawLeft();
+    drawRight();
+  },
+};
+</script>
+<script src="site.js"></script>
+</body>
+</html>

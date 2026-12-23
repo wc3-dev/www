@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<link rel="stylesheet" href="base.css">
+<style>
+/* Home: three dialogs side by side, the menu in front and larger. */
+#home{grid-template-columns:300px auto 300px;gap:30px}#home .side{height:500px}#menu{--z:1.3}
+/* Site: a slim bar on top, navigation at the side, roomy panels. */
+.modern{--bg:#171412}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:26px;padding:8px max(24px,calc((100% - 1340px)/2));background:#0f0d0b;border-bottom:1px solid var(--line)}.top nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex:1}.top nav>a:not(.button){padding:10px 16px;color:var(--text);text-decoration:none}.top nav>a:not(.button):hover{color:var(--gold)}.top nav>.end{margin-left:auto}
+#site .page{width:min(1340px,100% - 48px);margin:0 auto;padding-top:44px}#site h1{font-size:44px}
+#site .docs{grid-template-columns:220px minmax(0,1fr) 210px;gap:56px;align-items:start}.nav,.toc{position:sticky;top:104px;display:grid;gap:22px}.toc{gap:0}.nav [aria-current]{color:#fff;font-weight:600;box-shadow:-14px 0 0 -11px #b3160f}
+.head{display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:end;margin-bottom:22px}.head p{margin-top:8px;color:var(--muted)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;margin-top:22px;align-items:start}.archive .body{grid-template-columns:1fr}
+#assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:16px;margin-top:12px}.asset{border-radius:8px;overflow:hidden;background:var(--panel)}.asset:hover{background:#2e2721}.asset .thumb{aspect-ratio:4/3;font-size:44px}.asset .words{padding:12px 14px 0}.asset .meta{display:block;padding:4px 14px 13px}.asset .meta br{display:none}.asset .meta i{display:inline}
+.maps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:20px}.map{padding:14px 16px;border-radius:8px;background:var(--panel)}.map b,.map small{display:block}.map:hover{background:#2e2721}.map[aria-pressed=true]{background:#6d0f0b}.map[aria-pressed=true] small{color:#f3d6cd}
+#games{margin-top:10px;border-top:1px solid var(--line)}.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 128px;gap:20px;align-items:center;width:100%;padding:13px 12px;border-bottom:1px solid var(--line)}.game:hover{background:var(--panel)}.game[aria-pressed=true]{background:#2e2721}
+.detail{display:grid;gap:14px;padding:24px;border-radius:10px;background:var(--panel)}.detail h2{font-size:25px}
+@media(max-width:1000px){#home .side{height:auto!important}#site .docs{grid-template-columns:minmax(0,1fr);gap:30px}.nav,.toc{position:static}.nav{order:2;padding-top:20px;border-top:1px solid var(--line)}.toc{display:none}.head,.body{grid-template-columns:minmax(0,1fr)}.maps{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:700px){#site .page{width:calc(100% - 32px);padding-top:28px}#site h1{font-size:36px}.top{padding-inline:16px;gap:4px 12px;flex-wrap:wrap;position:static}.top nav>a:not(.button){padding:10px 8px}.top nav>.end{display:none}#site .top .button{padding-inline:16px}.game{grid-template-columns:minmax(0,1fr) auto}.game .seats{grid-row:2;grid-column:1/3}#assets{grid-template-columns:1fr 1fr;gap:10px}}
+</style>
+</head>
+<body>
+<script src="../ten/figures.js"></script>
+<script src="../ten/kit.js"></script>
+<script>
+const concept = {
+  left: () => `<p class="muted">${lobbies.length} games waiting for players</p><div>${byMap(lobbies).slice(0, 5).map((m) => `<a class="row" href="#lobbies"><b>${esc(m.map)}</b><span class="gold">${m.players}</span><small>${m.lobbies} ${m.lobbies === 1 ? "lobby" : "lobbies"} open</small><small>players</small></a>`).join("")}</div>${red("All Lobbies", "lobbies")}`,
+  right: () => `<p class="muted">21,089 models, textures and icons</p><input class="field" id="hq" type="search" aria-label="Search the archive" value="knight" autocomplete="off"><div id="hits"></div>${red("Browse the Archive", "archive")}`,
+  // The page you are on is the red button. The rest are plain links.
+  nav: (view) => tabs.map(([name, to]) => (to === view ? red(name, to, true) : `<a href="#${to}">${name}</a>`)).join("") + `<a class="end" href="${links.github}">GitHub</a>`,
+  ready: () => {
+    const draw = async () => {
+      const text = $("#hq").value;
+      const hits = await findAssets(text).catch(() => []);
+      if (text === $("#hq").value) $("#hits").innerHTML = hits.slice(0, 4).map((r) => `<a class="row" href="${esc(r.href)}"><b>${esc(r.title)}</b><small>${r.size}</small><small>${esc(r.author || "Author not recorded")}</small><small>${r.kind}</small></a>`).join("") || '<p class="muted">Nothing found.</p>';
+    };
+    $("#hq").oninput = draw;
+    draw();
+  },
+};
+</script>
+<script src="site.js"></script>
+</body>
+</html>

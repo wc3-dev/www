@@ -1,0 +1,32 @@
+/* Shared by the three concepts. The homepage wears the game's frames; every other page has none of its art. */
+[hidden]{display:none!important}
+#home{display:grid;align-items:center;justify-content:center;min-height:100dvh;text-shadow:1px 1px 0 #000}
+#home a.row,#home button.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:8px;border:0;background:none;color:var(--text);text-align:left;text-decoration:none;cursor:pointer}
+#home .row:hover{background:#ffffff14}#home .row b{font-weight:400;font-size:17px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#home .row small{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>:nth-child(even){text-align:right}#home .row .seats{text-align:left}.meta i{display:none;font-style:normal}
+.side{display:flex;flex-direction:column;gap:10px}.side>.button,.side .button{flex:none;width:100%;height:36px}.side .button:last-child{margin-top:auto}
+.menu .list{min-height:168px}.menu .back{margin-top:auto}
+.seats{display:flex;gap:2px}.seats i{flex:1;max-width:14px;height:12px;border-radius:2px;background:#3b332b}.seats .in{background:var(--gold)}
+
+.modern{background:var(--bg);font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px;--gold:#f3c65a;--muted:#b9ab98;--text:#f1e9dc;--line:#40372e;--panel:#211c18}
+.modern body{background:none;display:block}
+.modern a{text-decoration-thickness:1px;text-underline-offset:3px}
+.modern :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#site{min-height:100dvh;display:flex;flex-direction:column}#site .page{display:block;flex:1;padding:0}#site .page.docs{display:grid}
+#site h1,#site .page h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}
+#site .button{height:42px;min-width:0;padding-inline:24px;font:17px "Friz Quadrata",serif}
+.soft,small,.meta{color:var(--muted)}small,.meta{font-size:15px;line-height:1.35}#site b{font-weight:600}
+#site input{height:52px;width:100%;padding:0 16px;border:1px solid #6b5d4d;border-radius:6px;background:#0e0c0a;font-size:18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer;font-size:16px}.chip:hover{border-color:#8a7762}.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1208;font-weight:600}
+.asset,.game,.map{color:var(--text);text-align:left;text-decoration:none;border:0;background:none;font-size:17px}button:is(.asset,.game,.map){cursor:pointer}
+.words{display:block;min-width:0}.words b,.words small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thumb{display:grid;place-items:center;background:#33251d;color:#e5a07a;font:26px "Friz Quadrata",serif}.thumb[data-kind=Texture]{background:#3a2f16;color:#ecc661}.thumb[data-kind=Icon]{background:#3d1614;color:#f0988c}.thumb[data-kind=Other]{background:#2c2c29;color:#cfcabd}
+.roster{display:flex;flex-wrap:wrap;gap:6px}.roster li{padding:2px 9px;border-radius:4px;background:#ffffff12;font-size:15px}.roster .free{background:none;color:var(--gold)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px}dt{color:var(--muted)}
+article{line-height:1.65}article>*{max-width:74ch}article h2{font-size:27px;margin:38px 0 12px;scroll-margin-top:90px}article li{list-style:disc;margin:5px 0 5px 20px}article .lead{font-size:20px;color:var(--muted);margin-top:12px}article>p{margin-top:14px}.next{padding-top:22px}
+.code{position:relative;margin-top:12px;background:#0e0c0a;border:1px solid var(--line);border-radius:8px}.code pre{margin:0;padding:18px 92px 18px 20px;overflow-x:auto}.code code{overflow-wrap:normal;font-size:15px;color:#f1e3c4}.copy{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:0;border-radius:5px;background:#2c2620;cursor:pointer;font-size:15px}.copy:hover{background:#40372e}
+code{color:#f0cf87}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px}th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--line)}
+.nav h2,.toc h2{font-size:17px!important;color:var(--gold);margin:0 0 4px}.nav a,.toc a{display:block;padding:6px 0;color:var(--muted);text-decoration:none;cursor:pointer}.nav a:hover,.toc a:hover{color:#fff}
+#site footer{padding:22px;color:var(--muted);font-size:15px;text-align:center}
+@media(max-width:1000px){#home{grid-template-columns:minmax(0,380px)!important;gap:46px!important;padding-block:52px 32px;align-content:start}#home #menu{order:-1;margin-inline:auto}#home .side{width:100%!important;min-height:0!important;margin:0!important;translate:none!important;scale:1!important;filter:none!important}}
+@media(max-width:700px){#menu{--z:1.1!important}.code pre{padding:52px 16px 16px}.toc{display:none}article h2{font-size:24px}}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV three concepts</title>
+<meta name="claude:search" content="Three working website concepts for WC3.DEV, a Warcraft III modding tools site. Each has a game-style home with Lobbies, a central menu and the Asset Archive in three dialogs, and modern dark docs, lobbies and archive pages with red buttons and gold accents. Screens are shown side by side and open as live mockups.">
+<link rel="icon" href="../ten/ui/wc3-dev.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="../ten/kit.css">
+<style>
+html{background:#171412;font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px}body{background:none}main{display:block;width:min(1400px,100%);margin:auto;padding:34px 24px 60px}
+h1,h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,4vw,46px)}.intro{max-width:68ch;margin-top:10px;color:#cfc3b1}
+section{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}section h2{font-size:32px}section p{max-width:74ch;margin-top:8px}section .button{height:42px;font-family:"Friz Quadrata",serif}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.shots a{position:relative;display:block;color:#fff;text-decoration:none}.shots img{width:100%;border-radius:6px;box-shadow:0 0 0 1px #4a4037}.shots a:hover img{box-shadow:0 0 0 2px var(--gold)}.shots span{display:block;padding-top:6px;color:#cfc3b1}
+.shots a:first-child{grid-column:1/-1}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#2b2521}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#one header a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one header a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:640px){main{padding-inline:16px}section{grid-template-columns:minmax(0,1fr)}section .button{justify-self:start}.shots span{font-size:15px}}
+</style>
+</head>
+<body>
+<main><h1>Three concepts for wc3.dev</h1><p class="intro">All three have the game menu in the middle of the homepage, Lobbies on its left and the Asset Archive on its right. Every other page is a modern site with your red buttons, gold and dark stone colours. Open one and click through it.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-three">All three</a><h2></h2><a id="next">Next</a></header></div>
+<script>
+{
+  const list = {
+    a: ["A. Side by side", "The calmest of the three. On the homepage, three separate dialogs share one row. On the site, a slim bar on top marks the page you are on with a red button, the docs keep their sidebar, and the archive is a wall of cards."],
+    b: ["B. Step forward", "The boldest. The side dialogs wait behind the menu and step forward when you point at them. On the site, a wide red heading opens every page, there are no sidebars, and everything is large and centred."],
+    c: ["C. Everything at hand", "The most useful in one glance. The side dialogs work where they stand: filter games by region, search the archive. On the site, the homepage’s red buttons stay down the left, with lists beside their details."],
+  };
+  const views = { home: "Homepage", docs: "Docs", lobbies: "Lobbies", archive: "Archive" };
+  document.getElementById("all").innerHTML = Object.entries(list)
+    .map(([id, [name, text]]) => `<section><div><h2>${name}</h2><p>${text}</p></div><a class="button" href="#${id}-home"><span>Open Concept ${id.toUpperCase()}</span></a><div class="shots">${Object.entries(views)
+      .map(([view, label]) => `<a href="#${id}-${view}"><img src="shots/${id}-${view}.webp" width="1440" height="900" alt="${name}, ${label}" loading="lazy"><span>${label}</span></a>`)
+      .join("")}</div></section>`)
+    .join("");
+  const one = document.getElementById("one");
+  const route = () => {
+    const [, id, view] = location.hash.match(/^#([abc])-(home|docs|lobbies|archive)$/) ?? [];
+    one.querySelector("iframe")?.remove();
+    one.hidden = !id;
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) return;
+    one.querySelector("h2").textContent = list[id][0];
+    document.getElementById("next").href = `#${{ a: "b", b: "c", c: "a" }[id]}-home`;
+    const frame = document.createElement("iframe");
+    frame.src = `${id}.html#${view}`;
+    frame.title = list[id][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>
