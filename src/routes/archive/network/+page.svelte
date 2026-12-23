@@ -57,7 +57,7 @@ onMount(() => {
 </script>
 
 <svelte:head>
-  <title>Network summary · Asset Archive · wc3.dev</title>
+  <title>Network Health · Asset Archive · wc3.dev</title>
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
   <meta
     name="description"
@@ -67,7 +67,7 @@ onMount(() => {
 
 <Shell current="network">
   <main>
-    <h1 class="sr-only">Network Summary</h1>
+    <h1 class="sr-only">Network Health</h1>
     {#if swarmFailed}
       <p role="alert">The check of the network did not work. Reload the page to try again.</p>
     {/if}

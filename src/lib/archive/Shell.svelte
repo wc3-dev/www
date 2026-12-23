@@ -12,8 +12,8 @@ let { current, children }: Props = $props();
 
 const pages = [
   { id: "archive", href: "/archive", text: "Asset Archive" },
-  { id: "network", href: "/archive/network", text: "Network Summary" },
-  { id: "lobbies", href: "/lobbies", text: "Live Lobbies" },
+  { id: "network", href: "/archive/network", text: "Network Health" },
+  { id: "lobbies", href: "/lobbies", text: "Lobbies" },
   { id: "docs", href: "https://docs.wc3.dev", text: "Docs" },
 ];
 </script>

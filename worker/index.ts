@@ -1,6 +1,6 @@
 // The site is static files, but for two answers worked out on request:
 // - /archive/swarm.json: who is sharing the asset archive's torrent right now, which the archive page shows as its
-//   network summary.
+//   network health page.
 // - /lobbies/list.json: the custom games waiting for players on Battle.net, as wc3stats.com lists them. It is passed on
 //   from here so that wc3stats is asked once for all visitors.
 

@@ -137,7 +137,7 @@ $effect(() => {
         {/each}
         {#if notes}<a href="/" aria-current="true">Patch Notes</a>{/if}
         <a href="https://wc3.dev/archive">Asset Archive</a>
-        <a href="https://wc3.dev/lobbies">Live Lobbies</a>
+        <a href="https://wc3.dev/lobbies">Lobbies</a>
       </nav>
       {#if !start}<Search label={notes ? "Search patch notes" : "Search documentation"} />{/if}
     </div>
