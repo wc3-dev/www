@@ -250,13 +250,7 @@ function follow() {
 <Shell current="archive">
   <main>
     <div class="ask" class:busy={query.trim()}>
-      <div class="intro">
-        <h1>What does your map need?</h1>
-        <p>
-          {total} Warcraft III models, textures and icons. Download them with
-          <a href="https://www.qbittorrent.org/">qBittorrent</a>.
-        </p>
-      </div>
+      <h1>Asset Archive</h1>
       <search>
         <input
           type="search"
@@ -536,17 +530,12 @@ function follow() {
     font-size: clamp(1.9rem, 5vw, 3.2rem);
   }
 
-  .intro p {
-    margin: 0.6rem 0 0;
-    color: var(--muted);
-  }
-
-  /* Once something is typed the results take the room of the words above the search. */
+  /* Once something is typed the results take the room of the heading. */
   .ask.busy {
     padding-block: 1.5rem;
   }
 
-  .ask.busy .intro {
+  .ask.busy h1 {
     position: absolute;
     width: 1px;
     height: 1px;
