@@ -7,60 +7,6 @@ description: "All-in-one modding framework for Warcraft III: Reforged."
 import LinkCard from "#docs/LinkCard.svelte";
 </script>
 
-Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.70.1, the Public Beta.
-
-A project has a C# project file and a World Editor map saved as the `map.w3x/` folder. Keep terrain and placements in World Editor. Declare object data and gameplay in C#.
-
-```powershell
-dotnet tool install --global Moonwell.Cli
-moonwell new MyMap
-cd MyMap
-moonwell run
-```
-
-The build validates the project's object declarations, compiles its gameplay code to Lua, and packs `build\MyMap.w3x`. The starter map creates a Champion with a custom Smite ability and a kill counter.
-
-## Core packages
-
-The design of these packages is settled. A change that breaks maps is rare and comes with instructions.
-
-| Package | What it gives you |
-| --- | --- |
-| `Moonwell` | [Units, heroes, items, and components](/moonwell/components-and-reactions/), [abilities, buffs, and timers](/moonwell/abilities-buffs-and-timers/), [vectors, angles, and bounds](/moonwell/maths/), and the [analyzers](/moonwell/reference/diagnostics/) that check your code. |
-| `Moonwell.Natives` | [Warcraft III's native functions and handle types](/moonwell/reference/objects-and-natives/#moonwellnatives) in C#. |
-| `Moonwell.Objects` | [The game's standard objects](/moonwell/objects/) as classes to inherit. |
-| `Moonwell.Maths` | [Easing, polygons, raycasts, routes, and ballistics](/moonwell/maths/). |
-| `Moonwell.Damage` | [Reactions to each stage of a hit or heal](/moonwell/damage/), and barriers that absorb damage. |
-| `Moonwell.Interactions` | [Auras, gizmos, and finding what is nearby](/moonwell/interactions/). |
-| `Moonwell.Areas` | [Parts of the map that units enter and leave](/moonwell/areas/). |
-| `Moonwell.Cli` | [The `moonwell` command](/moonwell/reference/cli-and-build/). |
-
-A new project references `Moonwell.Objects`, which brings `Moonwell` and `Moonwell.Natives` with it. Its project file lists the other packages as comments to turn on. Keep every Moonwell package in a project at the same version.
-
-## Packages in development
-
-The packages are ready to use, but their design can still change between versions such as 0.70 and 0.71.
-
-| Package | What it gives you |
-| --- | --- |
-| `Moonwell.Frames` | [Panels, text, images, buttons, and sliders](/moonwell/frames/) on each player's screen. |
-| `Moonwell.Kit` | [Windows, tabs, lists, shops, talent trees, and unit frames](/moonwell/ui-kit/) made on Frames. |
-| `Moonwell.Input` | [Each player's mouse and keyboard](/moonwell/input/). |
-| `Moonwell.Camera` | [Each player's camera](/moonwell/camera/), and cameras that follow a unit. |
-| `Moonwell.Spells` | [Ready spells to inherit](/moonwell/spell-templates/): a bolt, a wave, a dash, a leap, a blast, a pulsing channel, a chain, and a summon. |
-| `Moonwell.Stats` | [Stats with modifiers](/moonwell/stats/), and ready-made crit, evasion, block, resistance, and life steal. |
-| `Moonwell.Physics` | [Missiles, knockback, and walls](/moonwell/physics/). |
-| `Moonwell.Terrain` | [The ground's height, slope, and pathing, and changes to the ground](/moonwell/terrain/). |
-| `Moonwell.Pathing` | [Where a unit fits, routes by size, building places, and mazing](/moonwell/pathing/). |
-| `Moonwell.Procgen` | [Ground, trees, camps, and roads made from a seed](/moonwell/procedural-maps/). |
-| `Moonwell.AI`, `Moonwell.AI.Combat` | [Brains, scoring, behaviour trees, marches, squads, and units that fight along a route](/moonwell/ai/). |
-| `Moonwell.Json` | [JSON in the game, and typed data files](/moonwell/data-files/). |
-| `Moonwell.Melee` | [The game's melee start and victory](/moonwell/melee/). |
-| `Moonwell.Simulation` | [Tests that run the map's code on a fake of the game](/moonwell/simulation/). |
-| `Moonwell.BuildTime` | [C# that runs while the map builds](/moonwell/build-time/). |
-
-[C# in the game](/moonwell/csharp-in-the-game/) lists what the game's Lua cannot run, which applies to every package.
-
 ## Guides
 
 <div class="cards">
@@ -230,3 +176,59 @@ The packages are ready to use, but their design can still change between version
     href="/moonwell/reference/diagnostics/"
   />
 </div>
+
+## About Moonwell
+
+Moonwell is a C# modding framework and build toolchain for Warcraft III: Reforged. These docs cover Moonwell 0.70.1, the Public Beta.
+
+A project has a C# project file and a World Editor map saved as the `map.w3x/` folder. Keep terrain and placements in World Editor. Declare object data and gameplay in C#.
+
+```powershell
+dotnet tool install --global Moonwell.Cli
+moonwell new MyMap
+cd MyMap
+moonwell run
+```
+
+The build validates the project's object declarations, compiles its gameplay code to Lua, and packs `build\MyMap.w3x`. The starter map creates a Champion with a custom Smite ability and a kill counter.
+
+## Core packages
+
+The design of these packages is settled. A change that breaks maps is rare and comes with instructions.
+
+| Package | What it gives you |
+| --- | --- |
+| `Moonwell` | [Units, heroes, items, and components](/moonwell/components-and-reactions/), [abilities, buffs, and timers](/moonwell/abilities-buffs-and-timers/), [vectors, angles, and bounds](/moonwell/maths/), and the [analyzers](/moonwell/reference/diagnostics/) that check your code. |
+| `Moonwell.Natives` | [Warcraft III's native functions and handle types](/moonwell/reference/objects-and-natives/#moonwellnatives) in C#. |
+| `Moonwell.Objects` | [The game's standard objects](/moonwell/objects/) as classes to inherit. |
+| `Moonwell.Maths` | [Easing, polygons, raycasts, routes, and ballistics](/moonwell/maths/). |
+| `Moonwell.Damage` | [Reactions to each stage of a hit or heal](/moonwell/damage/), and barriers that absorb damage. |
+| `Moonwell.Interactions` | [Auras, gizmos, and finding what is nearby](/moonwell/interactions/). |
+| `Moonwell.Areas` | [Parts of the map that units enter and leave](/moonwell/areas/). |
+| `Moonwell.Cli` | [The `moonwell` command](/moonwell/reference/cli-and-build/). |
+
+A new project references `Moonwell.Objects`, which brings `Moonwell` and `Moonwell.Natives` with it. Its project file lists the other packages as comments to turn on. Keep every Moonwell package in a project at the same version.
+
+## Packages in development
+
+The packages are ready to use, but their design can still change between versions such as 0.70 and 0.71.
+
+| Package | What it gives you |
+| --- | --- |
+| `Moonwell.Frames` | [Panels, text, images, buttons, and sliders](/moonwell/frames/) on each player's screen. |
+| `Moonwell.Kit` | [Windows, tabs, lists, shops, talent trees, and unit frames](/moonwell/ui-kit/) made on Frames. |
+| `Moonwell.Input` | [Each player's mouse and keyboard](/moonwell/input/). |
+| `Moonwell.Camera` | [Each player's camera](/moonwell/camera/), and cameras that follow a unit. |
+| `Moonwell.Spells` | [Ready spells to inherit](/moonwell/spell-templates/): a bolt, a wave, a dash, a leap, a blast, a pulsing channel, a chain, and a summon. |
+| `Moonwell.Stats` | [Stats with modifiers](/moonwell/stats/), and ready-made crit, evasion, block, resistance, and life steal. |
+| `Moonwell.Physics` | [Missiles, knockback, and walls](/moonwell/physics/). |
+| `Moonwell.Terrain` | [The ground's height, slope, and pathing, and changes to the ground](/moonwell/terrain/). |
+| `Moonwell.Pathing` | [Where a unit fits, routes by size, building places, and mazing](/moonwell/pathing/). |
+| `Moonwell.Procgen` | [Ground, trees, camps, and roads made from a seed](/moonwell/procedural-maps/). |
+| `Moonwell.AI`, `Moonwell.AI.Combat` | [Brains, scoring, behaviour trees, marches, squads, and units that fight along a route](/moonwell/ai/). |
+| `Moonwell.Json` | [JSON in the game, and typed data files](/moonwell/data-files/). |
+| `Moonwell.Melee` | [The game's melee start and victory](/moonwell/melee/). |
+| `Moonwell.Simulation` | [Tests that run the map's code on a fake of the game](/moonwell/simulation/). |
+| `Moonwell.BuildTime` | [C# that runs while the map builds](/moonwell/build-time/). |
+
+[C# in the game](/moonwell/csharp-in-the-game/) lists what the game's Lua cannot run, which applies to every package.

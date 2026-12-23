@@ -87,7 +87,9 @@ $effect(() => {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: var(--canvas);
+    border-radius: .5rem;
+    background: #1f110dd9;
+    backdrop-filter: blur(18px);
   }
 
   :global(.release-edition) {
