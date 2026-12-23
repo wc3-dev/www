@@ -1,6 +1,6 @@
 <!--
   The custom games waiting for players on Battle.net, asked for again while the page is in view. It starts from its
-  search, as the archive does, and suggests the maps hosted most. The homepage links here. Search engines are asked to leave it out.
+  search, as the archive does, and suggests the maps hosted most. The homepage links here.
 -->
 <script lang="ts">
 import { onMount, tick } from "svelte";
@@ -143,7 +143,6 @@ onMount(() =>
   <title>Live Lobbies · wc3.dev</title>
   <link rel="icon" type="image/svg+xml" href="/wc3-dev.svg" />
   <meta name="description" content="The Warcraft III custom games open on Battle.net right now." />
-  <meta name="robots" content="noindex" />
 </svelte:head>
 
 <Shell current="lobbies">
