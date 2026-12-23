@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV living map</title>
+<meta name="claude:search" content="Interactive homepage concept for WC3.DEV, a Warcraft III modding site. A small 3D battlefield runs behind an editable C# class; changing the numbers changes how long the guards hold a moon well. Below are a working asset search, Moonwell Editor recordings, a sample lobby list and setup commands. Forest green, stone and blue.">
+<link rel="icon" href="wc3-dev.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Philosopher:wght@700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="#top" class="logo"><img src="wc3-dev-text.svg" width="128" height="40" alt="WC3.DEV"></a>
+  <nav aria-label="Main">
+    <a href="#build">Build</a><a href="#assets">Assets</a><a href="#play">Play</a><a href="https://docs.wc3.dev">Docs</a><a href="https://github.com/wc3-dev">GitHub</a>
+  </nav>
+</header>
+<main id="top">
+<section class="hero">
+  <div id="stage">
+    <canvas id="scene" aria-label="A small battlefield: blue guards defend a moon well against waves of red raiders" role="img"></canvas>
+    <p id="call" role="status"></p>
+    <div id="hud">
+      <div><b id="uname">Guard</b><span id="ubase">Human.Units.Footman</span></div>
+      <div class="life"><i id="ubar"></i><span id="ulife">520 / 520</span></div>
+      <dl><div><dt>Wave</dt><dd id="wave">1</dd></div><div><dt>Kills</dt><dd id="kills">0</dd></div><div><dt>Best</dt><dd id="best">0</dd></div></dl>
+      <div class="ctl"><button type="button" id="pause">Pause</button><button type="button" id="fast" aria-pressed="false">Fast</button></div>
+    </div>
+  </div>
+  <div class="pitch">
+    <h1>Make Warcraft&nbsp;III maps in C#</h1>
+    <p>This is a Moonwell unit class. Change a value and the guards fight with it.</p>
+    <div class="code">
+      <div class="file"><span>Guard.cs</span><button type="button" id="reset">Reset</button></div>
+<pre><code><span class="at">[ObjectId(<s>"h001"</s>)]</span>
+<b>public sealed class</b> <u>Guard</u> : <u>Human.Units.Footman</u>
+{
+    <b>public</b> <u>Guard</u>()
+    {
+        Default.Name = <s>"<input id="name" aria-label="Name" maxlength="14" value="Guard" spellcheck="false" autocomplete="off">"</s>;
+        Default.MaxLife += <span class="num" data-k="life"></span>;
+    }
+
+    <b>public override void</b> OnKill(<u>Unit</u> killed)
+    {
+        Life += MaxLife * <span class="num" data-k="heal"></span>;
+    }
+}</code></pre>
+      <div class="file"><span>Start.cs</span></div>
+<pre><code><b>for</b> (<b>var</b> i = 0; i &lt; <span class="num" data-k="count"></span>; i++)
+    <u>Unit</u>.Create&lt;<u>Guard</u>&gt;(
+        player, x + i * 90f, y, <u>Game</u>.Instance);</code></pre>
+    </div>
+    <p class="go"><a class="btn" href="https://docs.wc3.dev/moonwell/getting-started/">Make your first map</a><span>The fight is a browser sketch of the game’s rules.</span></p>
+  </div>
+</section>
+
+<section id="assets">
+  <div class="head"><h2>21,089 models, textures and icons to build with</h2>
+  <p>Every one is free to browse, and downloads on its own from the community torrent.</p></div>
+  <label for="q">Search the Asset Archive</label>
+  <input id="q" type="search" placeholder="Name, author or tag" autocomplete="off">
+  <div id="tags"></div>
+  <p id="found" role="status">Loading the archive…</p>
+  <ul id="hits"></ul>
+  <a class="btn" href="https://wc3.dev/archive">Browse the whole archive</a>
+</section>
+
+<section id="build">
+  <div class="head"><h2>Prefer to click? Use the editor</h2>
+  <p>Moonwell Editor opens the same project as your code. Build triggers, write tooltips and place units by hand.</p>
+  <a class="btn" href="https://github.com/wc3-dev/moonwell-editor">See Moonwell Editor</a></div>
+  <figure><img src="triggers.webp" width="496" height="496" alt="A trigger with an event and a condition in Moonwell Editor"><figcaption>Triggers as connected cards</figcaption></figure>
+  <figure><picture><source media="(prefers-reduced-motion: reduce)" srcset="tooltip-still.webp"><img src="tooltip.webp" width="946" height="332" loading="lazy" alt="Colouring a unit’s tooltip in Moonwell Editor"></picture><figcaption>Tooltips written in the game’s colours</figcaption></figure>
+</section>
+
+<section id="play">
+  <div class="head"><h2>See what people are playing now</h2>
+  <p>Open Battle.net lobbies, grouped by map. Join one tonight, or find out what your map is up against.</p></div>
+  <ul id="lobbies"></ul>
+  <p class="note">Sample lobbies. The live list comes from the lobby page now being built.</p>
+</section>
+
+<section id="start">
+  <h2>From nothing to a running map in four commands</h2>
+  <ol id="steps"></ol>
+  <p>You need Windows, the .NET 10 SDK and Warcraft III: Reforged. <a href="https://docs.wc3.dev/moonwell/getting-started/">Read the full guide</a></p>
+</section>
+</main>
+<footer><span>Not affiliated with Blizzard Entertainment</span><nav aria-label="Footer"><a href="https://docs.wc3.dev">Docs</a><a href="https://wc3.dev/archive">Asset Archive</a><a href="https://github.com/wc3-dev">GitHub</a></nav></footer>
+<script src="page.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>
