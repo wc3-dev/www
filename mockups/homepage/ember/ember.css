@@ -71,7 +71,7 @@
   border-radius: 8px;
   overflow: hidden;
   isolation: isolate;
-  background: #ffffff12;
+  background: #2a201b;
   color: var(--ink);
   text-decoration: none;
 }
@@ -80,8 +80,6 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 25%;
-  /* The previews have grey backgrounds. Over a warm tile they take on the glow, until pointed at. */
-  mix-blend-mode: multiply;
   opacity: 0;
   transition:
     opacity 0.25s,
@@ -90,12 +88,17 @@
 .tile img.in {
   opacity: 1;
 }
-.tile:has(img.in) {
+/* Most previews have a grey background. This warms it to the glow, until the tile is pointed at. */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: #d8b9a6;
+  mix-blend-mode: multiply;
 }
-.tile:hover img,
-.tile:focus-visible img {
-  mix-blend-mode: normal;
+.tile:hover::before,
+.tile:focus-visible::before {
+  opacity: 0;
 }
 .tile span {
   position: absolute;
