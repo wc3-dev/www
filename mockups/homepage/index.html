@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homepage concepts · wc3.dev</title>
+  <link rel="icon" href="art/grid.svg">
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <header>
+    <div>
+      <img src="art/grid.svg" width="48" height="48" alt="">
+      <h1>wc3.dev <span>Homepage concepts</span></h1>
+    </div>
+    <nav aria-label="Preview width">
+      <button type="button" aria-pressed="true" data-width="1440">Desktop</button>
+      <button type="button" aria-pressed="false" data-width="390">Phone</button>
+    </nav>
+  </header>
+  <main>
+    <a href="islands.html">
+      <div class="preview">
+        <iframe src="islands.html" title="Floating islands preview" tabindex="-1" inert scrolling="no"></iframe>
+      </div>
+      <h2><span>01</span> Floating islands <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+      <p>A quick start for developers, with the terrain grid at the center of a miniature world.</p>
+    </a>
+    <a href="guide.html">
+      <div class="preview">
+        <iframe src="guide.html" title="Field guide preview" tabindex="-1" inert scrolling="no"></iframe>
+      </div>
+      <h2><span>02</span> Field guide <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+      <p>Four illustrated shortcuts give the tools, documentation, and patch archive equal space.</p>
+    </a>
+    <a href="menu.html">
+      <div class="preview">
+        <iframe src="menu.html" title="Moonlit keep preview" tabindex="-1" inert scrolling="no"></iframe>
+      </div>
+      <h2><span>03</span> Moonlit keep <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h2>
+      <p>A game-style main menu with the original site’s typefaces and a new night landscape.</p>
+    </a>
+  </main>
+  <script>
+    const buttons = document.querySelectorAll('button')
+    const frames = document.querySelectorAll('iframe')
+    function resize(frame) {
+      const width = document.querySelector('[aria-pressed=true]').dataset.width
+      const scale = frame.parentElement.clientWidth / width
+      frame.width = width
+      frame.height = width === '390' ? 1000 : 950
+      frame.style.transform = 'scale(' + scale + ')'
+      frame.parentElement.style.height = Math.ceil(frame.height * scale) + 'px'
+    }
+    const observer = new ResizeObserver(entries => {
+      for (const {target} of entries) resize(target.firstElementChild)
+    })
+    for (const frame of frames) {
+      observer.observe(frame.parentElement)
+      frame.addEventListener('load', () => resize(frame))
+    }
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        for (const b of buttons) b.setAttribute('aria-pressed', b === button)
+        document.body.classList.toggle('phone', button.dataset.width === '390')
+        frames.forEach(resize)
+      })
+    }
+  </script>
+</body>
+</html>

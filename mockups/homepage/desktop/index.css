@@ -1,0 +1,33 @@
+:root { color-scheme:dark; --base:#171a20; --ink:#f2f5f8; --line:#3a404b; --hover:#313743; --accent:#a5ec62 }
+body { font-family:Inter,"Segoe UI",sans-serif }
+header { background:#101318; padding:15px 3vw; border-bottom:1px solid var(--line) }
+#brand { display:flex }
+h1 { margin-left:15px; padding-left:22px; border-left:1px solid #49505c; letter-spacing:-.02em; font-size:17px; font-weight:500; color:#d5dde8 }
+main { display:flex; flex-wrap:wrap; justify-content:center; width:100%; gap:34px 2vw; margin:auto; padding:28px 3vw 36px }
+main a { display:block; padding:0; width:30vw }
+main a:hover { background:none }
+main a:hover .screen { outline-color:var(--accent) }
+main a:focus-visible { outline-offset:6px }
+.screen { width:100%; aspect-ratio:1.6; overflow:hidden; position:relative; border-radius:5px; outline:1px solid #505969; background:white }
+iframe { display:block; border:none }
+.screen iframe { pointer-events:none; position:absolute; transform-origin:top left }
+h2 { font-size:18px; letter-spacing:-.02em; margin:13px 0 4px }
+h2 span { color:var(--accent); margin-right:6px; font-weight:500; font-size:14px }
+p { font-size:13px; color:#bac4d2; line-height:1.45; text-wrap:pretty }
+body.viewing { height:100dvh }
+.viewing header { padding:7px 12px; font-size:13px }
+.viewing #brand, .viewing h1 { display:none }
+nav { display:flex; gap:4px; overflow:auto }
+nav a,#open { white-space:nowrap; border-radius:4px; padding:7px 11px }
+nav [aria-current=page] { background:#34452a; color:#c0f397 }
+#open { color:#b9d8fc; margin-left:auto }
+#live { flex:1; width:100%; min-height:0 }
+@media(max-width:1100px){
+  main a { width:46vw }
+}
+@media(max-width:720px){
+  main a { width:100% }
+  main { gap:26px }
+  h1 { font-size:14px; padding-left:0; margin:0; border:0 }
+  .viewing header { gap:3px }
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 1536 1536" role="img">
+<title>Classic Grid</title>
+<g transform="translate(64 991) scale(11)">
+<path fill="#112549" d="M2 0L64 -32 126 0V14L64 46 2 14Z"/>
+<path fill="#a16e51" d="M4 0H124V13L64 43 4 13Z"/>
+<path fill="#704231" d="M64 0H124V13L64 43Z"/>
+<path fill="#94583c" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+<path fill="#623948" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+<path fill="#ba8658" d="M64 -30L124 0L64 30L4 0Z"/>
+<path fill="#eaa655" d="M122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+</g>
+<g transform="translate(64 691) scale(11)">
+<path fill="#112549" d="M2 0L64 -32 126 0V13L64 45 2 13Z"/>
+<path fill="#5988c6" d="M4 0H124V12L64 42 4 12Z"/>
+<path fill="#334985" d="M64 0H124V12L64 42Z"/>
+<path fill="#8de5fa" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+<path fill="#438dc5" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+<path fill="#eafcff" d="M64 -30L124 0L64 30L4 0Z"/>
+<path fill="#95cef0" d="M82 -21L84 -20L24 10L22 9ZM46 -21L106 9L104 10L44 -20ZM102 -11L104 -10L44 20L42 19ZM26 -11L86 19L84 20L24 -10ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+</g>
+<g transform="translate(64 391) scale(11)">
+<path fill="#112549" d="M2 0L64 -32 126 0V13L64 45 2 13Z"/>
+<path fill="#bd7a46" d="M4 0H124V12L64 42 4 12Z"/>
+<path fill="#70422d" d="M64 0H124V12L64 42Z"/>
+<path fill="#52b746" d="M4 0H64V39L42 28V25L29 18.5V21.5L4 9Z"/>
+<path fill="#2b804a" d="M64 0H124V9L108 17V13L96 19V23L64 39Z"/>
+<path fill="#a4ed57" d="M64 -30L124 0L64 30L4 0Z"/>
+<path fill="#e1ffa2" d="M77 -23.5L79 -22.5L19 7.5L17 6.5ZM51 -23.5L111 6.5L109 7.5L49 -22.5ZM92 -16L94 -15L34 15L32 14ZM36 -16L96 14L94 15L34 -15ZM107 -8.5L109 -7.5L49 22.5L47 21.5ZM21 -8.5L81 21.5L79 22.5L19 -7.5ZM122 -1L124 0L64 30L62 29ZM6 -1L66 29L64 30L4 0Z"/>
+</g>
+</svg>
