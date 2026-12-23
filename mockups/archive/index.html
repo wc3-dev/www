@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WC3.DEV ten archives</title>
+<meta name="claude:search" content="Ten working concepts for the Asset Archive of WC3.DEV, a library of 21,089 Warcraft III models, textures and icons: a full-screen picture wall, a list with a viewer, themed shelves, search first, an uncropped gallery, a tray for downloading many at once, a sortable table, a history by month, themes to pick from, and one asset at a time. Each has the homepage's ember glow, smoked glass and red buttons, and opens live.">
+<link rel="icon" href="../homepage/ten/ui/wc3-dev.svg">
+<style>@font-face { font-family: "Source Sans 3"; src: url("fonts/SourceSans3-latin.woff2"); font-weight: 200 900; }</style>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<style>.shots img { height: auto !important; aspect-ratio: 16 / 10; }</style>
+<style>
+html{background:#171412;font-family:"Source Sans 3",system-ui,sans-serif;font-size:17px}body{background:none}main{display:block;width:min(1400px,100%);margin:auto;padding:34px 24px 60px}
+h1,h2{font-family:"Friz Quadrata",Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,4vw,46px)}.intro{max-width:68ch;margin-top:10px;color:#cfc3b1}
+section{margin-top:56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end}section h2{font-size:32px}section p{max-width:74ch;margin-top:8px}section .button{height:42px;font-family:"Friz Quadrata",serif}
+.shots{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.shots a{position:relative;display:block;color:#fff;text-decoration:none}.shots img{width:100%;border-radius:6px;box-shadow:0 0 0 1px #4a4037}.shots a:hover img{box-shadow:0 0 0 2px var(--gold)}.shots span{display:block;padding-top:6px;color:#cfc3b1}
+#one{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0a09}#one header{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#2b2521}#one h2{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#one header a{display:flex;align-items:center;min-height:44px;padding:0 12px;color:var(--text);text-decoration:none}#one header a:hover{color:var(--gold)}#one iframe{flex:1;border:0;width:100%}[hidden]{display:none!important}
+@media(max-width:640px){main{padding-inline:16px}section{grid-template-columns:minmax(0,1fr)}section .button{justify-self:start}.shots span{font-size:15px}}
+</style>
+</head>
+<body>
+<main><h1>Ten ways to build the archive</h1><p class="intro">All ten share the homepage’s ember glow, smoked glass and red buttons. What differs is how you find things. The second picture shows each one in use. Open them to try the search and the scrolling.</p><div id="all"></div></main>
+<div id="one" hidden><header><a href="#all-ten">All ten</a><h2></h2><a id="next">Next</a></header></div>
+<script>
+{
+  const list = [
+    ["Glass wall", "The homepage’s wall, grown to the whole screen. Pictures edge to edge, with the search floating over them on a strip of glass."],
+    ["Viewer", "The list on the left, one asset large on the right. The arrow keys walk through the list, so you never open and close a window."],
+    ["Shelves", "For looking around without knowing what you want. One row for each theme, race and author, to scroll sideways."],
+    ["Search first", "One large search field in the glow, for people who know what they need. Themes and authors that match come up as you type."],
+    ["Uncropped gallery", "Every preview whole, in columns of uneven height. Tall heroes stay tall and wide interfaces stay wide."],
+    ["Fill a tray", "Pick as many assets as you like into a tray, then download them all at once. Today each one is a download of its own."],
+    ["Table", "For modders who already know the names. Dense lines, sorted by any column, with the preview beside the line you point at."],
+    ["By month", "The archive as it grew. Each month is a chapter, and the bars at the side show how much came in and jump you there."],
+    ["Pick a theme", "Starts with a choice instead of a wall: races, creatures, buildings, effects. Each opens its own page of assets."],
+    ["One at a time", "A stage for one asset, large in the glow, with the rest on a strip below. Surprise Me jumps to a random one."],
+  ];
+  document.getElementById("all").innerHTML = list
+    .map(([name, text], i) => {
+      const n = i + 1;
+      const shot = (file, label) => `<a href="#${n}"><img src="shots/${file}.webp" width="1280" height="800" alt="${name}, ${label}" loading="lazy"><span>${label}</span></a>`;
+      return `<section><div><h2>${n}. ${name}</h2><p>${text}</p></div><a class="button" href="#${n}"><span>Open Concept ${n}</span></a><div class="shots">${shot(n, "On arrival")}${shot(`${n}-use`, "In use")}</div></section>`;
+    })
+    .join("");
+  const one = document.getElementById("one");
+  const route = () => {
+    const id = Number(location.hash.match(/^#([1-9]|10)$/)?.[1]);
+    one.querySelector("iframe")?.remove();
+    one.hidden = !id;
+    document.body.style.overflow = id ? "hidden" : "";
+    if (!id) return;
+    one.querySelector("h2").textContent = `${id}. ${list[id - 1][0]}`;
+    document.getElementById("next").href = `#${(id % 10) + 1}`;
+    const frame = document.createElement("iframe");
+    frame.src = `${id}.html`;
+    frame.title = list[id - 1][0];
+    one.append(frame);
+  };
+  addEventListener("hashchange", route);
+  route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search first</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.ask{display:grid;justify-items:center;gap:20px;padding:min(13vh,120px) 0 40px;text-align:center;transition:padding .3s}.ask.busy{padding:26px 0 24px}.ask.busy h1,.ask.busy>p{display:none}.ask h1{text-align:center;font-size:clamp(32px,5vw,54px)}.ask input{width:min(720px,100%);height:66px;padding:0 24px;border-radius:16px;font-size:22px}.also{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px}.also button{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 15px 0 6px;border-radius:12px}.also .pic{width:36px;border-radius:7px}.also small{color:var(--soft)}
+</style>
+</head>
+<body>
+<main class="page"><div class="ask"><h1>What does your map need?</h1><div class="tools" style="display:contents"></div><div class="also"></div></div><div class="grid"></div></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  const words = new Map();
+  for (const r of all) for (const t of [...new Set([...r.tags, r.author.toLowerCase()])]) if (t) words.set(t, [...(words.get(t) ?? []), r]);
+  const ranked = [...words].sort((a, b) => b[1].length - a[1].length);
+  const first = ["undead", "human", "orc", "naga", "demon", "building", "sfx", "weapon", "fire", "skeleton"];
+  const draw = (s) => {
+    const text = s?.text.trim().toLowerCase() ?? "";
+    $(".ask").classList.toggle("busy", !!text);
+    const also = text ? ranked.filter(([w]) => w.includes(text) && w !== text).slice(0, 8) : first.map((w) => [w, words.get(w) ?? []]);
+    $(".also").replaceChildren(...also.map(([w, list]) => {
+      const b = el("button", "chip", "", { type: "button", onclick: () => { $("#q").value = w; $("#q").oninput(); } });
+      b.append(pic(list.find((r) => r.w) ?? all[0]), w, el("small", "", n(list.length)));
+      return b;
+    }));
+    flow($(".grid"), find(all, text), (r) => tile(r));
+  };
+  tools($(".tools"), draw, { types: false, placeholder: "Dragon, tower, icon, author" });
+  draw();
+});
+</script>
+</body>
+</html>

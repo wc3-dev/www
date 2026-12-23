@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uncropped gallery</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:14px;align-items:start;margin-top:24px}.col{display:grid;gap:14px}.cols .pic{aspect-ratio:auto;border-radius:12px}.cols .pic img{height:auto;object-fit:contain}
+</style>
+</head>
+<body>
+<main class="page"><h1>Asset Archive</h1><div class="tools" style="margin-top:18px"></div><div class="cols"></div><p class="end"></p></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  let watch;
+  const draw = (s) => {
+    const f = find(all, s?.text, s?.kind).filter((r) => r.w);
+    const wide = innerWidth < 700 ? 2 : innerWidth < 1100 ? 4 : 6;
+    const cols = Array.from({ length: wide }, () => Object.assign(el("div", "col"), { h: 0 }));
+    $(".cols").style.setProperty("--n", wide);
+    $(".cols").replaceChildren(...cols);
+    let at = 0;
+    const more = () => {
+      for (const r of f.slice(at, at + 50)) { const c = cols.reduce((a, b) => (b.h < a.h - 0.01 ? b : a)); c.h += r.h / r.w + 0.08; const t = tile(r, open, true); $(".pic", t).style.aspectRatio = `${r.w}/${r.h}`; c.append(t); }
+      at += 50;
+      $(".end").textContent = at < f.length ? "Loading more" : f.length ? `That is all ${n(f.length)}.` : "Nothing matches. Try a shorter word.";
+      watch.unobserve($(".end")); if (at < f.length) watch.observe($(".end"));
+    };
+    watch?.disconnect();
+    watch = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && more(), { rootMargin: "900px" });
+    more();
+  };
+  tools($(".tools"), draw);
+  draw();
+});
+</script>
+</body>
+</html>

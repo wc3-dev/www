@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start;margin-top:20px}table{width:100%;border-collapse:collapse;table-layout:fixed}th{position:sticky;top:0;z-index:3;padding:0;background:#1d120e;text-align:left}th button{width:100%;min-height:44px;padding:0 10px;border:0;background:none;color:var(--soft);font:inherit;text-align:inherit;cursor:pointer}th button:hover,th[aria-sort] button{color:var(--gold)}td{height:46px;padding:0 10px;border-top:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td .pic{width:36px;border-radius:6px}tr:hover td,tr.on td{background:#ffffff12}td:nth-child(n+3){color:var(--soft)}td button{width:100%;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.num{text-align:right}.side{position:sticky;top:20px;padding:20px;border-radius:16px;max-height:calc(100dvh - 40px);overflow-y:auto}.side .big{height:250px;width:100%;object-fit:contain}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}.side{display:none}}@media(max-width:700px){td:nth-child(n+3):not(:nth-child(5)),th:nth-child(n+3):not(:nth-child(5)),col:nth-child(n+3):not(:nth-child(5)){display:none}}
+</style>
+</head>
+<body>
+<main class="page"><h1>Asset Archive</h1><div class="tools" style="margin-top:18px"></div><div class="two"><div><table><colgroup><col style="width:56px"><col><col style="width:20%"><col style="width:84px"><col style="width:92px"><col style="width:120px"></colgroup><thead><tr></tr></thead><tbody></tbody></table></div><aside class="side glass" aria-label="Asset"></aside></div></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  const by = { Name: (a, b) => a.title.localeCompare(b.title), Author: (a, b) => (a.author ? 0 : 1) - (b.author ? 0 : 1) || a.author.localeCompare(b.author), Type: (a, b) => b.kind.localeCompare(a.kind), Size: (a, b) => a.size - b.size, Added: (a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0) };
+  let sort = "Added", up = false, state;
+  const show = (r) => $(".side").replaceChildren(about(r, (t) => { $("#q").value = t; $("#q").oninput(); }));
+  const line = (r) => {
+    const tr = el("tr");
+    const p = el("td"); p.append(pic(r));
+    const name = el("td"); const b = el("button", "", r.title, { type: "button", onclick: () => (innerWidth > 1000 ? show(r) : open(r)) }); name.append(b);
+    b.onfocus = tr.onpointerenter = () => { for (const o of document.querySelectorAll("tr.on")) o.classList.remove("on"); tr.classList.add("on"); if (innerWidth > 1000) show(r); };
+    tr.append(p, name, el("td", "", r.author), el("td", "", r.kind), el("td", "num", sized(r.size)), el("td", "num", day(r.added)));
+    return tr;
+  };
+  const list = $("tbody");
+  const end = el("p", "end"); $("table").after(end);
+  let watch;
+  const draw = () => {
+    const f = find(all, state.text, state.kind).sort(by[sort]); if (!up) f.reverse();
+    if (sort === "Added" && !up) f.sort((a, b) => by.Added(b, a));
+    let at = 0; list.replaceChildren(); watch?.disconnect();
+    const more = () => { list.append(...f.slice(at, at + 60).map(line)); at += 60; end.textContent = at < f.length ? "Loading more" : f.length ? `That is all ${n(f.length)}.` : "Nothing matches. Try a shorter word."; watch.unobserve(end); if (at < f.length) watch.observe(end); };
+    watch = new IntersectionObserver((e) => e.some((x) => x.isIntersecting) && more(), { rootMargin: "900px" });
+    more();
+    if (f[0]) show(f[0]);
+    for (const th of document.querySelectorAll("th[data-by]")) th.dataset.by === sort ? (th.ariaSort = up ? "ascending" : "descending") : th.removeAttribute("aria-sort");
+  };
+  $("thead tr").append(el("th"), ...Object.keys(by).map((name) => { const th = el("th", name === "Size" || name === "Added" ? "num" : ""); th.dataset.by = name; th.append(el("button", "", name, { type: "button", onclick: () => { up = sort === name ? !up : name !== "Size" && name !== "Added"; sort = name; draw(); } })); return th; }));
+  state = tools($(".tools"), draw);
+  draw();
+});
+</script>
+</body>
+</html>

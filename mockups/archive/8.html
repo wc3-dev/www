@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>By month</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:36px;align-items:start}section{padding-top:22px}section h2{position:sticky;top:0;z-index:4;padding:12px 0;background:linear-gradient(#170f0c 75%,transparent)}section h2 span{margin-left:10px;color:var(--soft);font-size:17px;font-weight:400}section .grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}section>.button{margin-top:14px}.years{position:sticky;top:20px;padding:14px;border-radius:14px}.years a{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;min-height:32px;color:var(--soft);text-decoration:none}.years a:hover,.years [aria-current=true]{color:var(--gold)}.years i{height:9px;border-radius:3px;background:#a3231a;min-width:3px}.end{display:none}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}.years{order:-1;position:static;display:flex;gap:4px;overflow-x:auto}.years a{display:flex;flex:none;padding:0 8px}.years i{display:none}}
+</style>
+</head>
+<body>
+<main class="page"><h1>Asset Archive</h1><div class="tools" style="margin-top:18px"></div><div class="two"><div id="months"></div><nav class="years glass" aria-label="Months"></nav></div></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  const watch = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) for (const a of $(".years").children) a.ariaCurrent = String(a.hash === `#${e.target.id}`); }, { rootMargin: "-10% 0px -80%" });
+  const draw = (s) => {
+    const months = Map.groupBy(find(all, s?.text, s?.kind), (r) => r.added.slice(0, 7));
+    const most = Math.max(...[...months.values()].map((m) => m.length));
+    $("#months").replaceChildren(...[...months].map(([m, list]) => {
+      const sec = el("section", "", "", { id: `m${m}` });
+      const h = el("h2", "", day(`${m}-01`, { year: "numeric", month: "long" })); h.append(el("span", "", count(list)));
+      const g = el("div", "grid"); g.append(...list.slice(0, 16).map((r) => tile(r, open, true)));
+      sec.append(h, g);
+      if (list.length > 16) { const b = el("button", "button small", "", { type: "button", onclick: () => { b.remove(); flow(g, list, (r) => tile(r, open, true)); } }); b.append(el("span", "", `Show All ${n(list.length)}`)); sec.append(b); }
+      watch.observe(sec);
+      return sec;
+    }));
+    if (!months.size) $("#months").append(el("p", "soft", "Nothing matches. Try a shorter word."));
+    $(".years").replaceChildren(...[...months].map(([m, list]) => { const a = el("a", "", day(`${m}-01`, { year: "numeric", month: "short" }), { href: `#m${m}`, title: count(list) }); const i = el("i"); i.style.width = `${(list.length / most) * 100}%`; a.append(i); return a; }));
+  };
+  tools($(".tools"), draw);
+  draw();
+});
+</script>
+</body>
+</html>

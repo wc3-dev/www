@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viewer</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+main.two{display:grid;width:100%;place-items:stretch;gap:0;grid-template-rows:100%;grid-template-columns:minmax(0,1fr) 440px;height:calc(100dvh - 58px)}.list{overflow-y:auto;padding:20px 24px}.list .grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:16px}.view{overflow-y:auto;padding:26px}.view .big{width:100%;height:min(46vh,380px);object-fit:contain}.keys{display:flex;gap:8px;margin-bottom:16px}.keys p{margin-left:auto;align-self:center}
+@media(max-width:900px){main.two{display:block;height:auto}.view{position:sticky;bottom:0;z-index:4;max-height:46dvh;border-radius:16px 16px 0 0}.view .big{height:150px}.list{overflow:visible;padding:16px 14px}.view .how,.view .chips{display:none}}
+</style>
+</head>
+<body>
+<main class="two"><div class="list"><div class="tools"></div><div class="grid"></div></div><aside class="view glass" aria-label="Asset"></aside></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  let f = all, at = 0;
+  const show = (r) => {
+    at = f.indexOf(r);
+    const keys = el("div", "keys");
+    keys.append(el("button", "chip", "Previous", { type: "button", onclick: () => step(-1) }), el("button", "chip", "Next", { type: "button", onclick: () => step(1) }), el("p", "soft", `${n(at + 1)} of ${n(f.length)}`));
+    $(".view").replaceChildren(keys, about(r, (t) => { $("#q").value = t; $("#q").oninput(); }));
+    for (const t of $(".grid").children) t.ariaCurrent = String(t.r === r);
+    $('.grid [aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+  };
+  const step = (by) => f[at + by] && show(f[at + by]);
+  const draw = (s) => {
+    f = find(all, s?.text, s?.kind);
+    flow($(".grid"), f, (r) => Object.assign(tile(r, show, true), { r }), 60, innerWidth > 900 ? $(".list") : null);
+    if (f[0]) show(f[0]); else $(".view").replaceChildren(el("p", "soft", "Nothing to show."));
+  };
+  tools($(".tools"), draw);
+  addEventListener("keydown", (e) => {
+    if (e.target.matches("input,select")) return;
+    const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (by) { e.preventDefault(); step(by); }
+  });
+  draw();
+});
+</script>
+</body>
+</html>

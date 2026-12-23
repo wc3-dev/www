@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelves</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 40px}.head .tools{flex:0 1 420px}section{margin-top:34px}section header{display:flex;align-items:center;gap:12px;margin-bottom:12px}section header .button{margin-left:auto}.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:158px;gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#6a5548 transparent}.shelf .tile{scroll-snap-align:start}#results{margin-top:28px}
+@media(max-width:700px){.shelf{grid-auto-columns:118px}}
+</style>
+</head>
+<body>
+<main class="page"><div class="head"><h1>Asset Archive</h1><div class="tools"></div></div><div id="shelves"></div><div id="results" hidden><div class="grid"></div></div></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  const themed = all.filter((r) => r.tags.length);
+  const shelves = [["Newest", all, ""], ["Undead", find(themed, "undead"), "undead"], ["Heroes", find(themed, "hero"), "hero"], ["Naga", find(themed, "naga"), "naga"], ["Demons", find(themed, "demon"), "demon"], ["Icons", find(all, "", "Icon"), ""], ["Doodads", find(themed, "doodads"), "doodads"], ["Orcs", find(themed, "orc"), "orc"], ["Effects", find(themed, "sfx"), "sfx"], ["By Grendel", all.filter((r) => r.author === "Grendel"), "grendel"]];
+  const results = (list) => { $("#shelves").hidden = true; $("#results").hidden = false; flow($(".grid"), list, (r) => tile(r)); };
+  tools($(".tools"), (s) => { if (s.text.trim()) return results(find(all, s.text)); $("#shelves").hidden = false; $("#results").hidden = true; }, { types: false });
+  for (const [name, list, word] of shelves) {
+    const s = el("section");
+    s.innerHTML = `<header><h2>${name}</h2><p class="soft">${n(list.length)}</p>${red("See All").replace("button\"", "button small\"")}</header><div class="shelf"></div>`;
+    $(".button", s).onclick = () => { $("#q").value = word; results(list); scrollTo(0, 0); };
+    $(".shelf", s).append(...list.slice(0, 24).map((r) => tile(r)));
+    $("#shelves").append(s);
+  }
+});
+</script>
+</body>
+</html>

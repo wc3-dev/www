@@ -1,0 +1,397 @@
+/* What the ten archive concepts share: the homepage's ember glow, smoked glass and red buttons, without the game's art. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/SourceSans3-latin.woff2");
+  font-weight: 200 900;
+}
+html {
+  background: #140e0b;
+  font:
+    16px / 1.4 "Source Sans 3",
+    system-ui,
+    sans-serif;
+  scrollbar-color: #6a5548 transparent;
+}
+body {
+  --ink: #f1e9dc;
+  --soft: #cbbfaf;
+  --gold: #f3c65a;
+  --line: #ffffff1f;
+  --pane: #231713b8;
+  display: block;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: none;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20% -10%;
+  z-index: -1;
+  background: radial-gradient(closest-side at 50% 35%, #a8290f5c, transparent);
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.1;
+}
+h1 {
+  font-size: 38px;
+}
+h2 {
+  font-size: 26px;
+}
+a {
+  color: var(--gold);
+}
+.soft {
+  color: var(--soft);
+}
+[hidden] {
+  display: none !important;
+}
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.glass {
+  background: var(--pane);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow:
+    inset 0 1px #ffffff30,
+    inset 0 0 0 1px #ffffff14;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 58px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.bar img {
+  width: 112px;
+  margin-right: 18px;
+}
+.bar nav {
+  display: flex;
+  gap: 4px;
+}
+.bar nav a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 8px;
+  color: var(--soft);
+  text-decoration: none;
+}
+.bar nav a:hover {
+  color: var(--ink);
+  background: #ffffff12;
+}
+.bar [aria-current] {
+  color: var(--gold) !important;
+}
+.page {
+  width: min(1360px, 100%);
+  margin: auto;
+  padding: 30px 24px 60px;
+}
+.button {
+  height: 42px;
+  min-width: 0;
+  font:
+    17px "Friz Quadrata",
+    serif;
+  white-space: nowrap;
+}
+.button.small {
+  height: 36px;
+  font-size: 15px;
+}
+input[type="search"] {
+  width: 100%;
+  height: 46px;
+  padding: 0 15px;
+  border: 1px solid #ffffff40;
+  border-radius: 10px;
+  background: #0006;
+  color: inherit;
+  font: inherit;
+}
+input::placeholder {
+  color: var(--soft);
+}
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.types button,
+.chip {
+  min-height: 38px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.types button:hover,
+.chip:hover {
+  color: var(--ink);
+  background: #ffffff14;
+}
+.types [aria-pressed="true"] {
+  color: var(--gold);
+  background: #ffffff24;
+}
+.chip {
+  background: #ffffff12;
+}
+select {
+  height: 42px;
+  padding: 0 10px;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  background: #1d1410;
+  color: inherit;
+  font: inherit;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+.tools input {
+  flex: 1 1 260px;
+  width: auto;
+}
+/* A preview. Most have grey backgrounds, which the tint warms to the glow until the tile is pointed at. */
+.pic {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #2a201b;
+  aspect-ratio: 1;
+}
+.pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    scale 0.25s;
+}
+.pic img.in {
+  opacity: 1;
+}
+.pic::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #d8b9a6;
+  mix-blend-mode: multiply;
+}
+.pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+.pic.none::after {
+  content: "No preview";
+  display: grid;
+  place-content: center;
+  color: var(--soft);
+  font-size: 14px;
+}
+.tile {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+.tile:is(:hover, :focus-visible, [aria-current="true"]) .pic::before {
+  opacity: 0;
+}
+.tile:is(:hover, [aria-current="true"]) .pic::after {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.tile:hover img {
+  scale: 1.05;
+}
+.tile b,
+.tile small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tile b {
+  margin-top: 7px;
+  font-weight: 600;
+}
+.tile small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.over b {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  margin: 0;
+  padding: 22px 9px 7px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(transparent, #000d);
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.over:is(:hover, :focus-visible) b {
+  opacity: 1;
+}
+@media (hover: none) {
+  .over b {
+    opacity: 1;
+  }
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 18px 14px;
+}
+.end {
+  padding: 26px;
+  text-align: center;
+  color: var(--soft);
+}
+/* What is known of one asset. */
+.about h2 {
+  overflow-wrap: anywhere;
+}
+.about dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 18px;
+  margin: 16px 0;
+}
+.about dt {
+  color: var(--soft);
+}
+.about .big {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  border-radius: 12px;
+  background: #2a201b;
+}
+.about .button {
+  width: 100%;
+}
+.about .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.about .chip {
+  min-height: 32px;
+  font-size: 14px;
+}
+.about .how {
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 14px;
+}
+dialog {
+  width: min(420px, 100%);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 22px;
+  border: 0;
+  color: inherit;
+  overflow-y: auto;
+  --pane: #231713eb;
+}
+dialog::backdrop {
+  background: #0009;
+}
+dialog[open] {
+  animation: in 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes in {
+  from {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+}
+dialog .close {
+  display: block;
+  margin: 0 0 12px auto;
+  min-height: 38px;
+}
+@media (max-width: 700px) {
+  h1 {
+    font-size: 30px;
+  }
+  .bar {
+    padding: 0 12px;
+    gap: 0;
+    overflow-x: auto;
+  }
+  .bar img {
+    width: 92px;
+    margin-right: 6px;
+  }
+  .bar nav a {
+    padding: 0 9px;
+  }
+  .page {
+    padding: 20px 14px 40px;
+  }
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 12px 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* The kit centres what main holds. */
+main {
+  display: block;
+  padding: 0;
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+}
+main h1 {
+  text-align: left;
+}
+main.page {
+  width: min(1360px, 100%);
+}

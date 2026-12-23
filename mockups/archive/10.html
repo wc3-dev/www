@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One at a time</title>
+<link rel="stylesheet" href="../homepage/ten/kit.css">
+<link rel="stylesheet" href="archive.css">
+<style>
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:20px;min-height:calc(100dvh - 58px - 150px);padding:16px 24px}.one{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:36px;width:min(1050px,100%);margin:auto}.one .hero{justify-self:center;width:auto;max-width:100%;height:min(56vh,500px);object-fit:cover;border-radius:18px;opacity:0;transition:opacity .3s}.one .hero.in{opacity:1}.one .about .big{display:none}.one h2{font-size:clamp(28px,3.4vw,46px)}.one .about .button{width:min(300px,100%)}.stage>.chip{width:52px;height:88px;font-size:26px}.strip{position:sticky;bottom:0;padding:10px 24px 14px}.strip .tools{margin-bottom:10px}.strip input{height:40px;flex-basis:200px}.film{display:grid;grid-auto-flow:column;grid-auto-columns:74px;gap:6px;overflow-x:auto;scrollbar-width:none}.film b{display:none}.strip .button{height:40px}
+@media(max-width:800px){.one{grid-template-columns:minmax(0,1fr);gap:8px}.one .hero{height:34vh}.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:10px 14px}.one{grid-area:1/1/2/3}.stage>.chip{width:100%;height:46px}.one .how,.one .chips,.one dl{display:none}.one h2{margin-bottom:12px}.strip{padding-inline:12px}}
+</style>
+</head>
+<body>
+<main><div class="stage"><button class="chip" type="button" id="prev" aria-label="Previous">‹</button><div class="one"></div><button class="chip" type="button" id="next" aria-label="Next">›</button></div><div class="strip glass"><div class="tools"></div><div class="film"></div></div></main>
+<script src="archive.js"></script>
+<script>
+load.then((all) => {
+  let f = all, at = 7, from = 0;
+  const show = () => {
+    const r = f[at];
+    if (!r) return $(".one").replaceChildren(el("p", "soft", "Nothing matches. Try a shorter word."));
+    const hero = picture(r); hero.className = "hero"; hero.alt = `Preview of ${r.title}`;
+    $(".one").replaceChildren(hero, about(r, (t) => { $("#q").value = t; $("#q").oninput(); }));
+    if (at < from || at >= from + 60 || !$(".film").children.length) { from = Math.max(0, at - 10); $(".film").replaceChildren(...f.slice(from, from + 60).map((r) => Object.assign(tile(r, () => { at = f.indexOf(r); show(); }, true), { r, ariaLabel: r.title }))); }
+    for (const t of $(".film").children) t.ariaCurrent = String(t.r === r);
+    const on = $('.film [aria-current="true"]'); if (on) $(".film").scrollTo({ left: on.offsetLeft - innerWidth / 2 });
+  };
+  const step = (by) => { if (f[at + by]) { at += by; show(); } };
+  $("#prev").onclick = () => step(-1); $("#next").onclick = () => step(1);
+  addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+  tools($(".tools"), (s) => { f = find(all, s.text, s.kind); at = 0; $(".film").replaceChildren(); show(); });
+  const lucky = el("button", "button", "", { type: "button", onclick: () => { const seen = f.filter((r) => r.w && (window.packed?.has(r.id) ?? true)); if (!seen.length) return; at = f.indexOf(seen[Math.floor(Math.random() * seen.length)]); show(); } }); lucky.append(el("span", "", "Surprise Me")); $(".tools").append(lucky);
+  show();
+});
+</script>
+</body>
+</html>
