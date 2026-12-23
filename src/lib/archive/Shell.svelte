@@ -1,4 +1,4 @@
-<!-- What the archive's pages and the lobbies share: the docs site's colours and type, the header with its links, and the footer. -->
+<!-- What the archive's pages and the lobbies share: the homepage's glow, colours and type, the header with its links, and the footer. -->
 <script lang="ts">
 import type { Snippet } from "svelte";
 
@@ -10,26 +10,20 @@ interface Props {
 
 let { current, children }: Props = $props();
 
-// The header links to the pages of the same part of the site.
-const parts = [
-  {
-    name: "Asset archive",
-    pages: [
-      { id: "archive", href: "/archive", text: "Asset Archive" },
-      { id: "network", href: "/archive/network", text: "Network Summary" },
-    ],
-  },
-  { name: "Lobbies", pages: [{ id: "lobbies", href: "/lobbies", text: "Live Lobbies" }] },
+const pages = [
+  { id: "archive", href: "/archive", text: "Asset Archive" },
+  { id: "network", href: "/archive/network", text: "Network Summary" },
+  { id: "lobbies", href: "/lobbies", text: "Live Lobbies" },
+  { id: "docs", href: "https://docs.wc3.dev", text: "Docs" },
 ];
-let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === current)) ?? parts[0]);
 </script>
 
 <div class="archive">
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="/">WC3<span>.DEV</span></a>
-      <nav class="sites" aria-label={part.name}>
-        {#each part.pages as { id, href, text }}
+      <a class="brand" href="/"><img src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
+      <nav class="sites" aria-label="Site">
+        {#each pages as { id, href, text }}
           <a {href} aria-current={current === id ? "page" : undefined}>{text}</a>
         {/each}
       </nav>
@@ -42,10 +36,11 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
 </div>
 
 <style>
-  /* The docs site's colours and type, in place of the landing page's game interface. */
+  /* The homepage's plain side, in place of its game interface. */
   :global(html:has(.archive)) {
-    background: #171513;
-    font-family: system-ui, "Segoe UI", sans-serif;
+    background: #140e0b;
+    font-family: "Source Sans 3", system-ui, sans-serif;
+    font-size: 17px;
   }
 
   :global(html:has(.archive) body) {
@@ -53,18 +48,18 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
   }
 
   .archive {
-    --canvas: #171513;
-    --surface: #201d19;
-    --sunken: #100e0d;
-    --line: #423a31;
-    --text: #eee8df;
-    --muted: #beb1a1;
-    --gold: #f3cb79;
-    --ember: #341f19;
+    --canvas: #140e0b;
+    --surface: #231914;
+    --sunken: #0f0a08;
+    --line: #463429;
+    --text: #f1e9dc;
+    --muted: #cbbfaf;
+    --gold: #f3c65a;
+    --ember: #45201a;
     --green: #9ccc78;
     --orange: #f0a35e;
     --red: #f08a7c;
-    --header-height: 65px;
+    --header-height: 61px;
     display: flex;
     flex-direction: column;
     min-height: 100dvh;
@@ -72,7 +67,16 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
     line-height: 1.5;
   }
 
-  .archive :focus-visible {
+  /* The glow. */
+  .archive::before {
+    content: "";
+    position: fixed;
+    inset: -20% -10%;
+    z-index: -1;
+    background: radial-gradient(closest-side at 50% 35%, #a8290f5c, transparent);
+  }
+
+  .archive :global(:focus-visible) {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
   }
@@ -81,8 +85,9 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
     position: sticky;
     top: 0;
     z-index: 10;
-    border-bottom: 1px solid var(--line);
-    background: var(--sunken);
+    border-bottom: 1px solid #ffffff1f;
+    background: #1a100cd9;
+    backdrop-filter: blur(18px) saturate(1.3);
   }
 
   .top-inner {
@@ -96,16 +101,12 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
   }
 
   .brand {
-    color: var(--text);
-    font-size: 1.2rem;
-    font-weight: 850;
-    letter-spacing: -0.045em;
-    text-decoration: none;
-    white-space: nowrap;
+    display: block;
   }
 
-  .brand span {
-    color: var(--gold);
+  .brand img {
+    display: block;
+    width: 7rem;
   }
 
   .sites {
@@ -113,7 +114,7 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
     flex-wrap: wrap;
     align-items: center;
     gap: 0.3rem;
-    font-size: 0.865rem;
+    font-size: 0.95rem;
   }
 
   .sites a {
@@ -124,7 +125,7 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
   }
 
   .sites a:hover {
-    background: var(--surface);
+    background: #ffffff12;
     color: var(--text);
   }
 
@@ -135,7 +136,7 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
 
   .foot {
     padding: 1.25rem;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid #ffffff1f;
     color: var(--muted);
     font-size: 0.8rem;
     text-align: center;
@@ -150,7 +151,19 @@ let part = $derived(parts.find(({ pages }) => pages.some(({ id }) => id === curr
       grid-template-columns: minmax(0, 1fr);
       gap: 0.45rem;
       width: calc(100% - 2rem);
-      padding-block: 0.8rem;
+      padding-block: 0.8rem 0.5rem;
+    }
+
+    .sites {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+
+    .sites a {
+      padding-inline: 0.55rem;
     }
   }
 </style>
