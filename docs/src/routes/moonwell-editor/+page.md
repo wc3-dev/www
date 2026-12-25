@@ -3,7 +3,7 @@ title: Moonwell Editor
 description: Documentation for Moonwell Editor.
 ---
 
-Moonwell Editor is an editor for [Moonwell](/moonwell/) projects.
+Moonwell Editor is an editor for Moonwell projects.
 
 See the [Moonwell Editor repository](https://github.com/wc3-dev/moonwell-editor) for its releases. The source and project documentation are in three others:
 

@@ -4,9 +4,7 @@ Two [Fresh](https://fresh.deno.dev) sites in one Deno workspace, sharing fonts, 
 
 - [wc3.dev](https://wc3.dev) and [www.wc3.dev](https://www.wc3.dev): `home/`, Worker `wc3-dev`.
 - [docs.wc3.dev](https://docs.wc3.dev): `docs/`, Worker `wc3-docs`, documenting
-  [Moonwell](https://github.com/mdlsvensson/moonwell),
-  [Moonwell Wrappers](https://github.com/mdlsvensson/moonwell-wrappers) and
-  [Moonwell Systems](https://github.com/mdlsvensson/moonwell-systems).
+  [Moonwell Editor](https://github.com/wc3-dev/moonwell-editor) and MirrorImaged.
 
 Production runs in Cloudflare Workers. Markdown is compiled and validated during the build; production requests
 use bundled page records and a separate search index. Shared assets and their licences are in `shared/static/`.

@@ -12,8 +12,6 @@ interface Item {
   href?: string;
   /** The set it opens. */
   opens?: string;
-  /** What it copies. */
-  copies?: string;
 }
 
 const docs = "https://docs.wc3.dev";
@@ -24,33 +22,11 @@ const top = "main menu";
 const menus: Record<string, Item[][]> = {
   [top]: [
     [
-      { text: "Moonwell", href: `${docs}/moonwell/`, opens: "moonwell" },
       { text: "Moonwell Editor", href: `${docs}/moonwell-editor/`, opens: "moonwell editor" },
+      { text: "MirrorImaged", href: `${docs}/mirror-imaged/` },
     ],
     [{ text: "Documentation", href: docs, opens: "documentation" }],
     [{ text: "GitHub", href: github }],
-  ],
-  moonwell: [
-    [
-      { text: "Make Your First Map", href: `${docs}/moonwell/getting-started/` },
-      { text: "Install", href: `${docs}/moonwell/getting-started/#installation`, opens: "install" },
-      { text: "Guides", href: `${docs}/moonwell/`, opens: "guides" },
-      { text: "Source Code", href: `${github}/moonwell` },
-    ],
-  ],
-  install: [
-    [
-      { text: "Copy Install Command", copies: "dotnet tool install --global Moonwell.Cli" },
-      { text: "Requirements", href: `${docs}/moonwell/getting-started/#prerequisites` },
-    ],
-  ],
-  guides: [
-    [
-      { text: "Objects", href: `${docs}/moonwell/objects/` },
-      { text: "Components", href: `${docs}/moonwell/components-and-reactions/` },
-      { text: "Abilities & Buffs", href: `${docs}/moonwell/abilities-buffs-and-timers/` },
-      { text: "Multiplayer", href: `${docs}/moonwell/multiplayer/` },
-    ],
   ],
   "moonwell editor": [
     [
@@ -60,7 +36,6 @@ const menus: Record<string, Item[][]> = {
   ],
   documentation: [
     [
-      { text: "Moonwell", href: `${docs}/moonwell/` },
       { text: "Moonwell Editor", href: `${docs}/moonwell-editor/` },
       { text: "MirrorImaged", href: `${docs}/mirror-imaged/` },
     ],
@@ -70,12 +45,10 @@ const menus: Record<string, Item[][]> = {
 /** The sets opened on the way to the one shown, which is the last. */
 let trail = $state([top]);
 let name = $derived(trail[trail.length - 1]);
-let copied = $state<"Copied" | "Could Not Copy">();
 let nav = $state<HTMLElement>();
 
 async function show(next: string[], focus: string) {
   trail = next;
-  copied = undefined;
   await tick();
   nav?.querySelector<HTMLElement>(focus)?.focus({ focusVisible: false } as FocusOptions);
 }
@@ -95,15 +68,6 @@ function back() {
 function onkeydown(event: KeyboardEvent) {
   if (event.key === "Escape" && !(event.target instanceof HTMLInputElement)) back();
 }
-
-async function copy(text: string) {
-  try {
-    await navigator.clipboard.writeText(text);
-    copied = "Copied";
-  } catch {
-    copied = "Could Not Copy";
-  }
-}
 </script>
 
 <svelte:window {onkeydown} />
@@ -114,12 +78,8 @@ async function copy(text: string) {
     {#key name}
       {#each menus[name] as group}
         <div>
-          {#each group as { text, href, opens, copies }}
-            {#if copies}
-              <Button onclick={() => copy(copies)}>
-                <span aria-live="polite">{copied ?? text}</span>
-              </Button>
-            {:else if opens}
+          {#each group as { text, href, opens }}
+            {#if opens}
               <Button {href} data-opens={opens} onclick={(event: MouseEvent) => open(event, opens)}>
                 {text}
               </Button>
@@ -155,7 +115,7 @@ async function copy(text: string) {
     gap: 20px;
     width: 100%;
     /* The height of the tallest set, so that the name stays where it is. */
-    min-height: 182px;
+    min-height: 164px;
   }
 
   nav > div {
