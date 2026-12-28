@@ -162,9 +162,7 @@ function date(day: string): string {
       </div>
     </dl>
 
-    <Button href={magnet(open.first, open.count)} autofocus>
-      Download {open.count === 1 ? "File" : `${open.count} Files`}
-    </Button>
+    <Button href={magnet(open.first, open.count)} autofocus>Magnet Link</Button>
 
     {#if details?.description}
       <p class="description">{details.description}</p>
