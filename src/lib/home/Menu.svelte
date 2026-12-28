@@ -23,7 +23,7 @@ const menus: Record<string, Item[][]> = {
   [top]: [
     [
       { text: "Moonwell Editor", href: `${docs}/moonwell-editor/`, opens: "moonwell editor" },
-      { text: "MirrorImaged", href: `${docs}/mirror-imaged/` },
+      { text: "MirrorImaged", href: `${docs}/mirror-imaged/`, opens: "mirrorimaged" },
     ],
     [{ text: "Documentation", href: docs, opens: "documentation" }],
     [{ text: "GitHub", href: github }],
@@ -32,6 +32,12 @@ const menus: Record<string, Item[][]> = {
     [
       { text: "Documentation", href: `${docs}/moonwell-editor/` },
       { text: "Source Code", href: `${github}/moonwell-editor` },
+    ],
+  ],
+  mirrorimaged: [
+    [
+      { text: "Documentation", href: `${docs}/mirror-imaged/` },
+      { text: "Source Code", href: `${github}/MirrorImaged` },
     ],
   ],
   documentation: [
