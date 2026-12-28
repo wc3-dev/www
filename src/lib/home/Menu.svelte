@@ -79,10 +79,7 @@ function onkeydown(event: KeyboardEvent) {
 <svelte:window {onkeydown} />
 
 <div class="menu">
-  <div class="brand">
-    <img class="mark" src="/wc3-dev.svg" width="48" height="48" alt="" />
-    <img class="wordmark" src="/wc3-dev-text.svg" width="192" height="59" alt="WC3.DEV" />
-  </div>
+  <img class="brand" src="/wc3-dev-horizontal.svg" width="680" height="160" alt="WC3.DEV" />
   <nav aria-label={name} bind:this={nav}>
     {#key name}
       {#each menus[name] as group}
@@ -138,21 +135,7 @@ function onkeydown(event: KeyboardEvent) {
   }
 
   .brand {
-    display: flex;
-    align-items: center;
-    gap: 4px;
     width: 100%;
-  }
-
-  .mark {
-    flex: none;
-    width: 3rem;
-    height: auto;
-  }
-
-  .wordmark {
-    flex: 1;
-    min-width: 0;
     height: auto;
   }
 

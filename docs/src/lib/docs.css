@@ -83,14 +83,6 @@ body {
 }
 .brand {
   display: flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.brand .mark {
-  width: 2.1rem;
-}
-.brand .wordmark {
-  width: 7rem;
 }
 .project-links {
   display: flex;
