@@ -81,8 +81,15 @@ body {
 .docs:has(.start-main) .header-inner {
   grid-template-columns: auto minmax(0, 1fr);
 }
-.brand img {
-  display: block;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.brand .mark {
+  width: 2.1rem;
+}
+.brand .wordmark {
   width: 7rem;
 }
 .project-links {

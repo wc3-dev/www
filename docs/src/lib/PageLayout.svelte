@@ -130,7 +130,7 @@ $effect(() => {
   <a class="skip" href="#article">Skip to content</a>
   <header class="docs-header">
     <div class="header-inner">
-      <a class="brand" href="https://wc3.dev/"><img src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
+      <a class="brand" href="https://wc3.dev/"><img class="mark" src="/wc3-dev.svg" alt="" /><img class="wordmark" src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
       <nav class="project-links" aria-label="Site">
         {#each projects as project}
           <a href={docs + project.href} aria-current={project.href === home ? "true" : undefined}>{project.title}</a>

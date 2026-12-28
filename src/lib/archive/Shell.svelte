@@ -21,7 +21,7 @@ const pages = [
 <div class="archive plain">
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="/"><img src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
+      <a class="brand" href="/"><img class="mark" src="/wc3-dev.svg" alt="" /><img class="wordmark" src="/wc3-dev-text.svg" alt="wc3.dev" /></a>
       <nav class="sites" aria-label="Site">
         {#each pages as { id, href, text }}
           <a {href} aria-current={current === id ? "page" : undefined}>{text}</a>
@@ -87,11 +87,17 @@ const pages = [
   }
 
   .brand {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    justify-self: start;
   }
 
-  .brand img {
-    display: block;
+  .mark {
+    width: 2.1rem;
+  }
+
+  .wordmark {
     width: 7rem;
   }
 
