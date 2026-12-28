@@ -1,0 +1,2 @@
+# Kept in the repository only. Cloudflare allows 25 MiB for a file, and a larger one fails the whole deploy.
+gifs/
