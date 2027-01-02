@@ -6,7 +6,7 @@
   font-display: swap;
 }
 
-/* The colours, type and glow of the archive and the lobbies: src/lib/archive/Shell.svelte. */
+/* The colours, type and glow of the lobbies: src/lib/ui/Shell.svelte. */
 :root {
   color-scheme: dark;
   --canvas: #140e0b;

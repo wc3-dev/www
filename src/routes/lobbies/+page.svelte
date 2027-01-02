@@ -1,10 +1,9 @@
 <!--
-  The custom games waiting for players on Battle.net, asked for again while the page is in view. It is laid out as the
-  archive is, with the maps hosted most as its tags. The homepage links here.
+  The custom games waiting for players on Battle.net, asked for again while the page is in view, with the maps
+  hosted most as tags to pick. The homepage links here.
 -->
 <script lang="ts">
 import { onMount, tick } from "svelte";
-import Shell from "#lib/archive/Shell.svelte";
 import Drawer from "#lib/finder/Drawer.svelte";
 import Filters from "#lib/finder/Filters.svelte";
 import {
@@ -22,6 +21,7 @@ import {
 } from "#lib/lobbies/lobbies.ts";
 import Mark from "#lib/lobbies/Mark.svelte";
 import Button from "#lib/ui/Button.svelte";
+import Shell from "#lib/ui/Shell.svelte";
 
 const sorts = { newest: "Newest", players: "Most players", needed: "Fewest needed" };
 

@@ -1,24 +1,22 @@
-<!-- What the archive's pages and the lobbies share: the homepage's glow, colours and type, the header with its links, and the footer. -->
+<!-- What a page beside the homepage has: the homepage's glow, colours and type, the header with its links, and the footer. -->
 <script lang="ts">
 import type { Snippet } from "svelte";
 
 interface Props {
   /** Which page this is, for its link in the header. */
-  current: "archive" | "network" | "lobbies";
+  current: "lobbies";
   children: Snippet;
 }
 
 let { current, children }: Props = $props();
 
 const pages = [
-  { id: "archive", href: "/archive", text: "Asset Archive" },
-  { id: "network", href: "/archive/network", text: "Network Health" },
   { id: "lobbies", href: "/lobbies", text: "Lobbies" },
   { id: "docs", href: "https://docs.wc3.dev", text: "Docs" },
 ];
 </script>
 
-<div class="archive plain">
+<div class="shell plain">
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="/"><img src="/wc3-dev.svg" width="36" height="36" alt="wc3.dev" /></a>
@@ -37,16 +35,16 @@ const pages = [
 
 <style>
   /* The homepage's plain side, in place of its game interface. */
-  :global(html:has(.archive)) {
+  :global(html:has(.shell)) {
     background: #140e0b;
     font-size: 17px;
   }
 
-  :global(html:has(.archive) body) {
+  :global(html:has(.shell) body) {
     background: none;
   }
 
-  .archive {
+  .shell {
     --header-height: 61px;
     display: flex;
     flex-direction: column;
@@ -54,7 +52,7 @@ const pages = [
   }
 
   /* The glow. */
-  .archive::before {
+  .shell::before {
     content: "";
     position: fixed;
     inset: -20% -10%;
@@ -62,7 +60,7 @@ const pages = [
     background: radial-gradient(closest-side at 50% 35%, #a8290f5c, transparent);
   }
 
-  .archive :global(:focus-visible) {
+  .shell :global(:focus-visible) {
     outline: 2px solid var(--gold);
     outline-offset: 3px;
   }

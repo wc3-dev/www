@@ -1,10 +1,9 @@
-<!-- One side of the homepage's band: a heading with how many there are and a red button to the whole page of them. -->
+<!-- The side of the homepage's band: a heading with how many there are and a red button to the whole page of them. -->
 <script lang="ts">
 import type { Snippet } from "svelte";
 import Button from "#lib/ui/Button.svelte";
 
 interface Props {
-  at: "left" | "right";
   title: string;
   /** Where the button leads. */
   href: string;
@@ -12,11 +11,11 @@ interface Props {
   children: Snippet;
 }
 
-let { at, title, href, count, children }: Props = $props();
+let { title, href, count, children }: Props = $props();
 const id = $props.id();
 </script>
 
-<section class="side {at}" aria-labelledby={id}>
+<section class="side" aria-labelledby={id}>
   <header>
     <h2 {id}>{title}</h2>
     <p>{@render count()}</p>
@@ -85,7 +84,9 @@ const id = $props.id();
   @media (min-width: 1121px) {
     .side {
       z-index: 1;
+      align-items: flex-end;
       height: var(--band);
+      padding-right: 58px;
       border-radius: 0;
       background: none;
       backdrop-filter: none;
@@ -94,23 +95,9 @@ const id = $props.id();
       transition: filter 0.28s;
     }
 
-    .left {
-      align-items: flex-end;
-      padding-right: 58px;
-    }
-
-    /* The archive runs on to the bottom of the glass. */
-    .right {
-      padding: 24px 40px 1px 58px;
-    }
-
     .side > :global(*) {
       box-sizing: border-box;
-      width: min(var(--width, 300px), 100%);
-    }
-
-    .right > :global(*) {
-      --width: 540px;
+      width: 300px;
     }
 
     .side:is(:hover, :focus-within) {

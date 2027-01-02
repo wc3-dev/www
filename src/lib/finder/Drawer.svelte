@@ -5,11 +5,10 @@ import type { Snippet } from "svelte";
 interface Props {
   /** The name of what is shown. */
   title?: string;
-  onclose?: () => void;
   children: Snippet;
 }
 
-let { title, onclose, children }: Props = $props();
+let { title, children }: Props = $props();
 let dialog = $state<HTMLDialogElement>();
 const id = $props.id();
 
@@ -39,7 +38,6 @@ function outside(event: PointerEvent): boolean {
   class="plain"
   bind:this={dialog}
   aria-labelledby={id}
-  {onclose}
   onpointerdown={(event) => (pressedOutside = outside(event))}
   onpointerup={(event) => pressedOutside && outside(event) && dialog?.close()}
   {...{ closedby: "any" }}

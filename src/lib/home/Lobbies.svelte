@@ -23,7 +23,7 @@ onMount(() =>
 );
 </script>
 
-<Side at="left" title="Lobbies" href="/lobbies">
+<Side title="Lobbies" href="/lobbies">
   {#snippet count()}{#if all}{all.length} open{/if}{/snippet}
 
   {#if followed && games.length}

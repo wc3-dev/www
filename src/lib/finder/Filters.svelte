@@ -12,12 +12,6 @@ export interface Choice {
 
 export interface Tag extends Choice {
   title?: string;
-  /** What it is, where its name does not say so. */
-  kind?: string;
-  /** What else it is found by. */
-  also?: string;
-  /** Kept out of the row, but not out of its search. */
-  aside?: boolean;
 }
 </script>
 
@@ -34,7 +28,7 @@ interface Props {
   choices: Choice[];
   choice: string;
   /** The orders of the results. */
-  sorts: { value: string; text: string; disabled?: boolean }[];
+  sorts: { value: string; text: string }[];
   sort: string;
   /** What the tags are, as in "Add a map". */
   noun: string;
@@ -43,8 +37,6 @@ interface Props {
   picked: string[];
   /** What stands before a tag's name in the row. */
   picture: Snippet<[Tag]>;
-  /** What stands at the end of the row. */
-  end?: Snippet;
 }
 
 let {
@@ -60,7 +52,6 @@ let {
   tags,
   picked = $bindable(),
   picture,
-  end,
 }: Props = $props();
 
 /** How many tags the row and its search show. */
@@ -81,24 +72,21 @@ let after = $state(false);
 // The picked tags stand first, so that they are in view to be let go of.
 let ordered = $derived([
   ...picked.flatMap((value) => tags.find((tag) => tag.value === value) ?? []),
-  ...tags.filter(({ value, aside }) => !aside && !picked.includes(value)).slice(0, inRow),
+  ...tags.filter(({ value }) => !picked.includes(value)).slice(0, inRow),
 ]);
 
-// Those whose name starts with what is typed, then those that have it in their name, then those of such a kind.
+// Those whose name starts with what is typed, then those that have it in their name.
 let matches = $derived.by(() => {
   const text = wanted.trim().toLowerCase();
-  const rank = ({ text: name, kind = "", also = "" }: Tag) => {
-    const lower = name.toLowerCase();
-    if (lower.startsWith(text) || also.split(" ").includes(text)) return 0;
-    if (lower.includes(text)) return 1;
-    return kind.toLowerCase().includes(text) ? 2 : 3;
-  };
-  const free = tags.filter(({ value }) => !picked.includes(value));
-  if (!text)
-    return [...free.filter((tag) => !tag.aside), ...free.filter((tag) => tag.aside)].slice(0, inSearch);
-  const ranks: Tag[][] = [[], [], [], []];
-  for (const tag of free) ranks[rank(tag)].push(tag);
-  return ranks.slice(0, 3).flat().slice(0, inSearch);
+  const starts: Tag[] = [];
+  const has: Tag[] = [];
+  for (const tag of tags) {
+    if (picked.includes(tag.value)) continue;
+    const at = tag.text.toLowerCase().indexOf(text);
+    if (at === 0) starts.push(tag);
+    else if (at > 0) has.push(tag);
+  }
+  return [...starts, ...has].slice(0, inSearch);
 });
 
 async function pick(button: HTMLElement, value: string) {
@@ -182,8 +170,8 @@ function toStart() {
       bind:value={query}
     />
     <select aria-label="Sort" bind:value={sort}>
-      {#each sorts as { value, text, disabled } (value)}
-        <option {value} {disabled}>{text}</option>
+      {#each sorts as { value, text } (value)}
+        <option {value}>{text}</option>
       {/each}
     </select>
   </div>
@@ -219,11 +207,10 @@ function toStart() {
       bind:this={field}
     />
     <ul aria-label="Matching {noun}s">
-      {#each matches as { value, text, kind, n, title } (value)}
+      {#each matches as { value, text, n, title } (value)}
         <li>
           <button type="button" {title} onclick={() => add(value)}>
             <span>{text}</span>
-            {#if kind}<small>{kind}</small>{/if}
             {#if n !== undefined}<small class="n">{n.toLocaleString("en")}</small>{/if}
           </button>
         </li>
@@ -273,7 +260,6 @@ function toStart() {
       >
     {/if}
   </div>
-  {@render end?.()}
 </div>
 
 <style>
@@ -588,14 +574,6 @@ function toStart() {
       flex-basis: 100%;
     }
 
-    .row {
-      flex-wrap: wrap;
-    }
-
-    /* What stands at the end goes below. */
-    .tags {
-      flex-basis: calc(100% - 2.8rem);
-    }
   }
 
   @media (hover: none) {
